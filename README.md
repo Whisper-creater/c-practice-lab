@@ -1,8 +1,10 @@
 # C 练习室
 
-用浏览器刷 C 语言题、看指针图解、写代码和跑测试。内置题库与 C17 编译器都能离线使用。想在同一考点上多练几次，可以填自己的 DeepSeek API Key，让它再出一道题。
+**[打开在线练习室](https://whisper-creater.github.io/c-practice-lab/)**　·　[手机扫码](https://whisper-creater.github.io/c-practice-lab/online-qr.png)
 
-**[下载 Windows x64 免安装包](https://github.com/Whisper-creater/c-practice-lab/releases/latest/download/C-Practice-Lab-Windows-x64.zip)**　·　[查看发行说明](https://github.com/Whisper-creater/c-practice-lab/releases/latest)　·　[从源码运行](#从源码运行)
+手机和电脑都能直接刷题、看指针图解、写 C 程序和跑测试，无需安装或登录。网页版使用内置提示、解析和同类题。需要离线练习或 DeepSeek 加练，可以使用 Windows 版。
+
+[下载 Windows x64 免安装包](https://github.com/Whisper-creater/c-practice-lab/releases/latest/download/C-Practice-Lab-Windows-x64.zip)　·　[查看发行说明](https://github.com/Whisper-creater/c-practice-lab/releases/latest)　·　[从源码运行](#从源码运行)
 
 **14 个专题，724 道题。** 包含 324 道主练、324 道配套同类题和 76 道编程题。编程题提供 412 组测试用例。
 
@@ -12,9 +14,11 @@
 
 ## 开始练习
 
-1. 下载并**完整解压**上面的 ZIP。双击 `启动刷题.cmd`，保留启动窗口。浏览器会打开 [本机练习室](http://127.0.0.1:5191/)。
+1. 在浏览器中打开 [724 题网页版](https://whisper-creater.github.io/c-practice-lab/)。建议固定使用同一个浏览器，进度保存在当前浏览器，不跨设备同步。
 2. 选一个知识点。选错时先看「错在哪里」，再点「练同类题」验证自己的理解。易错题可以按难度筛选，错题本和今日复习会跟着答题记录更新。
-3. 想动手写程序，点「写代码」。按 `Ctrl + Enter` 运行当前输入，点「提交自测」检查全部样例。自测按空白分隔并比较输出，算法、复杂度和内存释放仍需自己检查。
+3. 想动手写程序，点「写代码」。点「运行样例」或按 `Ctrl + Enter` 运行当前输入，点「提交自测」检查全部样例。网页版首次运行时才加载约 38 MB 的编译器，建议使用 Wi-Fi。自测按空白分隔并比较输出，算法、复杂度和内存释放仍需自己检查。
+
+使用 Windows 版时，请完整解压 ZIP，双击 `启动刷题.cmd` 并保留启动窗口，浏览器会打开 [本机练习室](http://127.0.0.1:5191/)。网页版和 Windows 版分别保存进度。
 
 ## 用十道题复习
 
@@ -63,6 +67,8 @@ python -B -X utf8 server.py --open
 本机服务仅监听 `127.0.0.1`，默认端口为 `5191`。从源码启动时可以用环境变量 `DEEPSEEK_API_KEY` 设置默认 Key，页面输入优先。Windows 免安装包只使用页面填写的 Key。不要将密钥写进源码或提交到仓库。
 
 ### 检查与打包
+
+在 `03_代码/网页` 中运行 `npm run pages` 可单独构建静态站点，输出到 `pages-dist/`。推送题库或网页代码到 `main` 后，[Pages 工作流](.github/workflows/pages.yml) 会检查题库、构建并发布站点。静态站点不依赖 Python 服务。
 
 仍在 `03_代码/网页` 目录下执行。AI 测试模拟上游响应，不会调用付费接口。
 

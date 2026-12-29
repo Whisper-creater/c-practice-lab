@@ -9,7 +9,7 @@ import {Code,IconButton,Inline} from './widgets'
 import {Editor} from './Editor'
 import {Tutor,type useChat} from './Tutor'
 import { groups, topics, roots, questions, levelNames, onServer, last, localSchedule, dueText, topicItems, type Records, type Difficulty, anyDifficulty, fitsDifficulty,
-  difficultyParams,quickPractice,modeNames,type Question,type RecordData, type Store } from './study'
+  difficultyParams,quickPractice,modeNames,onPages,type Question,type RecordData, type Store } from './study'
 import { DifficultyPicker,type Plan,type Group } from './Navigation'
 import {type Program,type OpenCode,type Progress,type Notes,type Output,programs,codePrompt,blankCode,CRunner,
   describeError,okCase,getTask,loadProgress,notebookKey} from './programs'
@@ -456,7 +456,8 @@ export function CodeLab({initial,exit,records,patch,chat,drills}:{
   const at=nearby.findIndex(x=>x.id===p.id)
   const next=nearby[at+1]||nearby.find(x=>x.id!==p.id)
   const sameLevel=topicItems[p.group].some(q=>fitsDifficulty(q.level,q.trap,difficulty))
-  const goOnline='http://127.0.0.1:5191/#'+new URLSearchParams({code:p.id,tutor:'1',write:write?'1':'0',...(write?{draft:code.slice(0,20000)}:{})}).toString()
+  const goOnline=onPages?undefined:'http://127.0.0.1:5191/#'+new URLSearchParams({code:p.id,tutor:'1',write:write?'1':'0',...(write?{draft:code.slice(0,20000)}:{})}).toString()
+  const tutorLabel=onPages?'查看提示':'追问 DeepSeek'
   return <div className={'shell code-lab'+(write?' writing':' reading')+(full?' full-editor':'')}>
     <header className="lab-header">
       <button className="back-btn" aria-label="返回" onClick={exit}><ArrowLeft size={17}/><span>返回</span></button>
@@ -468,7 +469,7 @@ export function CodeLab({initial,exit,records,patch,chat,drills}:{
       </div>
       <div className="header-tools">
         <button className="text-link drills-link" onClick={()=>drills(p.group,sameLevel?difficulty:anyDifficulty)}><ListChecks size={16}/>{sameLevel?'同类刷题':'本专题全部题'}</button>
-        <button className="ask-code" onClick={()=>showTutor(true)} aria-label="追问 DeepSeek"><Sparkles size={16}/><span>追问 DeepSeek</span></button>
+        <button className="ask-code" onClick={()=>showTutor(true)} aria-label={tutorLabel}><Sparkles size={16}/><span>{tutorLabel}</span></button>
       </div>
     </header>
     <div className="lab-body">
@@ -507,6 +508,7 @@ export function CodeLab({initial,exit,records,patch,chat,drills}:{
               </div>
               <Editor key={p.id+revision} draft={code} change={edit} run={()=>run(tab)}/>
             </section>:<Code key={p.id} code={p.code} notify={say}/>}
+            {onPages&&!runner.current.worker&&!status&&<p className="compiler-notice">首次运行需加载约 38 MB 编译器，建议使用 Wi-Fi。</p>}
             <div className="run-tools">
               <button className={tab==='sample'?'tab-active':''} onClick={()=>{switchTab('sample');received(undefined)}}>样例</button>
               <button className={tab==='custom'?'tab-active':''} onClick={()=>{switchTab('custom');received(undefined)}}>自定义输入</button>
@@ -515,10 +517,10 @@ export function CodeLab({initial,exit,records,patch,chat,drills}:{
               <><button className={write?'sub-btn':'primary'} onClick={()=>run(tab)} title="运行当前输入（Ctrl + Enter）"><Play size={14}/>{tab==='sample'?'运行样例':'运行'}</button>
               {write&&<button className="primary" onClick={()=>run('test')}><Check size={16}/>提交自测</button>}</>}
             </div>
-            {tab==='custom'&&<textarea value={custom} onChange={e=>editCustom(e.target.value)} maxLength={8000} className="custom-input" aria-label="自定义输入内容" spellCheck="false" placeholder="输入程序从 stdin 读取的数据" rows={3}/>}
+            {tab==='custom'&&<textarea value={custom} onChange={e=>editCustom(e.target.value)} maxLength={8000} className="custom-input" aria-label="自定义输入内容" autoCapitalize="off" autoCorrect="off" spellCheck="false" placeholder="输入程序从 stdin 读取的数据" rows={3}/>}
             {visible&&<div ref={resultPanel}><Results key={generation.current} p={p} report={visible}/></div>}
             {write&&<div className="work-foot">
-              <button className="text-link" onClick={()=>showTutor(true)}><Sparkles size={14}/>请助教看代码</button>
+              <button className="text-link" onClick={()=>showTutor(true)}><Sparkles size={14}/>{onPages?'查看提示':'请助教看代码'}</button>
               <button onClick={()=>mode(false)}>看参考代码</button>
               {!wantsReference?<button onClick={()=>requestReference(true)}>载入参考代码</button>:<>
                 <button className="text-link" onClick={()=>{replace(p.code);requestReference(false)}}>确认替换草稿</button>

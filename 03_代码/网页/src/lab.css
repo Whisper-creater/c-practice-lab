@@ -318,6 +318,7 @@
 .cm-host .cm-cursor { border-color:var(--accent-text) }
 .cm-host .cm-editor .cm-selectionBackground,.cm-host .cm-editor.cm-focused .cm-selectionBackground { background:var(--tinted-border) }
 .run-tools { flex:none; padding:11px 15px; border-top:1px solid var(--edge); gap:10px }
+.compiler-notice { flex:none; color:var(--muted); background:var(--sunken); font-size:12px; padding:7px 12px }
 .run-tools .sub-btn,.run-tools .primary { font-size:13px; padding-inline:13px; height:35px; border-radius:8px; gap:6px }
 .run-tools>button:not(.primary,.sub-btn),.work-foot button { padding:6px 3px; color:var(--muted); font-size:12.5px; border-radius:6px; white-space:nowrap }
 .run-tools>button.tab-active:not(.primary,.sub-btn),.run-tools>button:not(.primary,.sub-btn):hover,.work-foot button:hover,.work-foot button.text-link { color:var(--accent-text); font-weight:560 }
@@ -380,6 +381,10 @@
   .lab-panel p { font-size:13px }
 }
 @media(max-width:730px){
+  .answer-line input,.lab-search input,.custom-input,.cm-host { font-size:16px }
+  .cm-host .cm-gutters { line-height:28.8px }
+  .run-tools { flex-wrap:wrap }
+  .run-tools>.busy { white-space:nowrap }
   .lab-columns { display:flex; flex-direction:column; min-height:auto; flex:none }
   .lab-content { display:block; padding:0 12px 20px; overflow-y:auto }
   .lab-info,.lab-work { flex-shrink:0; overflow:visible }
@@ -434,6 +439,9 @@
   .show-files,.back-btn,.ask-code { padding-inline:6px }
   .lab-content { padding-inline:7px }
   .header-tools { gap:2px }
+}
+@media(min-width:360px){
+  .overview-shell .home-bar:not(:has(.home-key)) .brand b { display:block }
 }
 @media(min-width:731px) and (max-height:780px) {
   .lab-header { height:54px }

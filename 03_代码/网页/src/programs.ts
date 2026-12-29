@@ -1,4 +1,4 @@
-import {onServer, readDifficulty, type Difficulty, type Level, type Question, type Schedule} from './study'
+import {onPages,onServer, readDifficulty, type Difficulty, type Level, type Question, type Schedule} from './study'
 export interface Example { input:string; output:string; tip:string }
 export type Program={
   id:string; title:string; category:string; ref?:string; starter?:string; level:Level; pitfall:boolean; keywords:string[]; group:string
@@ -24,7 +24,7 @@ export function readCode():OpenCode|null{
   const params=new URLSearchParams(location.hash.slice(1))
   const selected=programs.find(x=>x.id===params.get('code'))
   if(!selected)return null
-  const carry=params.get('draft')
+  const carry=onPages?null:params.get('draft')
   return {id:selected.id,writing:params.get('write')==='1',difficulty:readDifficulty(params),carry:carry?.slice(0,20000),ask:params.has('tutor')}
 }
 
@@ -93,15 +93,20 @@ export class CRunner{
         clearTimeout(timer)
         timer=window.setTimeout(()=>fail(msg),s*1000)
       }
-      status(this.worker?'正在编译…':'正在加载本地编译器…')
-      timeout(22,'编译器启动超时，请再试一次。')
-      loadWorker().then(blob=>{
+      const download=onPages&&!this.worker
+      status(this.worker?'正在编译…':'正在加载编译器…')
+      timeout(download?180:22,download?'加载编译器超时，请检查网络后重试。':'编译器启动超时，请再试一次。')
+      const source=onPages?Promise.resolve('./clang.worker.js'):loadWorker()
+      source.then(blob=>{
         if(this.pending!==done)return
         if(!this.worker){
-          const url=URL.createObjectURL(blob)
-          try{this.worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+          if(typeof blob==='string')this.worker=new Worker(blob)
+          else {
+            const url=URL.createObjectURL(blob)
+            try{this.worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+          }
         }
-        this.worker.onerror=()=>fail('本地编译器启动失败，请刷新页面后重试。')
+        this.worker.onerror=()=>fail(onPages?'无法加载编译器，请检查网络或换用新版浏览器。':'本地编译器启动失败，请刷新页面后重试。')
         this.worker.onmessage=({data}:{data:Output})=>{
           if(data.phase==='compile'){
             status('正在编译…')

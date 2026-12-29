@@ -29,7 +29,8 @@ export function Editor({draft,change,run}:{draft:string;change:(s:string)=>void;
         cpp(),history(),lineNumbers(),bracketMatching(),closeBrackets(),indentUnit.of('    '),
         syntaxHighlighting(style),drawSelection(),highlightActiveLineGutter(),highlightActiveLine(),
         EditorState.tabSize.of(4),
-        EditorView.contentAttributes.of({'aria-label':'编写 C 程序',spellcheck:'false',autocapitalize:'off'}),
+        innerWidth<=730?EditorView.lineWrapping:[],
+        EditorView.contentAttributes.of({'aria-label':'编写 C 程序',spellcheck:'false',autocapitalize:'off',autocorrect:'off'}),
         keymap.of([{key:'Mod-Enter',run:()=>{onRun.current();return true}},...closeBracketsKeymap,...defaultKeymap,...historyKeymap,indentWithTab]),
         EditorView.updateListener.of(v=>{if(v.docChanged)onChange.current(v.state.doc.toString())})
       ]})

@@ -7,6 +7,8 @@ import assert from 'node:assert/strict'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../..')
+const pages = process.argv.includes('--pages')
+const site = pages ? resolve(here,'pages-dist') : undefined
 const read = name => readFileSync(resolve(root, name), 'utf8')
 const data = path => JSON.parse(read(path))
 const config=data('复习配置.json')
@@ -33,7 +35,7 @@ for(const p of programs){
   if(p.starter)assert(p.starter.includes('main(')&&p.starter.includes('/* 在这里补全函数 */')&&p.starter!==p.code,p.id+' 函数练习')
   assert(p.cases.length>=4 && p.cases.every(c=>c.tip&&c.input&&c.output),p.id)
 }
-await prepareCompiler()
+await prepareCompiler(site)
 const main=bank('同类练习')
 const rank=new Map(groups.map((g,i)=>[g.id,i]))
 const byGroup=(a,b)=>rank.get(a.group)-rank.get(b.group)
@@ -69,7 +71,7 @@ for(const group of groups) {
 if(process.env.CLAB_CHECK || process.argv.includes('--check')){
   // 直接使用离线页的判分函数，避免在测试里重写一套判分逻辑。
   const test=await build({absWorkingDir:here,entryPoints:['src/study.ts'],bundle:true,write:false,platform:'node',
-    format:'esm',target:'es2022',define:{__CATALOG__:JSON.stringify({questions,groups}),'location.protocol':'"file:"','location.hostname':'""'}})
+    format:'esm',target:'es2022',define:{__PAGES__:String(pages),__CATALOG__:JSON.stringify({questions,groups}),'location.protocol':'"file:"','location.hostname':'""'}})
   const {grade,filterList,clearFilters,hasVariant,mistake,fitsDifficulty,readDifficulty,difficultyParams,anyDifficulty,plans,quickPractice}=await import('data:text/javascript;base64,'+Buffer.from(test.outputFiles[0].contents).toString('base64'))
   const practice={overview:anyDifficulty,records:{},generated:{},stars:[]}
   const fresh=quickPractice(practice,plans(practice,1000)).items
@@ -129,7 +131,7 @@ if(process.env.CLAB_CHECK || process.argv.includes('--check')){
 const output = await build({
   absWorkingDir: here, entryPoints:['src/main.tsx'], bundle:true, write:false,
   minify:true, legalComments:'inline', target:'es2022', jsx:'automatic',
-  define: { 'process.env.NODE_ENV':'"production"', __CATALOG__:JSON.stringify({questions, groups}), __LIBRARY__:JSON.stringify({programs}) }
+  define: { 'process.env.NODE_ENV':'"production"', __PAGES__:String(pages), __CATALOG__:JSON.stringify({questions, groups}), __LIBRARY__:JSON.stringify({programs}) }
 })
 const font = (slug,family) => {
   const file = resolve(here,'node_modules/@fontsource-variable/'+slug+'/files/'+slug+'-latin-wght-normal.woff2')
@@ -149,5 +151,10 @@ const html = `<!DOCTYPE html>
 <script type="text/plain" id="licenses">Includes quiz utilities and an offline adaptation of the scheduler from HKUDS/DeepTutor, Apache-2.0.
 ` +license+ `
 </script></body></html>`
-writeFileSync(resolve(root,'C语言刷题.html'),html)
-console.log('C语言刷题.html ·', groups.length,'个专题 ·',main.length,'道主练习 ·',questions.length-main.length,'道同类题 ·',programs.length,'道独立编程题 ·',questions.length+programs.length,'题 ·',Math.round(Buffer.byteLength(html)/1024),'KiB')
+const outputFile=site?resolve(site,'index.html'):resolve(root,'C语言刷题.html')
+if(site){
+  writeFileSync(resolve(site,'online-qr.png'),readFileSync(resolve(root,'docs/online-qr.png')))
+  writeFileSync(resolve(site,'licenses.txt'),[read('NOTICE'),read('LICENSE'),license,read('03_代码/网页/node_modules/@live-codes/clang-wasm/THIRD-PARTY-NOTICES.md')].join('\n\n'))
+}
+writeFileSync(outputFile,html)
+console.log(outputFile,groups.length,'个专题 ·',main.length,'道主练习 ·',questions.length-main.length,'道同类题 ·',programs.length,'道独立编程题 ·',questions.length+programs.length,'题 ·',Math.round(Buffer.byteLength(html)/1024),'KiB')

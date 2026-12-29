@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, LayoutGrid, FolderCode, SquarePen, BookMarked, BookOpen, CalendarCheck2, ChevronDown, ChevronRight, CircleCheck,
   GraduationCap, Inbox, Keyboard, Layers, RotateCcw, Settings2, Star, TriangleAlert, X } from 'lucide-react'
 import { type Difficulty, type Filters, type Store, type Mode, type Records, type Question, groups, modeNames, pad, anyDifficulty, fitsDifficulty,
-  last, wrongCount, sourceLabel, sectionLabel, dueText, plans, numberInTopic, levelNames, filterList, roots, topicItems, courseCount } from './study'
+  last, wrongCount, sourceLabel, sectionLabel, dueText, plans, numberInTopic, levelNames, filterList, roots, topicItems, courseCount, onPages } from './study'
 import { Progress } from './art'
 import { IconButton, Inline } from './widgets'
 
@@ -218,8 +218,10 @@ export function Dialog({type,close,items,records,again,finish}:{
       {type==='settings'&&<>
         <h3>推荐短练</h3><p>每轮最多 10 题，优先复习到期、答错或答对但不确定的题，再补新题。返回首页或刷新可以继续当前一轮。切换到其他练习会替换本轮，已交卷的记录仍保留。</p>
         <h3>总复习</h3><p>先选基础、进阶或难题，再选知识点。「易错题」可以单独用，也能叠加在任一难度上。想重做自己答错过的题，请打开「错题本」。</p>
-        <h3>学习记录</h3><p>进度、收藏、生成题和对话保存在当前浏览器。离线 HTML 和本地网址各自保存记录。</p>
-        <h3>DeepSeek 加练与追问</h3><p>「练同类题」使用内置题库。点击「DeepSeek 再出一题」会发送主练题和相关变式，追问会带上本题和近期对话。两者按用量计费。首页可填写或清除本页 Key。</p>
+        <h3>学习记录</h3>{onPages?<p>进度、错题、收藏和代码草稿保存在当前浏览器，不跨设备同步。建议固定用同一个浏览器打开。清除网站数据会删除这些记录。</p>:<>
+          <p>进度、收藏、生成题和对话保存在当前浏览器。离线 HTML 和本地网址各自保存记录。</p>
+          <h3>DeepSeek 加练与追问</h3><p>「练同类题」使用内置题库。点击「DeepSeek 再出一题」会发送主练题和相关变式，追问会带上本题和近期对话。两者按用量计费。首页可填写或清除本页 Key。</p>
+        </>}
         <p className="muted">C 练习室 · 1.1　使用 DeepTutor 的判题、复习和追问模块。</p>
       </>}
       {type==='complete'&&<div className="complete-content">

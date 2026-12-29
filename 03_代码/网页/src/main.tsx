@@ -10,7 +10,7 @@ import { Collection, Dialog, Sidebar, TopicFilters, type Popup, type Group } fro
 import { MorePractice, Tutor, useChat } from './Tutor'
 import { type Filters, type Mode, type Question, type RecordData, type Store, byId, topicTitle, topicItems,
   clearFilters,filterList,fitsDifficulty,hasVariant,readFollow,readDifficulty,selectAnswer,completeAnswer,blankSep,
-  keys, last, submitted, loadStore, modeNames, onServer, plans, roots, storageKey, submitReview } from './study'
+  keys, last, submitted, loadStore, modeNames, onPages, onServer, plans, roots, storageKey, submitReview } from './study'
 
 type Drawer='left'|'right'|null
 
@@ -292,7 +292,7 @@ function App(){
         今日已练 <b>{plan.today.length}</b> 题</button>
       <div className="top-divider"/>
       <StudyTimer/>
-      {!showRight&&!collection&&<button className="open-tutor" onClick={toggleRight} title="展开助教"><Sparkles size={16}/><span>{width<380?'助教':'AI 助教'}</span></button>}
+      {!showRight&&!collection&&<button className="open-tutor" onClick={toggleRight} title="展开助教"><Sparkles size={16}/><span>{onPages?(result?'解析':'提示'):width<380?'助教':'AI 助教'}</span></button>}
     </header>
     <div className="workspace">
       {drawer&&<button className="shade" aria-label="关闭侧栏" onClick={()=>setDrawer(null)}/>}

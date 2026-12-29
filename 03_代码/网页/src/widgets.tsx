@@ -5,7 +5,7 @@ import { ArrowLeft, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, Ci
   CircleCheck, CircleX, Clipboard, CornerDownLeft, FileCode2, Lightbulb, ListChecks, Pause, Play,
   RotateCcw, Route, Shuffle, Sparkles, SquarePen, Star, Timer, TriangleAlert } from 'lucide-react'
 import { type Attempt, type Question, type RecordData, provenance, dueText, keys, kindLabel,
-  mistake, pad, sectionLabel, blankSep, showAnswer, selectAnswer, sourceLabel, levelNames, hasVariant, followLink, onServer } from './study'
+  mistake, pad, sectionLabel, blankSep, showAnswer, selectAnswer, sourceLabel, levelNames, hasVariant, followLink, onPages, onServer } from './study'
 
 hljs.registerLanguage('c',c)
 
@@ -131,7 +131,7 @@ export function Exercise(p:{
           return <div className="fill-section" key={index}>
             <label htmlFor={'blank'+index}>第 {index+1} 空</label>
             <div className={'answer-line'+(result?(correct?' right':' wrong'):'')}>
-              <input id={'blank'+index} autoComplete="off" aria-label={'第 '+(index+1)+' 空'} spellCheck="false" disabled={!!result||p.busy}
+              <input id={'blank'+index} autoComplete="off" autoCapitalize="off" autoCorrect="off" aria-label={'第 '+(index+1)+' 空'} spellCheck="false" disabled={!!result||p.busy}
                 value={v} maxLength={40} placeholder="输入答案"
                 onChange={e=>p.choose(q.blanks!.map((_,i)=>i===index?e.target.value.replaceAll(blankSep,''):fields[i]||'').join(blankSep))}
                 onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault()
@@ -145,7 +145,7 @@ export function Exercise(p:{
       </div>:<div className="fill-section">
         <label htmlFor="fill">你的答案</label>
         <div className={'answer-line'+(result?(result.ok?' right':' wrong'):'')}>
-          <input id="fill" autoComplete="off" spellCheck="false" disabled={!!result||p.busy} value={answer}
+          <input id="fill" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck="false" disabled={!!result||p.busy} value={answer}
             placeholder="在这里输入答案" maxLength={200} onChange={e=>p.choose(e.target.value)}
             onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();p.submit()}}}/>
           {result?(result.ok?<CircleCheck size={19}/>:<CircleX size={19}/>):<CornerDownLeft size={16}/>}
@@ -156,7 +156,7 @@ export function Exercise(p:{
         <div><strong>{result.ok ? (result.guessed?'答对了，已标记为不确定':'回答正确') : '回答错误'}</strong>
         {!result.ok&&<>　正确答案 <code>{showAnswer(q,q.answer)}</code></>}
         {!p.carried&&<small>{result.ok?'':'已加入错题本 · '}{p.rec.schedule&&'下次复习 '+dueText(p.rec.schedule.due_at)}</small>}</div>
-        {onServer?<button className="text-link ask-again" onClick={p.explain}><Sparkles size={14}/>追问 DeepSeek</button>
+        {onPages?null:onServer?<button className="text-link ask-again" onClick={p.explain}><Sparkles size={14}/>追问 DeepSeek</button>
           :<a className="text-link ask-again" rel="noreferrer" target="_blank" href={followLink(q,answer,result)}><Sparkles size={14}/>追问 DeepSeek</a>}
       </div>}
       {result&&!p.tutorVisible&&<div className="inline-explain"><Explanation q={q} result={result}/></div>}

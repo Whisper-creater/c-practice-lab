@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm'
 import { practiceMarkdown } from '../../DeepTutor/web/lib/practice-content'
 import { ArrowUp, ArrowUpRight, ChevronRight, CheckCircle2, FileCode2, History, Lightbulb, Link2,
   KeyRound, ListMinus, LoaderCircle, MessageCircle, PanelRightClose, RotateCcw, Shuffle, Sparkles, Square, X } from 'lucide-react'
-import { type Msg, type Question, type Attempt, type RecordData, ask, keys, numberInTopic, onServer, followLink, hasVariant, generateVariant } from './study'
+import { type Msg, type Question, type Attempt, type RecordData, ask, keys, numberInTopic, onPages, onServer, followLink, hasVariant, generateVariant } from './study'
 import { Mascot } from './art'
 import { Explanation, IconButton, Inline } from './widgets'
 
@@ -174,18 +174,19 @@ export function Tutor({q,answer,result,rec,chat,patch,close,variant,compact,focu
     if(text.current)text.current.style.height=''
   }
   const header=<div className="tutor-title">
-    <span className="spark"><Sparkles size={18}/></span><h2>AI 助教</h2>
+    <span className="spark"><Sparkles size={18}/></span><h2>{onPages?'提示与解析':'AI 助教'}</h2>
     <span className="flex-gap"/>
     <span className="link-state"><Link2 size={13}/>已关联本题</span>
     <IconButton title="收起助教" onClick={close}>{compact?<X size={18}/>:<PanelRightClose size={17}/>}</IconButton>
   </div>
-  return <aside className="tutor" aria-label="AI 助教">
+  return <aside className="tutor" aria-label={onPages?'提示与解析':'AI 助教'}>
     {header}
     <div className="assistant-scroll" ref={content}>
       {(!result||coding)&&!hasDialog && <div className="intro">
         <Mascot/>
         <h3>你好，我是小 C<span className="wave">！</span></h3>
-        {coding?<p>已关联「{q.topic}」和当前代码。<br/>可以一起查错误，或逐行讲解。</p>:<p>我能看到你正在做的题目。<br/>卡住了，可以先从一个提示开始。</p>}
+        {onPages?<p>{coding?'先看看这道题容易出错的地方。':'卡住时可以先看提示，交卷后再看解析。'}</p>:
+          coding?<p>已关联「{q.topic}」和当前代码。<br/>可以一起查错误，或逐行讲解。</p>:<p>我能看到你正在做的题目。<br/>卡住了，可以先从一个提示开始。</p>}
       </div>}
       {result&&!coding&&<div className="tutor-feedback">
         <div className="feedback-label"><span className="ai-logo"><Sparkles size={16}/></span><b>本题解析</b>
@@ -220,7 +221,7 @@ export function Tutor({q,answer,result,rec,chat,patch,close,variant,compact,focu
           <button onClick={()=>chat.send(q,rec,answer,result,error.input,messages.at(-1)?.role==='user')}><RotateCcw size={14}/>重新发送</button></div>}
       </div>}
     </div>
-    <div className="compose-foot">
+    {!onPages&&<div className="compose-foot">
       {chat.available&&result&&!coding&&!hasDialog&&<div className="follow-actions">
         {!result.ok&&<button className="follow-chip" onClick={()=>prompt('我哪里想错了？请用我刚才的答案对比讲一遍。')}><MessageCircle size={14}/>分析我的错因</button>}
         <button className="follow-chip" onClick={()=>prompt('能不能换个例子，把这个知识点再讲一遍？')}>换个例子讲讲<ArrowUpRight size={14}/></button>
@@ -242,6 +243,6 @@ export function Tutor({q,answer,result,rec,chat,patch,close,variant,compact,focu
         <p>在本机打开这道题后输入问题。若无法连接，先双击「启动刷题.cmd」。</p>
       </div>}
       <div className="privacy">{chat.stream&&!stream?'另一道题正在回答，完成后可继续提问':chat.available?(coding?'发送时会附上本题、当前代码和测试反馈':'仅在发送时将本题和对话交给 DeepSeek'):'提示与解析均可离线使用'}</div>
-    </div>
+    </div>}
   </aside>
 }

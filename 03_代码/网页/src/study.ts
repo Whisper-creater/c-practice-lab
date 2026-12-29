@@ -58,7 +58,9 @@ export function provenance(q:Question) {
   return topicTitle(q)
 }
 export const sectionLabel = (q: Question) => topicTitle(q)+' · '+levelNames[q.level]+' · '+sourceLabel(q)
-export const onServer = location.protocol==='http:' && location.hostname==='127.0.0.1'
+declare const __PAGES__:boolean
+export const onPages=__PAGES__
+export const onServer = !onPages && location.protocol==='http:' && location.hostname==='127.0.0.1'
 
 export type Schedule = {
   interval_days: number; ease: number; streak: number; lapses: number; due_at: number

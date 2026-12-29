@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "pages": "node build.mjs --pages --check",
     "check": "tsc --noEmit",
     "test": "node build.mjs --check && node check_programs.mjs"
   },
