@@ -1,0 +1,55 @@
+name: Build Windows package
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag with a draft release
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check the release tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Build and test the tagged source
+        run: |
+          python -m pip install -r requirements.txt
+          cd 03_代码/网页
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+          npm test
+          python -B -X utf8 check_bank.py
+          python -B -X utf8 check_ai.py
+          python -B -X utf8 package_share.py
+      - name: Verify the ZIP and attach it to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          file=C-Practice-Lab-Windows-x64.zip
+          python -m zipfile -t "$file"
+          sha256sum "$file"
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          gh release upload "$TAG" "$file"
