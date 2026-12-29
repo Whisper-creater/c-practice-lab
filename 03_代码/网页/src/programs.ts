@@ -1,7 +1,7 @@
 import {onServer, readDifficulty, type Difficulty, type Level, type Question, type Schedule} from './study'
 export interface Example { input:string; output:string; tip:string }
 export type Program={
-  id:string; title:string; category:string; starter?:string; level:Level; pitfall:boolean; keywords:string[]; group:string
+  id:string; title:string; category:string; ref?:string; starter?:string; level:Level; pitfall:boolean; keywords:string[]; group:string
   en:string; task:string; input:string; output:string; code:string; idea:string; trap:string; cases:Example[]
 }
 declare const __LIBRARY__:{programs:Program[]}
@@ -30,7 +30,7 @@ export function readCode():OpenCode|null{
 
 export function codePrompt(p:Program,code:string,feedback:string,reference:boolean):Question{
   const group=p.group
-  return {id:'program-'+p.id,book:'专题练习',group,topic:p.title,kind:'coding',chapter:0,trap:p.pitfall,level:p.level,
+  return {id:'program-'+p.id,book:'专题练习',ref:p.ref,group,topic:p.title,kind:'coding',chapter:0,trap:p.pitfall,level:p.level,
     prompt:[p.title,p.task,p.input,p.output,'输入示例\n'+p.cases[0].input,'预期输出\n'+p.cases[0].output,
       reference?'当前在阅读参考实现。':'当前在独立编程，代码是本人的草稿。',feedback].join('\n'),
     code,answer:'以题目要求和用例为准',why:p.idea,hint:p.trap}

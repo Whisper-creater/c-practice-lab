@@ -8,26 +8,26 @@ type Frame={code:string; note:string; cells:number[]; labels:string[]; info:stri
 type Example={name:string; question:string; program:string; setup:string; frames:Frame[]}
 const examples:Record<Demo,Example[]>={
   pointer:[
-    {name:'指针自增',question:'ptr-focus-01',program:'fn-reverse-segment',setup:'int a[] = {4, 7, 9};',frames:[
+    {name:'指针自增',question:'ptr-focus-01',program:'fn-reverse-segment-v2',setup:'int a[] = {4, 7, 9};',frames:[
       {code:'int *p = a;',cells:[4,7,9],labels:['p','',''],focus:0,info:'*p = 4',note:'p 保存首元素的地址。看清箭头指向的格子，再看这个格子里存的值。'},
       {code:'int x = *p++;',cells:[4,7,9],labels:['','p',''],focus:1,info:'x = 4     *p = 7',note:'按 *(p++) 理解。x 取自原来的位置，这句结束时 p 已经指向 a[1]。数组没有变化。'},
       {code:'int y = (*p)++;',cells:[4,8,9],labels:['','p',''],focus:1,info:'y = 7     *p = 8',note:'括号让自增作用在 a[1] 上。y 取得旧值 7，格子里的数变成 8，p 没有动。'},
       {code:'int z = *++p;',cells:[4,8,9],labels:['','','p'],focus:2,info:'z = 9     *p = 9',note:'这次先让 p 前进一个元素，再取值。p 指向最后一个元素，不要继续向右解引用。'},
       {code:'int w = ++*p;',cells:[4,8,10],labels:['','','p'],focus:2,info:'w = 10    *p = 10',note:'等价于 ++(*p)。先把所指元素从 9 改为 10，再把新值赋给 w。'}
     ]},
-    {name:'二级指针',question:'ptr-focus-06',program:'ptr-code-02',setup:'int a[] = {4, 7, 9}; int *p = a;',frames:[
+    {name:'二级指针',question:'ptr-focus-06',program:'ptr-code-02-v2',setup:'int a[] = {4, 7, 9}; int *p = a;',frames:[
       {code:'int **pp = &p;',cells:[4,7,9],labels:['p','',''],focus:0,info:'pp → p → a[0]',note:'pp 存放指针变量 p 的地址。读一次 *pp 得到 p，读两次 **pp 才得到整数 4。'},
       {code:'*pp = a + 1;',cells:[4,7,9],labels:['','p',''],focus:1,info:'pp → p → a[1]',note:'给 *pp 赋地址，等价于改写 p。pp 依旧指向 p，数组里的三个值没变。'},
       {code:'**pp = 12;',cells:[4,12,9],labels:['','p',''],focus:1,info:'*p = 12    **pp = 12',note:'现在改的是最终指向的整数，变化发生在 a[1]。'},
       {code:'(*pp)++;',cells:[4,12,9],labels:['','','p'],focus:2,info:'pp → p → a[2]',note:'*pp 就是 p。让它自增会移动 p 的指向，pp 本身保持原值。'}
     ]},
-    {name:'数组指针',question:'ptr-focus-03',program:'fn-row-totals',setup:'int a[2][3] = {{1,2,3}, {4,5,6}};',frames:[
+    {name:'数组指针',question:'ptr-focus-03-v2',program:'fn-row-totals-v2',setup:'int a[2][3] = {{1,2,3}, {4,5,6}};',frames:[
       {code:'int (*p)[3] = a;',cells:[1,2,3,4,5,6],labels:['p','','','','',''],focus:-1,info:'p = &a[0]',note:'p 指向一整行。这一行的类型是含 3 个 int 的数组。'},
       {code:'int x = *(*p + 1);',cells:[1,2,3,4,5,6],labels:['p','','','','',''],focus:1,info:'x = 2',note:'*p 对应第 0 行。在这行内加 1，取到第 1 列元素。'},
       {code:'++p;',cells:[1,2,3,4,5,6],labels:['','','','p','',''],focus:-1,info:'p = &a[1]',note:'p 加 1 跨过整行，即 3 个 int 的空间，指向第 1 行。'},
       {code:'int y = (*p)[2];',cells:[1,2,3,4,5,6],labels:['','','','p','',''],focus:5,info:'y = 6',note:'先选中 p 指向的这一行，再取下标 2。也可以写为 *(*p + 2)。'}
     ]},
-    {name:'指针数组',question:'ptr-focus-02',program:'ptr-code-06',setup:'int a[] = {4, 7, 9};',frames:[
+    {name:'指针数组',question:'cx-5-8',program:'ptr-code-06',setup:'int a[] = {4, 7, 9};',frames:[
       {code:'int *p[3] = {a+2, a, a+1};',cells:[4,7,9],labels:['p[1]','p[2]','p[0]'],focus:-1,info:'p[0] → a[2]    p[1] → a[0]',note:'先读 p[3]，这里有三个元素，每一个都是 int *。对比数组指针 int (*p)[3]，它只有一个指针，指向一整行。'},
       {code:'int x = *p[0];',cells:[4,7,9],labels:['p[1]','p[2]','p[0]'],focus:2,info:'x = 9',note:'先取出 p[0] 保存的地址，再解引用。p[0] 指向 a[2]，所以读到的是 9。'},
       {code:'p[1]++;',cells:[4,7,9],labels:['','p[1],p[2]','p[0]'],focus:1,info:'p[1] == p[2]',note:'p[1] 是一个独立的指针变量。它向后移动一个 int 后，与 p[2] 指向同一个元素。三个整数本身都没有变。'},
@@ -35,17 +35,17 @@ const examples:Record<Demo,Example[]>={
     ]}
   ],
   list:[
-    {name:'有序插入',question:'list-focus-08',program:'list-code-06',setup:'head → 10 → 30 → NULL，s 指向已分配的新结点 20。',frames:[
+    {name:'有序插入',question:'list-focus-08-v2',program:'list-code-06-v2',setup:'head → 10 → 30 → NULL，s 指向已分配的新结点 20。',frames:[
       {code:'Node *p = head;',cells:[10,30],labels:['head, p',''],focus:0,info:'s → 20（尚未接入）',note:'把新结点插在 10 的后面。先记下前驱 p，当前 p->next 指向 30。'},
       {code:'s->next = p->next;',cells:[10,30],labels:['head, p',''],focus:1,info:'s → 20 → 30',note:'先让新结点保存原来的后继。现在 10 和 20 的 next 都指向 30，主链尚未变化。'},
       {code:'p->next = s;',cells:[10,20,30],labels:['head, p','s',''],focus:1,info:'p → 10 → 20 → 30',note:'再把前驱接到新结点。如果把这两句颠倒，s->next 会指向 s 自己，后面的结点也就断开了。'}
     ]},
-    {name:'删除中间结点',question:'list-focus-07',program:'list-code-05',setup:'head → 10 → 20 → 30 → NULL，p 是 10 的地址。',frames:[
+    {name:'删除中间结点',question:'list-focus-07-v2',program:'list-code-05-v2',setup:'head → 10 → 20 → 30 → NULL，p 是 10 的地址。',frames:[
       {code:'Node *q = p->next;',cells:[10,20,30],labels:['head, p','q',''],focus:1,info:'q → 20',note:'先保存待删除结点的地址。这里假设 p 和 p->next 均有效，所有结点都由 malloc 分配。'},
       {code:'p->next = q->next;',cells:[10,30],labels:['head, p',''],focus:1,info:'q → 20（已摘下）',note:'让前驱绕过 20 接到 30。现在从 head 出发只能访问 10 和 30，但 20 的空间尚未释放。'},
       {code:'free(q);  q = NULL;',cells:[10,30],labels:['head, p',''],focus:0,info:'q = NULL',note:'释放原来的 20，再清空 q。先 free(q) 再读 q->next 会访问失效对象。'}
     ]},
-    {name:'删除首结点',question:'list-focus-03',program:'list-code-04',setup:'无哨兵结点，head 指向首个数据结点，且表非空。',frames:[
+    {name:'删除首结点',question:'list-focus-03-v2',program:'list-code-04-v2',setup:'无哨兵结点，head 指向首个数据结点，且表非空。',frames:[
       {code:'Node *old = head;',cells:[10,20,30],labels:['head, old','',''],focus:0,info:'old → 10',note:'首结点前面没有数据结点。先用 old 保存原来的 head，方便之后释放。'},
       {code:'head = old->next;',cells:[20,30],labels:['head',''],focus:0,info:'old → 10（已摘下）',note:'更新头指针。若原表只有一个结点，这一步得到的 head 是 NULL。'},
       {code:'free(old);  old = NULL;',cells:[20,30],labels:['head',''],focus:0,info:'head → 20',note:'释放旧首结点。如果在函数中执行，记得返回新 head 并在调用处接收，或通过二级指针更新。'}

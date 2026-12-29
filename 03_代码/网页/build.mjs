@@ -38,8 +38,8 @@ const main=bank('同类练习')
 const rank=new Map(groups.map((g,i)=>[g.id,i]))
 const byGroup=(a,b)=>rank.get(a.group)-rank.get(b.group)
 const featured=new Set(sections.map(g=>g.推荐))
-programs.sort((a,b)=>byGroup(a,b)||Number(featured.has(b.id))-Number(featured.has(a.id))||a.level-b.level)
-main.sort((a,b)=>byGroup(a,b)||a.level-b.level)
+programs.sort((a,b)=>byGroup(a,b)||Number(featured.has(b.id))-Number(featured.has(a.id))||Number(!!b.ref)-Number(!!a.ref)||a.level-b.level)
+main.sort((a,b)=>byGroup(a,b)||a.level-b.level||Number(!!b.ref)-Number(!!a.ref))
 const questions=[]
 for (const {variant,...q} of main) {
   assert(groups.some(g=>g.id===q.group),q.id+'：专题缺失')
@@ -97,12 +97,20 @@ if(process.env.CLAB_CHECK || process.argv.includes('--check')){
     if(q.blanks)assert(grade(q,q.blanks.map(a=>a.at(-1)).join('␟')),q.id+' 多空题')
     if(!q.parent)assert(hasVariant(q),q.id+' 同类题')
     if(q.options)q.options.forEach((_,i)=>assert.equal(grade(q,'ABCDEFGH'[i]),q.answer==='ABCDEFGH'[i],q.id))
+    if(q.book==='学习通'&&(q.kind==='choice'||q.kind==='judge'))q.options.forEach((_,i)=>{
+      const key='ABCDEFGH'[i]
+      if(q.answer!==key)assert(mistake(q,key),q.id+' 错因缺失 '+key)
+    })
     for(const [input,reason] of Object.entries(q.mistakes||{})){
       assert(!grade(q,input)&&reason&&mistake(q,input)===reason,q.id+' 错因无效 '+input)
       reasons++
     }
   }
   console.log('题目错因',reasons)
+  const course=filterList(main,{...clearFilters,origin:'course'})
+  const textbook=filterList(main,{...clearFilters,origin:'book'})
+  assert.equal(textbook.length,main.filter(q=>q.book==='学习通'?q.ref:q.source).length)
+  console.log('课程题',course.length,'教材题',textbook.length,'两者重合',course.filter(q=>q.ref).length)
   for(const level of [0,1,2,3])for(const trap of [false,true]){
     const f={...clearFilters,level,trap}
     assert.deepEqual(readDifficulty(new URLSearchParams(difficultyParams(f)))??anyDifficulty,{level,trap})

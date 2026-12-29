@@ -17,3 +17,10 @@ other libraries. See 03_代码/网页/第三方许可.txt in the distribution.
 The Clang WebAssembly worker includes notices for the compiler, linker,
 system headers and runtime libraries. See clang-THIRD-PARTY-NOTICES.md
 and the license block at the start of 运行环境/clang.js.
+
+Course exercises and textbook material in the question bank are attributed
+to their respective sources. The software license does not grant additional
+rights to third-party exercise content. Textbook references include
+《C语言程序设计实践教程》 (吉根林、陈波, 科学出版社, ISBN 9787030446107)
+and 《双语版 C 程序设计（第 3 版）》 (Paul Kelly、苏小红, 电子工业出版社,
+ISBN 9787121503085). Course questions are marked 学习通 or 作业校订.

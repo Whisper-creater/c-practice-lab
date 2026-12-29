@@ -4,7 +4,9 @@
 
 **[下载 Windows x64 免安装包](https://github.com/Whisper-creater/c-practice-lab/releases/latest/download/C-Practice-Lab-Windows-x64.zip)**　·　[查看发行说明](https://github.com/Whisper-creater/c-practice-lab/releases/latest)　·　[从源码运行](#从源码运行)
 
-14 个专题，148 道主练、148 道配套同类题、46 道编程题。编程题提供 231 组测试用例。
+**14 个专题，724 道题。** 包含 324 道主练、324 道配套同类题和 76 道编程题。编程题提供 412 组测试用例。
+
+主练包含 130 道学习通作业题、6 道教材原题整理、43 道例题与习题改编和 145 道专项练习。进入专题后，可以按来源、题型和难度筛选。学习通中有 10 道与教材重合，两种来源都能找到，题库只计一次。标为「作业校订」的题目可在解析中对照原文与平台答案。
 
 ![C 练习室的知识点列表、难度筛选和编程入口](docs/home.png)
 
@@ -41,6 +43,8 @@
 AI 调用由所填 Key 的账户[按用量计费](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。模型给出的答案和解析可能有误。请勿在题目、对话或代码里粘贴密钥及个人信息。
 
 进度、错题、收藏、生成题、草稿和对话保存在当前浏览器。直接打开的 HTML 与本机网址分别保存记录。清除网站数据会删除这些记录。
+
+从 v1.0 升级时，关闭旧的启动窗口，解压到新目录后启动。请用原浏览器访问同一地址。相同题号的进度沿用。替换的 4 组主练与变式、8 道编程题使用新编号。旧版独有的「均分行程用时」和「读取电子钟」可在 [v1.0.0](https://github.com/Whisper-creater/c-practice-lab/releases/tag/v1.0.0) 中查看。
 
 ## 从源码运行
 
@@ -80,4 +84,6 @@ python -B -X utf8 package_share.py
 
 ## 许可与致谢
 
-本项目采用 [Apache License 2.0](LICENSE)。判分、复习调度和追问上下文复用了 [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor/tree/37d9d984683e014a17c01751baf391dbe2933eec) 的部分模块。浏览器编译使用 [@live-codes/clang-wasm](https://www.npmjs.com/package/@live-codes/clang-wasm)，编辑器使用 [CodeMirror](https://codemirror.net/)。第三方组件保留各自的许可，详见 [NOTICE](NOTICE) 和发行包内的许可文件。
+项目代码采用 [Apache License 2.0](LICENSE)。判分、复习调度和追问上下文复用了 [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor/tree/37d9d984683e014a17c01751baf391dbe2933eec) 的部分模块。浏览器编译使用 [@live-codes/clang-wasm](https://www.npmjs.com/package/@live-codes/clang-wasm)，编辑器使用 [CodeMirror](https://codemirror.net/)。第三方组件保留各自的许可，详见 [NOTICE](NOTICE) 和发行包内的许可文件。
+
+题库中的课程作业及教材内容保留来源标注，代码许可不代表对这些第三方材料的再授权。题库中的「蓝书」指吉根林、陈波主编的《C语言程序设计实践教程》，「橙书」指 Paul Kelly、苏小红著的《双语版 C 程序设计（第 3 版）》。仓库不含教材 PDF 或课程账号数据。

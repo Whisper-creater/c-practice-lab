@@ -15,7 +15,9 @@
 .multi-note { color:var(--muted); margin:10px 0 -5px; font-size:13px }
 .multi-fill { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:14px }
 .multi-fill .answer-line input { min-width:0 }
-.run-report summary,.lab-panel summary { cursor:pointer }
+.original { margin-top:16px; color:var(--muted); font-size:13px }
+.original pre { font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--code); border-radius:7px; padding:7px; margin-block:5px }
+.original summary,.run-report summary,.lab-panel summary { cursor:pointer }
 .source-row { flex-wrap:wrap }
 .related-code { display:inline-flex; align-items:center; gap:2px; margin-left:auto }
 .source-row .see-code { color:var(--accent-text); font-size:12px; gap:4px; white-space:nowrap; padding:3px 5px; border-radius:5px }

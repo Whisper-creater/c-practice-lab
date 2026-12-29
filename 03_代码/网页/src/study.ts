@@ -2,10 +2,11 @@ import { buildQuizFollowupConfig, type QuizQuestion } from '../../DeepTutor/web/
 import { resolveChoiceAnswerKey } from '../../DeepTutor/web/lib/quiz-question-type'
 import { numericEquivalent } from '../../DeepTutor/web/lib/numeric-answer'
 
+export type BookID = '蓝书' | '橙书' | '专题练习' | '学习通'
 export type Level = 1 | 2 | 3
 export type Topic = {id:string; title:string;detail:string;icon:string}
 export type Difficulty = {level:0|Level; trap:boolean}
-export type Filters = Difficulty & {form?:string}
+export type Filters = Difficulty & {form?:string; origin:'all'|'book'|'course'|'custom'|'example'}
 export const anyDifficulty:Difficulty={level:0,trap:false}
 export function readDifficulty(params:URLSearchParams):Difficulty|undefined{
   const level=Number(params.get('level')),trap=params.get('trap')==='1'
@@ -17,15 +18,16 @@ export function difficultyParams({level,trap}:Difficulty){
 }
 export const fitsDifficulty=(level:Level,trap:boolean,filters:Difficulty)=>
   (!filters.level||level===filters.level)&&(!filters.trap||trap)
-export const clearFilters:Filters = {level:0,trap:false}
+export const clearFilters:Filters = {level:0,trap:false,origin:'all'}
 export const levelNames = ['全部','基础','进阶','难题']
 export type Question = {
   group: string; level:Level; trap:boolean
-  id: string; book:'专题练习'; chapter:0; topic: string; parent?: string
+  id: string; book: BookID; chapter: number; topic: string; parent?: string
   prompt: string; code?: string; kind: 'choice'|'fill'|'judge'|'multi'|'coding'; options?: string[]
-  blanks?:string[][]
+  blanks?:string[][]; no?:number
+  original?:{prompt:string; code?:string; options?:string[]; answer:string}
   answer: string; accepts?: string[]; numeric?: boolean
-  program?:string; hint: string; why: string
+  source?: string; ref?:string; program?:string; page?: number; hint: string; why: string
   mistakes?: Record<string,string>; note?: string; generated?: boolean
 }
 declare const __CATALOG__: {questions: Question[]; groups: Topic[]}
@@ -36,9 +38,11 @@ export const topics = Object.fromEntries(groups.map(g=>[g.id,g])) as Record<stri
 export const topicItems = Object.fromEntries(groups.map(g=>[g.id,roots.filter(q=>q.group===g.id)])) as Record<string,Question[]>
 export const topicTitle = (q:Question) => topics[q.group].title
 export const numberInTopic = (q:Question) => topicItems[q.group].findIndex(x=>x.id===(q.parent||q.id))+1
+export const origin = (q:Question):Filters['origin'] => q.book==='学习通'?'course':q.source?'book':q.ref&&!q.ref.includes('延伸')?'example':'custom'
 export const hasVariant = (q:Question) => !q.parent && !!byId[q.id+'-v']
 export function filterList(list:Question[],f:Filters){
-  return list.filter(q=>fitsDifficulty(q.level,q.trap,f)&&(!f.form||q.kind===f.form))
+  return list.filter(q=>fitsDifficulty(q.level,q.trap,f)&&
+    (f.origin==='all'||f.origin===origin(q)||(f.origin==='book'&&q.book==='学习通'&&q.ref))&&(!f.form||q.kind===f.form))
 }
 export const keys = 'ABCDEFGH'
 export const blankSep='␟'
@@ -46,9 +50,10 @@ export const showAnswer=(q:Question,a:string)=>q.kind==='judge'?q.options?.[keys
 export const selectAnswer=(q:Question,value:string,key:string)=>q.kind==='multi'?
   value.includes(key)?value.replace(key,''):[...value,key].sort().join(''):key
 export const completeAnswer=(q:Question,a:string)=>q.blanks?q.blanks.every((_,i)=>a.split(blankSep)[i]?.trim()):!!a.trim()
+export const courseCount=roots.filter(q=>q.book==='学习通').length
 export const pad = (n: number) => String(n).padStart(2, '0')
 export const kindLabel = (q: Question) => ({choice:'单选题',fill:'填空题',multi:'多选题',judge:'判断题',coding:'编程题'})[q.kind]
-export const sourceLabel = (q: Question) => q.generated?'AI 同类题':q.parent?'同类题':'专项练习'
+export const sourceLabel = (q: Question) => q.generated?'AI 同类题':q.parent?'同类题':q.book==='学习通'?(q.original?'作业校订':'学习通'):q.source?'原题整理':origin(q)==='example'?(q.ref?.startsWith('习题')?'习题改编':'例题改编'):'专项练习'
 export function provenance(q:Question) {
   return topicTitle(q)
 }
@@ -82,11 +87,11 @@ export function loadStore(): Store {
     const data = JSON.parse(localStorage.getItem(storageKey)||'null')
     if(!data)return defaults
     delete data.dark
-    const s:Store={...defaults,...data}
+    const s:Store={...defaults,...data,filters:{...clearFilters,...data.filters}}
     const active=byId[s.active]||s.generated[s.active]
     if(!active||!byId[active.parent||active.id])s.active=defaults.active
     else if(!filterList([byId[active.parent||active.id]],s.filters).length)s.filters=clearFilters
-    if(s.round?.ids.some(id=>!byId[id]&&!s.generated[id]))delete s.round
+    if(s.round?.ids.some(id=>!byId[id]&&!byId[s.generated[id]?.parent||'']))delete s.round
     return s
   } catch { return defaults }
 }
@@ -105,7 +110,9 @@ export const dueText = (due:number) => {
   return (days===0?'今天':days===1?'明天':(d.getMonth()+1)+' 月 '+d.getDate()+' 日')+' '+hm
 }
 export function plans(s:Store, time:number) {
-  const history=[...questions,...Object.values(s.generated)].filter(q=>last(s.records[q.id]))
+  // 保留旧版学习记录，题库中已替换的题目和关联生成题不进入新版复习。
+  const generated=Object.values(s.generated).filter(q=>byId[q.parent||''])
+  const history=[...questions,...generated].filter(q=>last(s.records[q.id]))
   const wrong=history.filter(q=>wrongCount(s.records[q.id])).sort((a,b)=>{
     const ar=s.records[a.id],br=s.records[b.id]
     return Number(last(ar)?.ok)-Number(last(br)?.ok) || wrongCount(br)-wrongCount(ar) || last(br)!.at-last(ar)!.at
@@ -115,7 +122,7 @@ export function plans(s:Store, time:number) {
   const due=scheduled.filter(q=>s.records[q.id].schedule!.due_at<=time/1000)
   const upcoming=scheduled.slice(due.length)
   const today=history.filter(q=>new Date(last(s.records[q.id])!.at).toDateString()===new Date(time).toDateString())
-  const star=s.stars.map(id=>byId[id]||s.generated[id]).filter(Boolean)
+  const star=s.stars.map(id=>byId[id]||s.generated[id]).filter(q=>q&&byId[q.parent||q.id])
   return {wrong,due,upcoming,today,star}
 }
 
@@ -169,7 +176,7 @@ export function asQuiz(q:Question): QuizQuestion {
     question_type:q.kind==='coding'?'coding':q.options?'choice':'fill_in_blank',
     options:q.options && Object.fromEntries(q.options.map((o,i)=>[keys[i],o])),
     correct_answer:showAnswer(q,q.answer), explanation:q.why+(q.note?'\n'+q.note:''),
-    difficulty:levelNames[q.level],knowledge_context:sectionLabel(q)+' · '+q.topic
+    difficulty:levelNames[q.level],knowledge_context:[sectionLabel(q),q.topic,q.ref].filter(Boolean).join(' · ')
   }
 }
 export function grade(q:Question,answer:string){
@@ -223,7 +230,7 @@ export async function submitReview(q:Question,answer:string,guessed:boolean,prev
         body:JSON.stringify({entry:{...asQuiz(q),correct_answer:q.answer},multi:q.kind==='multi',blanks:q.blanks,accepts:q.accepts,numeric:q.numeric,answer,guessed,previous}),
         signal:AbortSignal.timeout(2200)})
       if(response.ok) return await response.json() as {ok:boolean; schedule:Schedule}
-    } catch { /* 内置练习在断网或服务关闭后仍可继续。 */ }
+    } catch { /* 教材练习在断网或服务关闭后仍可继续。 */ }
   }
   const ok=grade(q,answer)
   return {ok,schedule:localSchedule(previous,ok,guessed,Date.now()/1000)}
@@ -236,7 +243,7 @@ async function postAI(path:'/api/chat'|'/api/variant',key:string,data:unknown,si
   const response=await fetch(path,{method:'POST',headers,redirect:'error',body:JSON.stringify(data),signal})
   if(!response.ok) {
     const info=await response.json().catch(()=>({}))
-    throw new Error(info.error||'请检查本机刷题服务并重新启动。')
+    throw new Error(info.error||'请关闭旧的刷题服务窗口，再双击「启动刷题.cmd」。')
   }
   return response
 }

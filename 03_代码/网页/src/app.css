@@ -108,7 +108,7 @@ kbd { min-width:20px; display:inline-flex; align-items:center; justify-content:c
 .q-total { vertical-align:1px; font-size:15px; font-weight:490; color:var(--subtle); margin-left:2px; letter-spacing:0 }
 .badge { display:inline-flex; align-items:center; gap:4px; font-size:12px; line-height:1.4; white-space:nowrap; padding:4px 8px; border-radius:6px; font-weight:520 }
 .type-tag { color:var(--accent-text); background:var(--active) }
-.custom-tag { color:var(--muted); background:var(--sunken) }
+.source-tag,.custom-tag { color:var(--muted); background:var(--sunken) }
 .favorite { margin-right:-6px; color:var(--subtle) }
 .is-star,.is-star:hover { color:var(--gold) }
 .source-row { min-height:20px; margin-top:6px; font-size:12.5px; color:var(--muted); gap:6px; font-weight:410 }
@@ -572,7 +572,7 @@ kbd { min-width:20px; display:inline-flex; align-items:center; justify-content:c
   .verdict>div { flex:1; min-width:130px }
 }
 @container (max-width:320px) {
-  .question-head .custom-tag { display:none }
+  .question-head .source-tag,.question-head .custom-tag { display:none }
   .grid-head .legends { display:none }
 }
 @media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important; scroll-behavior:auto!important } }

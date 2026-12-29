@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, LayoutGrid, FolderCode, SquarePen, BookMarked, BookOpen, CalendarCheck2, ChevronDown, ChevronRight, CircleCheck,
   GraduationCap, Inbox, Keyboard, Layers, RotateCcw, Settings2, Star, TriangleAlert, X } from 'lucide-react'
 import { type Difficulty, type Filters, type Store, type Mode, type Records, type Question, groups, modeNames, pad, anyDifficulty, fitsDifficulty,
-  last, wrongCount, sourceLabel, sectionLabel, dueText, plans, numberInTopic, levelNames, filterList, roots, topicItems } from './study'
+  last, wrongCount, sourceLabel, sectionLabel, dueText, plans, numberInTopic, levelNames, filterList, roots, topicItems, courseCount } from './study'
 import { Progress } from './art'
 import { IconButton, Inline } from './widgets'
 
@@ -35,7 +35,9 @@ export function DifficultyPicker({value,choose,count,full=false}:{
 }
 
 export function TopicFilters({items,filters,setFilters}:{items:Question[];filters:Filters;setFilters:(v:Filters)=>void}){
+  const sources=[['all','全部来源'],['book','教材原题'],['course','学习通'],['example','教材改编'],['custom','专项练习']] as const
   const forms=[['','全部题型'],['choice','单选题'],['fill','填空题'],['multi','多选题'],['judge','判断题']]
+  const setSource=(key:string):Filters=>({...filters,origin:key as Filters['origin']})
   return <div className="topic-filters">
     <DifficultyPicker value={filters} choose={next=>setFilters({...filters,...next})} count={next=>filterList(items,{...filters,...next}).length}/>
     <label className={'source-filter'+(filters.form?' chosen':'')}>
@@ -43,6 +45,15 @@ export function TopicFilters({items,filters,setFilters}:{items:Question[];filter
       <select aria-label="题目类型" value={filters.form||''} onChange={e=>setFilters({...filters,form:e.target.value})}>
         {forms.map(([v,label])=>{
           const count=filterList(items,{...filters,form:v}).length
+          return <option key={v} value={v} disabled={!count}>{label} · {count} 题</option>
+        })}
+      </select>
+    </label>
+    <label className={'source-filter'+(filters.origin!=='all'?' chosen':'')}>
+      <span>{sources.find(x=>x[0]===filters.origin)?.[1]}</span><ChevronDown size={13}/>
+      <select aria-label="题目来源" value={filters.origin} onChange={e=>setFilters(setSource(e.target.value))}>
+        {sources.filter(([v])=>v!=='course'||courseCount).map(([v,label])=>{
+          const count=filterList(items,setSource(v)).length
           return <option key={v} value={v} disabled={!count}>{label} · {count} 题</option>
         })}
       </select>
@@ -209,7 +220,7 @@ export function Dialog({type,close,items,records,again,finish}:{
         <h3>总复习</h3><p>先选基础、进阶或难题，再选知识点。「易错题」可以单独用，也能叠加在任一难度上。想重做自己答错过的题，请打开「错题本」。</p>
         <h3>学习记录</h3><p>进度、收藏、生成题和对话保存在当前浏览器。离线 HTML 和本地网址各自保存记录。</p>
         <h3>DeepSeek 加练与追问</h3><p>「练同类题」使用内置题库。点击「DeepSeek 再出一题」会发送主练题和相关变式，追问会带上本题和近期对话。两者按用量计费。首页可填写或清除本页 Key。</p>
-        <p className="muted">C 练习室 · 1.0　使用 DeepTutor 的判题、复习和追问模块。</p>
+        <p className="muted">C 练习室 · 1.1　使用 DeepTutor 的判题、复习和追问模块。</p>
       </>}
       {type==='complete'&&<div className="complete-content">
         <GraduationCap size={38}/><h3>答对了 {items.length-missed.length} / {items.length} 题</h3>

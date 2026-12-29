@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowDownWideNarrow, Blocks, BookMarked, Braces, Calculator, CalendarCheck2, Check, Link2, Route,
+import { ArrowLeft, ArrowRight, ArrowDownWideNarrow, Blocks, BookMarked, Braces, Calculator, CalendarCheck2, Check, Link2, Route, BookOpen,
   ChevronDown, ChevronRight, CircleAlert, CircleCheck, Clock3, Code2, Copy, Download, FileCode2, Files, FolderCode,
   GitBranch, Grid2X2, Hash, Info, KeyRound, Languages, Layers, Lightbulb, ListChecks, LoaderCircle, Menu, MousePointer2, Network,
   Play, RotateCcw, Search, Sparkles, SquarePen, Star, Square, Target, Terminal, TextCursorInput, TriangleAlert, X } from 'lucide-react'
@@ -161,7 +161,7 @@ function traceSort(p:Program){
   const a=p.cases[0].input.trim().split(/\s+/).slice(1).map(Number)
   const steps=[{arr:[...a],marks:[] as number[],note:'从样例数组开始，逐趟看顺序怎样变化。'}]
   const save=(marks:number[],note:string)=>steps.push({arr:[...a],marks,note})
-  if(p.id==='arr-bubble'){
+  if(p.id==='arr-bubble-v2'){
     for(let i=a.length-1;i>0;i--){
       let count=0
       for(let j=0;j<i;j++)if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];count++}
@@ -276,7 +276,7 @@ function CodeList({p,progress,filter,setFilter,go,close,difficulty,changeDifficu
       </label>
       <div className="files-filters">
         <select aria-label="筛选代码" value={filter} onChange={e=>setFilter(e.target.value)}>
-          <option value="">全部代码</option><option value="star">已收藏</option><option value="retry">待重练</option><option value="due">到期复习</option>
+          <option value="">全部代码</option><option value="example">例题改编</option><option value="star">已收藏</option><option value="retry">待重练</option><option value="due">到期复习</option>
         </select>
         <select aria-label="编程题难度" value={difficulty.level} onChange={e=>changeDifficulty({...difficulty,level:+e.target.value as Difficulty['level']})}>
           {['全部难度','基础题','进阶题','难题'].map((x,i)=><option key={i} value={i}>{x}</option>)}
@@ -313,6 +313,7 @@ function Statement({p,en,toggle,write,notes}:{p:Program;en:boolean;toggle:()=>vo
   return <aside className="lab-info" aria-label="编程要求">
     <section className="lab-panel brief"><h3><ListChecks size={16}/>编程要求<span className="flex-gap"/>
       <button onClick={toggle} className="lang-btn" title={en?'查看中文题目':'切换到英文题目'}><Languages size={14}/>{en?'中文':'English'}</button></h3>
+      {p.ref&&<div className="ref-line"><BookOpen size={13}/><span>{p.ref}</span></div>}
       <p lang={en?'en':'zh-CN'}>{en?p.en:p.task}</p>
       {(!en||p.starter)&&<><p className="constraint"><b>输入</b> {p.input}</p><p className="constraint"><b>输出</b> {p.output}</p></>}
       {write&&p.starter&&<p className="constraint">已提供输入输出和主函数，补全标注处即可。也可以选「从头写」。</p>}
@@ -342,7 +343,7 @@ export function CodeLab({initial,exit,records,patch,chat,drills}:{
   const [difficulty,changeDifficulty]=useState(initial.difficulty||anyDifficulty)
   const [query,search]=useState('')
   const shown=programs.filter(x=>fitsDifficulty(x.level,x.pitfall,difficulty)&&(!query||match(x,query))&&(
-    filter==='star'?progress.data[x.id]?.star:filter==='retry'?hasWrong(progress.data[x.id]):filter==='due'?due(progress.data[x.id]):true))
+    filter==='star'?progress.data[x.id]?.star:filter==='retry'?hasWrong(progress.data[x.id]):filter==='due'?due(progress.data[x.id]):filter==='example'?!!x.ref&&!x.ref.includes('延伸'):true))
   const [write,writing]=useState(initial.writing)
   const [files,showFiles]=useState(false)
   const [tutor,showTutor]=useState(initial.ask||false)
@@ -480,7 +481,7 @@ export function CodeLab({initial,exit,records,patch,chat,drills}:{
         <div className="lab-title">
           <div><h1>{p.title}</h1><span className={'badge level-badge level-'+p.level}>{levelNames[p.level]}</span>
             {p.pitfall&&<span className="badge trap-tag"><TriangleAlert size={12}/>易错</span>}
-            <span className="badge custom-tag">专项练习</span>
+            <span className="badge custom-tag">{p.ref?p.ref.includes('延伸')?'延伸练习':'例题改编':'专项练习'}</span>
             {notes.passed?<span className="status-label good-ink"><CircleCheck size={14}/>已通过</span>:hasWrong(notes)&&<span className="status-label bad-ink">待重练</span>}
           </div>
           <div>

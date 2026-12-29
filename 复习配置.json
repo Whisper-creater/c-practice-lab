@@ -5,56 +5,56 @@
       "title": "指针",
       "detail": "指向关系、数组指针与二级指针",
       "icon": "MousePointer2",
-      "推荐": "fn-reverse-segment"
+      "推荐": "fn-order-three"
     },
     {
       "id": "list",
       "title": "单向链表",
       "detail": "建表、遍历、查找与增删结点",
       "icon": "Link2",
-      "推荐": "list-code-06"
+      "推荐": "list-code-01"
     },
     {
       "id": "struct",
       "title": "结构体",
       "detail": "成员访问、记录增删改查与排序",
       "icon": "Network",
-      "推荐": "student-update"
+      "推荐": "student-insert"
     },
     {
       "id": "sort",
       "title": "排序与查找",
       "detail": "冒泡、选择、插入与二分",
       "icon": "ArrowDownWideNarrow",
-      "推荐": "arr-bubble"
+      "推荐": "arr-bubble-v2"
     },
     {
       "id": "array",
       "title": "数组与矩阵",
       "detail": "增删改、逆序与二维数组",
       "icon": "Grid2X2",
-      "推荐": "arr-reverse"
+      "推荐": "arr-insert"
     },
     {
       "id": "string",
       "title": "字符串",
       "detail": "字符数组、字符串与处理函数",
       "icon": "TextCursorInput",
-      "推荐": "fn-compare-digits"
+      "推荐": "fn-reverse-word"
     },
     {
       "id": "function",
       "title": "函数与递归",
       "detail": "传参、作用域、嵌套与递归",
       "icon": "Braces",
-      "推荐": "fn-hanoi"
+      "推荐": "fn-choose"
     },
     {
       "id": "file",
       "title": "文件读写",
       "detail": "打开、读写、定位与关闭",
       "icon": "Files",
-      "推荐": "lab-file-text"
+      "推荐": "student-file"
     },
     {
       "id": "macro",
@@ -68,14 +68,14 @@
       "title": "类型与运算",
       "detail": "类型转换、表达式与优先级",
       "icon": "Calculator",
-      "推荐": "expr-share"
+      "推荐": "num-heron-area"
     },
     {
       "id": "io",
       "title": "输入与输出",
       "detail": "格式串、读入与输出控制",
       "icon": "Terminal",
-      "推荐": "io-clock"
+      "推荐": "num-line-classes"
     },
     {
       "id": "intro",
@@ -89,7 +89,7 @@
       "title": "分支与循环",
       "detail": "条件判断、循环、数值算法",
       "icon": "GitBranch",
-      "推荐": "num-gcd-lcm"
+      "推荐": "num-prime-test"
     },
     {
       "id": "mixed",
@@ -100,28 +100,40 @@
     }
   ],
   "易错编程": [
-    "fn-row-totals",
-    "fn-reverse-segment",
-    "ptr-code-02",
+    "fn-order-three",
+    "fn-row-totals-v2",
+    "fn-reverse-segment-v2",
+    "ptr-code-01",
+    "ptr-code-02-v2",
+    "ptr-code-03",
     "ptr-code-05",
     "ptr-code-06",
-    "list-code-04",
-    "list-code-05",
-    "list-code-06",
-    "arr-bubble",
+    "list-code-01",
+    "list-code-04-v2",
+    "list-code-05-v2",
+    "list-code-06-v2",
+    "list-code-07",
+    "student-insert",
+    "student-delete",
+    "student-sort",
+    "student-file",
+    "arr-bubble-v2",
     "arr-insert-sort",
-    "arr-binary",
+    "arr-binary-v2",
     "arr-dedup",
     "arr-diagonal",
     "arr-matrix-product",
+    "fn-number-runs",
+    "fn-reverse-word",
+    "fn-choose",
     "fn-hanoi",
     "lab-file-text",
     "lab-file-seek",
     "lab-square",
+    "num-line-classes",
     "num-integer-root",
+    "num-prime-test",
     "num-day-of-year",
-    "lab-word",
-    "io-clock",
-    "expr-share"
+    "lab-word"
   ]
 }

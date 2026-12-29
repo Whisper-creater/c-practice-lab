@@ -67,7 +67,12 @@ export function Explanation({q,result}:{q:Question;result:Attempt}){
       <p>{whyWrong?<Inline text={whyWrong}/>:<>你填的是 <code className="inline-code">{showAnswer(q,result.answer)}</code>，本题答案为 <code className="inline-code">{showAnswer(q,q.answer)}</code>。</>}</p></>}
     <h4><Lightbulb size={16}/>{result.ok?'为什么答对了':'正确思路'}</h4>
     <p><Inline text={q.why}/></p>
+    {(q.ref||q.page)&&<p className="example-source"><BookOpen size={14}/>{q.ref||q.source+' · 第 '+q.page+' 页'}</p>}
     {q.note&&<div className="errata"><CircleAlert size={15}/><span>{q.note}</span></div>}
+    {q.original&&<details className="original"><summary>对照学习通原文与答案</summary>
+      <p>{q.original.prompt}</p>{q.original.code&&<pre>{q.original.code}</pre>}
+      {q.original.options?.map((text,i)=><pre key={i}>{keys[i]}　{text}</pre>)}
+      <p>平台答案　{q.original.answer}</p></details>}
   </div>
 }
 
@@ -89,7 +94,7 @@ export function Exercise(p:{
         <span className="badge type-tag">{kindLabel(q)}</span>
         <span className={'badge level-badge level-'+q.level}>{levelNames[q.level]}</span>
         {q.trap&&<span className="badge trap-tag"><TriangleAlert size={12}/>易错</span>}
-        <span className="badge custom-tag">{sourceLabel(q)}</span>
+        <span className={'badge '+(q.source?'source-tag':'custom-tag')}>{sourceLabel(q)}</span>
         <span className="flex-gap"/>
         <IconButton extra={'favorite'+(starred?' is-star':'')} title={starred?'取消收藏':'收藏本题'} pressed={starred} onClick={p.toggleStar}>
           <Star size={19} fill={starred?'currentColor':'none'}/>
@@ -105,7 +110,7 @@ export function Exercise(p:{
           <button onClick={()=>p.program?.(false)} className="see-code" title={'查看 · '+p.programTitle}><FileCode2 size={14}/>查代码</button>
         </span>}
       </div>
-      {q.generated&&<p className="generated-disclaimer">本题及解析由 DeepSeek 生成，答案可能有误，请自行核对。</p>}
+      {q.generated&&<p className="generated-disclaimer">本题及解析由 DeepSeek 生成，答案可能有误，请结合教材核对。</p>}
       <h1><Inline text={q.prompt}/></h1>
       {q.code && <Code code={q.code} notify={p.notify}/>}
       {multi&&<p className="multi-note">可选一项或多项，全部选对才得分。</p>}
