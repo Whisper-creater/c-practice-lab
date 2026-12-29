@@ -1,0 +1,127 @@
+{
+  "知识点大类": [
+    {
+      "id": "pointer",
+      "title": "指针",
+      "detail": "指向关系、数组指针与二级指针",
+      "icon": "MousePointer2",
+      "推荐": "fn-reverse-segment"
+    },
+    {
+      "id": "list",
+      "title": "单向链表",
+      "detail": "建表、遍历、查找与增删结点",
+      "icon": "Link2",
+      "推荐": "list-code-06"
+    },
+    {
+      "id": "struct",
+      "title": "结构体",
+      "detail": "成员访问、记录增删改查与排序",
+      "icon": "Network",
+      "推荐": "student-update"
+    },
+    {
+      "id": "sort",
+      "title": "排序与查找",
+      "detail": "冒泡、选择、插入与二分",
+      "icon": "ArrowDownWideNarrow",
+      "推荐": "arr-bubble"
+    },
+    {
+      "id": "array",
+      "title": "数组与矩阵",
+      "detail": "增删改、逆序与二维数组",
+      "icon": "Grid2X2",
+      "推荐": "arr-reverse"
+    },
+    {
+      "id": "string",
+      "title": "字符串",
+      "detail": "字符数组、字符串与处理函数",
+      "icon": "TextCursorInput",
+      "推荐": "fn-compare-digits"
+    },
+    {
+      "id": "function",
+      "title": "函数与递归",
+      "detail": "传参、作用域、嵌套与递归",
+      "icon": "Braces",
+      "推荐": "fn-hanoi"
+    },
+    {
+      "id": "file",
+      "title": "文件读写",
+      "detail": "打开、读写、定位与关闭",
+      "icon": "Files",
+      "推荐": "lab-file-text"
+    },
+    {
+      "id": "macro",
+      "title": "编译预处理",
+      "detail": "宏替换与条件编译",
+      "icon": "Hash",
+      "推荐": "lab-square"
+    },
+    {
+      "id": "expr",
+      "title": "类型与运算",
+      "detail": "类型转换、表达式与优先级",
+      "icon": "Calculator",
+      "推荐": "expr-share"
+    },
+    {
+      "id": "io",
+      "title": "输入与输出",
+      "detail": "格式串、读入与输出控制",
+      "icon": "Terminal",
+      "推荐": "io-clock"
+    },
+    {
+      "id": "intro",
+      "title": "语言基础",
+      "detail": "程序结构、标识符与编译",
+      "icon": "Blocks",
+      "推荐": "lab-hello"
+    },
+    {
+      "id": "flow",
+      "title": "分支与循环",
+      "detail": "条件判断、循环、数值算法",
+      "icon": "GitBranch",
+      "推荐": "num-gcd-lcm"
+    },
+    {
+      "id": "mixed",
+      "title": "综合题",
+      "detail": "跨知识点的程序分析与实作",
+      "icon": "Layers",
+      "推荐": "lab-rank"
+    }
+  ],
+  "易错编程": [
+    "fn-row-totals",
+    "fn-reverse-segment",
+    "ptr-code-02",
+    "ptr-code-05",
+    "ptr-code-06",
+    "list-code-04",
+    "list-code-05",
+    "list-code-06",
+    "arr-bubble",
+    "arr-insert-sort",
+    "arr-binary",
+    "arr-dedup",
+    "arr-diagonal",
+    "arr-matrix-product",
+    "fn-hanoi",
+    "lab-file-text",
+    "lab-file-seek",
+    "lab-square",
+    "num-integer-root",
+    "num-day-of-year",
+    "lab-word",
+    "io-clock",
+    "expr-share"
+  ]
+}

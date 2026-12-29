@@ -1,0 +1,5527 @@
+[
+  {
+    "id": "adv-function-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 1,
+    "trap": true,
+    "topic": "形参的值传递",
+    "kind": "choice",
+    "prompt": "`add` 中的加法会改变 `main` 里的 `n` 吗？选择实际输出。",
+    "code": "#include <stdio.h>\nvoid add(int x) {\n    x += 4;\n    printf(\"%d \", x);\n}\nint main(void) {\n    int n = 5;\n    add(n);\n    printf(\"%d\", n);\n}",
+    "options": [
+      "5 5",
+      "9 9",
+      "9 5",
+      "5 9"
+    ],
+    "answer": "C",
+    "why": "调用时把 5 复制给形参 `x`，函数内加 4 后先打印 9。回到 `main`，实参变量 `n` 仍保存 5。",
+    "hint": "画两个独立的格子，分别记录 `x` 和 `n`。",
+    "mistakes": {
+      "A": "第一个输出来自函数内部，形参已经加过 4。",
+      "B": "调用函数时传入了整数值，修改形参不会直接改写 `n`。",
+      "D": "执行顺序是先在 `add` 内打印，然后回到 `main`。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把函数的返回值存入 `k`，最后输出多少？",
+      "code": "#include <stdio.h>\nint cut(int x) {\n    x -= 2;\n    return x;\n}\nint main(void) {\n    int n = 7;\n    int k = cut(n);\n    printf(\"%d\", n + k);\n}",
+      "answer": "12",
+      "why": "形参从 7 减到 5，函数将 5 返回给 `k`。原变量 `n` 仍为 7，二者之和是 12。",
+      "hint": "关注接收返回值的变量名。",
+      "mistakes": {
+        "5": "题目打印的是两数之和，不能只填返回值。",
+        "10": "只有形参减了 2，`n` 没有跟着变化。",
+        "14": "`k` 取得的是修改后的返回值。"
+      }
+    }
+  },
+  {
+    "id": "adv-function-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 1,
+    "trap": false,
+    "topic": "多个 return 的执行顺序",
+    "kind": "fill",
+    "prompt": "有些数同时满足两个条件，`fee(12) + fee(8)` 会输出多少？",
+    "code": "#include <stdio.h>\nint fee(int n) {\n    if (n % 3 == 0) return 7;\n    if (n % 2 == 0) return 5;\n    return 1;\n}\nint main(void) {\n    printf(\"%d\", fee(12) + fee(8));\n}",
+    "answer": "12",
+    "why": "12 满足第一项，立即返回 7，后面的条件不再检查。8 只满足第二项，返回 5，合计 12。",
+    "hint": "一次调用执行到第一个生效的 `return` 就结束。",
+    "mistakes": {
+      "8": "8 可以被 2 整除，不能直接取末尾的默认值。",
+      "10": "对 12 而言，更早的条件已经使函数返回。",
+      "17": "12 同时被 3 和 2 整除，但一次调用只返回一个值。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "判断顺序改成从低门槛开始，`rank(95)` 实际输出多少？",
+      "code": "#include <stdio.h>\nint rank(int score) {\n    if (score >= 60) return 1;\n    if (score >= 90) return 2;\n    return 0;\n}\nint main(void) {\n    printf(\"%d\", rank(95));\n}",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": "B",
+      "why": "95 满足第一个条件，函数立刻返回 1。第二个条件虽然也能满足，但程序执行不到那里。",
+      "hint": "依照源码的由上到下顺序判断，别按分数高低重新排序。",
+      "mistakes": {
+        "A": "末尾的 0 只有在前面的判断都没有返回时才会用到。",
+        "C": "想让 95 得到 2，需要把较高的门槛放到前面。",
+        "D": "两条 `return` 语句不会把各自的值相加。"
+      }
+    }
+  },
+  {
+    "id": "adv-function-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 2,
+    "trap": true,
+    "topic": "同名变量的作用域",
+    "kind": "choice",
+    "prompt": "函数 `step` 修改了哪个 `n`？两次打印依次是什么？",
+    "code": "#include <stdio.h>\nint n = 4;\nvoid step(void) {\n    n += 2;\n    printf(\"%d \", n);\n}\nint main(void) {\n    int n = 9;\n    step();\n    printf(\"%d\", n);\n}",
+    "options": [
+      "6 9",
+      "11 11",
+      "6 6",
+      "4 9"
+    ],
+    "answer": "A",
+    "why": "`step` 的函数体里没有局部 `n`，因此修改文件作用域中的 `n`，先打印 6。`main` 中的局部 `n` 只在自己的块内可见，随后打印 9。",
+    "hint": "分别站在两条 `printf` 所在的位置寻找可见的声明。",
+    "mistakes": {
+      "B": "`step` 看不到调用者的局部变量，不能从 9 开始累加。",
+      "C": "两次打印用到同名的不同变量，第二次读的是局部变量。",
+      "D": "`step` 在输出之前已把文件作用域中的变量加了 2。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "离开内层花括号后，两次 `printf` 连起来得到哪串数字？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int x = 2;\n    {\n        int x = 5;\n        x += 3;\n        printf(\"%d\", x);\n    }\n    printf(\"%d\", x);\n}",
+      "answer": "82",
+      "why": "内层声明的 `x` 遮蔽了外层的 `x`，加 3 后先输出 8。内层块结束后恢复使用外层变量，接着输出 2。",
+      "hint": "把两个 `x` 在草稿上分别改名为 `outer` 和 `inner`。",
+      "mistakes": {
+        "28": "先执行内层块中的输出，再离开这个块。",
+        "52": "内层输出之前还执行了一次加法。",
+        "88": "内层的赋值不会同步更新外层的同名变量。"
+      }
+    }
+  },
+  {
+    "id": "adv-function-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 2,
+    "trap": false,
+    "topic": "递归调用前后的输出顺序",
+    "kind": "fill",
+    "prompt": "程序不输出空格，完整的数字串是什么？",
+    "code": "#include <stdio.h>\nvoid trace(int n) {\n    if (n == 0) return;\n    printf(\"%d\", n);\n    trace(n - 1);\n    printf(\"%d\", n);\n}\nint main(void) {\n    trace(3);\n}",
+    "answer": "321123",
+    "why": "递归向下时先后输出 3、2、1，参数为 0 时直接返回。每一层返回前还会打印自己的参数，依次补上 1、2、3。",
+    "hint": "在纸上给每次调用留两个位置，分别标记进入时和返回前的输出。",
+    "mistakes": {
+      "321": "漏掉了递归调用之后的第二条输出语句。",
+      "321321": "返回时最深的一层先继续执行，次序会反过来。",
+      "3210123": "当参数为 0 时，函数在打印之前就返回。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "这里的输出放在递归调用之后，屏幕显示什么？",
+      "code": "#include <stdio.h>\nvoid bits(int n) {\n    if (n >= 2) bits(n / 2);\n    printf(\"%d\", n % 2);\n}\nint main(void) {\n    bits(13);\n}",
+      "options": [
+        "1011",
+        "101",
+        "1111",
+        "1101"
+      ],
+      "answer": "D",
+      "why": "参数依次为 13、6、3、1，到 1 时不再递归。输出按 1、3、6、13 的顺序取余，拼成 1101。",
+      "hint": "写出每层的 `n`，再按真正执行 `printf` 的顺序读余数。",
+      "mistakes": {
+        "A": "这是按进入顺序读余数，忽略了输出语句在递归之后。",
+        "B": "参数为 1 时只是跳过递归，仍要执行一次打印。",
+        "C": "第二层的参数是 6，它除以 2 的余数是 0。"
+      }
+    }
+  },
+  {
+    "id": "adv-function-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 3,
+    "trap": true,
+    "topic": "递归树中的调用总数",
+    "kind": "choice",
+    "prompt": "每次进入 `fib` 都计数。输出的函数值和调用次数分别是多少？",
+    "code": "#include <stdio.h>\nint calls;\nint fib(int n) {\n    ++calls;\n    if (n < 2) return n;\n    int a = fib(n - 1);\n    int b = fib(n - 2);\n    return a + b;\n}\nint main(void) {\n    int v = fib(4);\n    printf(\"%d %d\", v, calls);\n}",
+    "options": [
+      "3 5",
+      "3 9",
+      "3 8",
+      "5 9"
+    ],
+    "answer": "B",
+    "why": "令 `T(n)` 表示调用次数，`T(0)=T(1)=1`，其余层要把本次调用和两棵子树相加。`T(2)`、`T(3)`、`T(4)` 依次为 3、5、9，而函数值 `fib(4)` 为 3。",
+    "hint": "分别计算返回值和调用次数，两个量的初值和递推式都不同。",
+    "mistakes": {
+      "A": "相同的参数会被多次调用，不能只数不同的参数。",
+      "C": "最外面的 `fib(4)` 自己也要计数。",
+      "D": "`fib(0)` 返回 0，不能把每个终止分支的值都算成 1。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "计数器只在终止分支增加，`visit(5)` 结束后打印多少？",
+      "code": "#include <stdio.h>\nint leaves;\nvoid visit(int n) {\n    if (n < 2) {\n        ++leaves;\n        return;\n    }\n    visit(n - 1);\n    visit(n - 2);\n}\nint main(void) {\n    visit(5);\n    printf(\"%d\", leaves);\n}",
+      "answer": "8",
+      "why": "参数为 0 或 1 的每次调用各贡献一个叶子，其余调用只负责分出两棵子树。参数从 0 到 5 对应的叶子数依次为 1、1、2、3、5、8。",
+      "hint": "只给画出的递归树中实际执行 `++leaves` 的结点做标记。",
+      "mistakes": {
+        "5": "参数为 0 的终止分支同样会计数。",
+        "7": "7 是继续递归的内部结点数，需要数的是终止分支。",
+        "15": "15 是全部调用次数，内部结点没有执行计数语句。"
+      }
+    },
+    "program": "fn-hanoi"
+  },
+  {
+    "id": "adv-function-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 3,
+    "trap": false,
+    "topic": "递归拆位与逐层计算",
+    "kind": "fill",
+    "prompt": "函数每次去掉十进制末位，返回时按给定公式计算。`fold(326)` 输出多少？",
+    "code": "#include <stdio.h>\nint fold(int n) {\n    if (n == 0) return 0;\n    int t = fold(n / 10);\n    return 2 * t + n % 10;\n}\nint main(void) {\n    printf(\"%d\", fold(326));\n}",
+    "answer": "22",
+    "why": "实参从 326 依次缩到 32、3、0，最深层返回 0。返回时按数字 3、2、6 依次计算，依次得到 3、8、22。",
+    "hint": "每层都保留自己的末位数字，等更深一层返回后才参与运算。",
+    "mistakes": {
+      "11": "每层会先把较深层的结果乘 2，再加当前末位。",
+      "16": "最外层把 8 乘 2 后，还要加上 326 的末位。",
+      "31": "你可能按 6、2、3 的顺序累积了，实际算术发生在递归返回时。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "改成用当前末位减去递归结果，`diff(8312)` 输出多少？",
+      "code": "#include <stdio.h>\nint diff(int n) {\n    if (n == 0) return 0;\n    return n % 10 - diff(n / 10);\n}\nint main(void) {\n    printf(\"%d\", diff(8312));\n}",
+      "options": [
+        "4",
+        "-10",
+        "-4",
+        "6"
+      ],
+      "answer": "C",
+      "why": "由内向外，`diff(8)=8`，`diff(83)=3-8=-5`。再算 `diff(831)=1-(-5)=6`，所以 `diff(8312)=2-6=-4`。",
+      "hint": "每次先在减号右边填入上一层返回的完整结果，负数要加括号。",
+      "mistakes": {
+        "A": "把整个差的方向反过来，会得到相反数。",
+        "B": "不能把嵌套的减法直接去掉括号写成 `2-1-3-8`。",
+        "D": "6 是 `diff(831)` 的结果，还差最外面一次减法。"
+      }
+    }
+  },
+  {
+    "id": "adv-array-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "array",
+    "level": 1,
+    "trap": true,
+    "topic": "并列最大值的下标",
+    "kind": "fill",
+    "prompt": "数组里有两个最大值，程序最终输出的下标是多少？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {3, 8, 4, 8, 2};\n    int k = 0;\n    for (int i = 1; i < 5; ++i)\n        if (a[i] >= a[k]) k = i;\n    printf(\"%d\", k);\n}",
+    "answer": "3",
+    "why": "下标 1 处的 8 先把 `k` 更新为 1。下标 3 处的 8 与当前最大值相等，`>=` 仍然成立，`k` 再更新成 3。",
+    "hint": "留心比较符号中是否包含等号，以及最后打印的是值还是下标。",
+    "mistakes": {
+      "1": "这只保留了第一次遇到的最大值，程序在相等时也会更新。",
+      "4": "第四个元素的下标是 3，数组下标从 0 开始。",
+      "8": "8 是最大值，输出语句打印的是记录位置的 `k`。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "当比较条件改为严格大于，`pos` 最后是多少？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {4, 7, 7, 1, 7};\n    int pos = 0;\n    for (int i = 1; i < 5; ++i)\n        if (a[i] > a[pos]) pos = i;\n    printf(\"%d\", pos);\n}",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "7"
+      ],
+      "answer": "A",
+      "why": "第一次遇到 7 时，位置从 0 更新为 1。其余两个 7 只和当前最大值相等，条件不成立，所以保留下标 1。",
+      "hint": "重点跟踪第二个和第三个 7 是否会触发赋值。",
+      "mistakes": {
+        "B": "第二个 7 没有严格大于第一个 7。",
+        "C": "这是把条件当成大于等于时得到的末次位置。",
+        "D": "输出项是 `pos`，这里需要写下标。"
+      }
+    }
+  },
+  {
+    "id": "adv-array-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "string",
+    "level": 1,
+    "trap": false,
+    "topic": "字符串的复制与拼接",
+    "kind": "choice",
+    "prompt": "`strcpy` 从指定位置开始复制，最后打印哪个字符串？",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[8] = \"pear\";\n    strcpy(s + 1, \"in\");\n    printf(\"%s\", s);\n}",
+    "options": [
+      "in",
+      "pearin",
+      "pinr",
+      "pin"
+    ],
+    "answer": "D",
+    "why": "从 `s[1]` 开始依次写入 `i`、`n` 和空字符，首字母 `p` 保留。原来的 `r` 被结束标志覆盖，输出 `pin`。",
+    "hint": "把复制进去的每个字符分别写到对应格子，别遗漏字符串的结束标志。",
+    "mistakes": {
+      "A": "从下标 1 开始复制，首字符仍然保留。",
+      "B": "`strcpy` 从目标位置覆盖原内容，只有拼接才会接在原串末尾。",
+      "C": "复制时还会写入结束标志，它正好覆盖原来的 `r`。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "拼接后再改写一个字符，屏幕显示什么？不写双引号。",
+      "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[8] = \"ab\";\n    strcat(s, \"xy\");\n    s[1] = 'Q';\n    printf(\"%s\", s);\n}",
+      "answer": "aQxy",
+      "why": "`strcat` 从原串的结束标志处开始追加，先得到 `abxy`。`s[1]` 是第二个字符，写入大写 `Q` 后得到 `aQxy`。",
+      "hint": "先写出拼接结果，再为它的每个字符编号。",
+      "mistakes": {
+        "aQ": "改写一个普通字符不会在这里截断整个字符串。",
+        "Qbxy": "下标 1 对应第二个字符。",
+        "abQy": "下标从 0 开始，第三个字符的下标为 2。"
+      }
+    }
+  },
+  {
+    "id": "adv-array-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "array",
+    "level": 2,
+    "trap": false,
+    "topic": "方阵的对角线下标",
+    "kind": "choice",
+    "prompt": "循环每行选一个元素，最终打印的和是多少？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[3][3] = {{1, 4, 2}, {9, 5, 6}, {3, 7, 8}};\n    int sum = 0;\n    for (int i = 0; i < 3; ++i)\n        sum += a[i][2 - i];\n    printf(\"%d\", sum);\n}",
+    "options": [
+      "14",
+      "10",
+      "5",
+      "19"
+    ],
+    "answer": "B",
+    "why": "行下标从 0 增到 2 时，列下标从 2 减到 0。取到右上角 2、中心 5、左下角 3，和为 10。",
+    "hint": "列一行三组坐标，分别写出行下标和列下标。",
+    "mistakes": {
+      "A": "14 对应主对角线的 1、5、8，题目中两个下标的变化方向相反。",
+      "C": "只加了两个角，中心也满足下标条件。",
+      "D": "两条对角线并没有同时累加，每一行只取一个元素。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把两条对角线都选中后，`sum` 是多少？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[3][3] = {{1, 4, 2}, {9, 5, 6}, {3, 7, 8}};\n    int sum = 0;\n    for (int i = 0; i < 3; ++i)\n        for (int j = 0; j < 3; ++j)\n            if (i == j || i + j == 2)\n                sum += a[i][j];\n    printf(\"%d\", sum);\n}",
+      "answer": "19",
+      "why": "第一行选 1 和 2，第二行只选 5，第三行选 3 和 8。中心同时满足两个条件，但一次判断只执行一次累加，结果为 19。",
+      "hint": "把满足条件的格子涂色，留意两条线交叉的位置。",
+      "mistakes": {
+        "10": "还要选取满足 `i == j` 的左上和右下两个角。",
+        "14": "主对角线以外，还有两个角满足 `i + j == 2`。",
+        "24": "直接相加两条对角线会把中心的 5 重复计算。"
+      }
+    },
+    "program": "arr-diagonal"
+  },
+  {
+    "id": "adv-array-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "array",
+    "level": 2,
+    "trap": true,
+    "topic": "原地移动元素的遍历方向",
+    "kind": "fill",
+    "prompt": "循环执行后，五个数字连起来是什么？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {2, 3, 5, 7, 9};\n    for (int i = 1; i < 5; ++i)\n        a[i] = a[i - 1];\n    for (int i = 0; i < 5; ++i)\n        printf(\"%d\", a[i]);\n}",
+    "answer": "22222",
+    "why": "第一轮把 `a[1]` 改成 2，第二轮读取的就是这个新值。之后每一轮都继续把 2 写到右边，最终五个元素都等于 2。",
+    "hint": "每赋值一次就在草稿上原地修改，下一轮读更新后的数组。",
+    "mistakes": {
+      "22229": "循环还会执行到 `i == 4`，最后一个元素也会改变。",
+      "22357": "这是从右往左复制才会保留的原始相邻值。",
+      "23579": "每轮都有一次写操作，数组已经被修改。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "从末尾向前复制，同一个数组这次输出什么？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {2, 3, 5, 7, 9};\n    for (int i = 4; i > 0; --i)\n        a[i] = a[i - 1];\n    for (int i = 0; i < 5; ++i)\n        printf(\"%d\", a[i]);\n}",
+      "options": [
+        "22222",
+        "35799",
+        "22357",
+        "92357"
+      ],
+      "answer": "C",
+      "why": "依次把原来的 7、5、3、2 向右复制一格，每次读取的位置都还没被覆盖。下标 0 的元素保持原值，最后输出 `22357`。",
+      "hint": "从下标 4 入手，标记本轮写入位置和下一轮读取位置。",
+      "mistakes": {
+        "A": "从右端开始复制可以保留尚未读取的左侧元素。",
+        "B": "该结果把值向左移动了，赋值运算写入的是下标更大的那个位置。",
+        "D": "下标 0 没有接收原来的末元素，操作不构成循环移位。"
+      }
+    }
+  },
+  {
+    "id": "adv-array-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "string",
+    "level": 3,
+    "trap": true,
+    "topic": "双下标原地压缩字符串",
+    "kind": "fill",
+    "prompt": "`r` 负责读取，`w` 负责写入。压缩后的字符串是什么？不写双引号。",
+    "code": "#include <stdio.h>\nint main(void) {\n    char s[] = \"abbbaacaa\";\n    int w = 0;\n    for (int r = 0; s[r] != '\\0'; ++r) {\n        if (w == 0 || s[r] != s[w - 1])\n            s[w++] = s[r];\n    }\n    s[w] = '\\0';\n    printf(\"%s\", s);\n}",
+    "answer": "abaca",
+    "why": "第一次由 `w == 0` 直接满足条件，所以不会访问 `s[-1]`，之后只保留与上个写入字符不同的字母。原串分成 `a`、`bbb`、`aa`、`c`、`aa` 五段，每段保留一个字符就得到 `abaca`。",
+    "hint": "观察 `s[w - 1]` 指向已保留的哪个字符，相同字母隔开后再出现也要单独判断。",
+    "mistakes": {
+      "abc": "算法只合并相邻的重复字符，相隔的同一字母可以再次保留。",
+      "abac": "最后一段 `aa` 与前面的 `c` 不同，还要保留一个 `a`。",
+      "abbbaacaa": "每次读下标都会增加，写下标只有在条件成立时才增加。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "程序想删除数字，却没有在 `w` 处补结束标志。实际输出是什么？",
+      "code": "#include <stdio.h>\nint main(void) {\n    char s[] = \"a1b23c\";\n    int w = 0;\n    for (int r = 0; s[r] != '\\0'; ++r) {\n        if (s[r] < '0' || s[r] > '9')\n            s[w++] = s[r];\n    }\n    printf(\"%s\", s);\n}",
+      "options": [
+        "abc23c",
+        "abc",
+        "abcc",
+        "abc23"
+      ],
+      "answer": "A",
+      "why": "字母被依次写到下标 0、1、2，原下标 3、4、5 的 `2`、`3`、`c` 仍在。原字符串末尾的空字符也还在，所以连续打印出 `abc23c`。",
+      "hint": "写完前三格后，检查 `%s` 真正在哪一格遇到空字符。",
+      "mistakes": {
+        "B": "只有显式补写 `s[w] = '\\0'`，本例才会在第三个字母后停止。",
+        "C": "下标 3 和 4 的数字没有被改写，输出会经过它们。",
+        "D": "读到末尾的 `c` 时，程序把它复制到前面，原来的 `c` 也保留。"
+      }
+    }
+  },
+  {
+    "id": "adv-array-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 3,
+    "trap": false,
+    "topic": "冒泡排序的中间状态",
+    "kind": "choice",
+    "prompt": "只执行两趟相邻交换，数组元素依次是什么？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {5, 4, 1, 3, 2};\n    for (int k = 0; k < 2; ++k) {\n        for (int i = 0; i < 4 - k; ++i) {\n            if (a[i] > a[i + 1]) {\n                int t = a[i];\n                a[i] = a[i + 1];\n                a[i + 1] = t;\n            }\n        }\n    }\n    for (int i = 0; i < 5; ++i) printf(\"%d\", a[i]);\n}",
+    "options": [
+      "12345",
+      "41325",
+      "12543",
+      "13245"
+    ],
+    "answer": "D",
+    "why": "第一趟从左向右把 5 送到末尾，数组变成 `41325`。第二趟将 4 送到倒数第二位，得到 `13245`，此时 3 和 2 还没有排好。",
+    "hint": "每一趟结束时只确定一个新的末尾位置，写出第一趟的完整数组再继续。",
+    "mistakes": {
+      "A": "题目只执行两趟，仍有一对相邻元素尚未排好。",
+      "B": "这是第一趟结束时的中间状态。",
+      "C": "这个结果来自从右向左交换、逐步固定最小值的写法。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "相邻交换改为从右向左，每趟把较小值推向左侧。两趟后输出哪五个数字？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {5, 4, 1, 3, 2};\n    for (int k = 0; k < 2; ++k) {\n        for (int i = 4; i > k; --i) {\n            if (a[i] < a[i - 1]) {\n                int t = a[i];\n                a[i] = a[i - 1];\n                a[i - 1] = t;\n            }\n        }\n    }\n    for (int i = 0; i < 5; ++i) printf(\"%d\", a[i]);\n}",
+      "answer": "12543",
+      "why": "第一趟将 1 送到最左端，数组变成 `15423`。第二趟把 2 送到下标 1，其余三个数仍依次为 5、4、3。",
+      "hint": "从最右一对开始比较，每趟结束后把已经固定的左端元素圈起来。",
+      "mistakes": {
+        "12345": "两趟只能保证前两个最小元素已经归位。",
+        "13245": "这是从左向右把最大值送到右端的中间状态。",
+        "15423": "只模拟了第一趟，`k == 1` 时还会再遍历一次。"
+      }
+    },
+    "program": "arr-bubble"
+  },
+  {
+    "id": "adv-pointer-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "pointer",
+    "level": 1,
+    "trap": false,
+    "topic": "同一数组中的指针差",
+    "kind": "choice",
+    "prompt": "两个指针指向同一个数组，`end - begin` 的输出是多少？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[5] = {2, 4, 6, 8, 10};\n    int *begin = a + 1;\n    int *end = a + 5;\n    printf(\"%td\", end - begin);\n}",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "16"
+    ],
+    "answer": "B",
+    "why": "`begin` 对应下标 1，`end` 是合法的尾后指针，对应位置 5。两者相减以数组元素为单位，结果是 `5 - 1 = 4`。",
+    "hint": "在五个元素右边画出尾后位置，两支箭头之间有几段间隔？",
+    "mistakes": {
+      "A": "你可能数到了最后一个元素，`end` 还要再往后一个位置。",
+      "C": "想得到整个数组长度，起点需要在下标 0。",
+      "D": "即使一个整数占 4 字节，指针相减给出的也是相隔的元素数。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "交换相减的方向后，`left - right` 输出多少？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[6] = {0};\n    int *left = &a[1];\n    int *right = &a[4];\n    printf(\"%td\", left - right);\n}",
+      "answer": "-3",
+      "why": "两个指针处于同一数组，差等于对应下标之差。按题目给出的顺序算 `1 - 4`，结果为 −3。",
+      "hint": "保持表达式的减法方向，注意结果可以带负号。",
+      "mistakes": {
+        "3": "这是反过来计算 `right - left` 的结果。",
+        "-2": "指针差按位置间的步数计算，不能只数两个端点之间的元素。",
+        "-12": "指针差的单位是元素，无须换算成字节。"
+      }
+    },
+    "program": "fn-reverse-segment"
+  },
+  {
+    "id": "adv-pointer-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "pointer",
+    "level": 1,
+    "trap": false,
+    "topic": "通过地址交换两个值",
+    "kind": "choice",
+    "prompt": "调用 `swap` 后，按 `a`、`b` 的顺序输出什么？",
+    "code": "#include <stdio.h>\nvoid swap(int *p, int *q) {\n    int t = *p;\n    *p = *q;\n    *q = t;\n}\nint main(void) {\n    int a = 2, b = 7;\n    swap(&a, &b);\n    printf(\"%d %d\", a, b);\n}",
+    "options": [
+      "2 7",
+      "7 7",
+      "2 2",
+      "7 2"
+    ],
+    "answer": "D",
+    "why": "临时变量 `t` 保留原来的 2，随后把 7 写进 `a`。最后通过 `q` 把保存的 2 写进 `b`，输出 `7 2`。",
+    "hint": "把 `*p` 和 `*q` 分别代换成它们指向的变量。",
+    "mistakes": {
+      "A": "函数接收了两个地址，通过解引用可以改写调用者的变量。",
+      "B": "最后写入 `b` 的是事先保留的旧值。",
+      "C": "第二步已经将原来的 `b` 写入 `a`。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "省去临时变量并连续赋值，最后输出的和是多少？",
+      "code": "#include <stdio.h>\nvoid change(int *p, int *q) {\n    *p = *q;\n    *q = *p;\n}\nint main(void) {\n    int a = 2, b = 7;\n    change(&a, &b);\n    printf(\"%d\", a + b);\n}",
+      "answer": "14",
+      "why": "第一条赋值已经把原来的 2 覆盖成 7。第二条语句再从 `*p` 读取时拿到的是 7，因此两数之和为 14。",
+      "hint": "区分两条语句先后读取的值，原来的第一个数是否被保存了？",
+      "mistakes": {
+        "4": "第一条赋值的方向是从 `*q` 复制到 `*p`。",
+        "7": "两个变量各自等于 7，输出的是它们的和。",
+        "9": "没有提前保存第一个数，交换不会成功。"
+      }
+    }
+  },
+  {
+    "id": "adv-pointer-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "pointer",
+    "level": 2,
+    "trap": true,
+    "topic": "指针作为函数实参",
+    "kind": "choice",
+    "prompt": "`mark` 先移动形参指针，再修改它指向的元素。返回后输出什么？",
+    "code": "#include <stdio.h>\nvoid mark(int *p) {\n    ++p;\n    *p = 6;\n}\nint main(void) {\n    int a[] = {2, 4, 8};\n    int *p = a;\n    mark(p);\n    printf(\"%d %d\", *p, p[1]);\n}",
+    "options": [
+      "2 6",
+      "6 8",
+      "2 4",
+      "6 4"
+    ],
+    "answer": "A",
+    "why": "形参取得了指针值的副本，`++p` 只移动函数里的指针。它通过副本把 `a[1]` 改成 6，而调用者的 `p` 仍指向首元素。",
+    "hint": "分别画出调用者的指针和形参指针，但让它们指向同一块数组。",
+    "mistakes": {
+      "B": "移动的是函数内的副本，调用者的指针仍指向 `a[0]`。",
+      "C": "通过副本解引用，仍然可以修改原数组。",
+      "D": "赋值之前已经先将函数内的指针向后移动一格。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "这次把函数返回的地址赋回 `p`，最后输出多少？",
+      "code": "#include <stdio.h>\nint *next(int *p) {\n    ++p;\n    *p += 3;\n    return p;\n}\nint main(void) {\n    int a[] = {2, 4, 8};\n    int *p = a;\n    p = next(p);\n    printf(\"%d\", *p);\n}",
+      "answer": "7",
+      "why": "函数内的指针移到 `a[1]`，把它从 4 改成了 7。返回的是调用者数组中这个元素的地址，赋回 `p` 后解引用得到 7。",
+      "hint": "注意这次调用者怎样使用函数的返回值。",
+      "mistakes": {
+        "2": "忽略了 `p = next(p)` 中接收新地址的赋值。",
+        "4": "指针确实移到下标 1，但该元素已被加了 3。",
+        "5": "先执行 `++p`，加 3 的对象已经变了。"
+      }
+    }
+  },
+  {
+    "id": "adv-pointer-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "pointer",
+    "level": 2,
+    "trap": true,
+    "topic": "指向整行的数组指针",
+    "kind": "fill",
+    "prompt": "指针类型是 `int (*)[3]`。执行 `++p` 后，打印哪个整数？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[2][3] = {{2, 4, 6}, {7, 8, 9}};\n    int (*p)[3] = a;\n    ++p;\n    printf(\"%d\", (*p)[1]);\n}",
+    "answer": "8",
+    "why": "`p` 指向含 3 个整数的数组，所以自增一步移到下一整行。`(*p)[1]` 取第二行下标为 1 的元素，值为 8。",
+    "hint": "先判断 `*p` 的类型，再确定移动一步跨过多少个整数。",
+    "mistakes": {
+      "4": "仍然取了第一行，忽略了数组指针的自增。",
+      "6": "把 `p` 当作每步只跨过一个整数的指针了。",
+      "7": "这是第二行的首元素，还要使用列下标 1。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "`p` 从中间一行出发，`p[-1][2] + p[1][0]` 的值是多少？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[3][3] = {\n        {1, 2, 5}, {4, 6, 8}, {9, 3, 7}\n    };\n    int (*p)[3] = &a[1];\n    printf(\"%d\", p[-1][2] + p[1][0]);\n}",
+      "options": [
+        "9",
+        "17",
+        "14",
+        "访问越界"
+      ],
+      "answer": "C",
+      "why": "`p[-1]` 是上一行，列下标 2 取到 5。`p[1]` 是下一行，首元素为 9，两个访问都在数组范围内，和为 14。",
+      "hint": "将每个行下标都加到起始行号上，再单独处理列下标。",
+      "mistakes": {
+        "A": "你把第二项的相对行号 1 当成了整个数组的绝对行号 1。",
+        "B": "第一项要从中间一行退一整行，再读末列。",
+        "D": "负下标表示相对起点向前偏移，结果仍落在数组内就可以访问。"
+      }
+    },
+    "program": "fn-row-totals"
+  },
+  {
+    "id": "adv-pointer-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "pointer",
+    "level": 3,
+    "trap": true,
+    "topic": "二级指针改写指向",
+    "kind": "choice",
+    "prompt": "`choose` 返回后，`x`、`y`、`*p` 依次是多少？",
+    "code": "#include <stdio.h>\nvoid choose(int **pp, int *q) {\n    *pp = q;\n    **pp += 2;\n}\nint main(void) {\n    int x = 3, y = 8;\n    int *p = &x;\n    choose(&p, &y);\n    printf(\"%d %d %d\", x, y, *p);\n}",
+    "options": [
+      "10 8 10",
+      "5 8 5",
+      "3 10 3",
+      "3 10 10"
+    ],
+    "answer": "D",
+    "why": "传入 `&p` 后，`*pp` 就是调用者的指针变量 `p`，第一句让它改指向 `y`。第二句通过两次解引用把 `y` 加到 10，`x` 保持为 3。",
+    "hint": "画出 `pp → p → x`，遇到第一条赋值时只改动其中一根箭头。",
+    "mistakes": {
+      "A": "若只复制整数值，才会改写 `x`。这里首先复制的是一个地址。",
+      "B": "第一句已让 `p` 改指向 `y`，自增作用于新指向的变量。",
+      "C": "`p` 本身就是 `*pp` 指代的对象，函数返回后仍保留新地址。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "`pp` 这次指向指针数组。执行两次赋值后，最后输出的和是多少？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int x = 2, y = 9;\n    int *v[] = {&x, &y};\n    int **pp = v;\n    pp[1] = pp[0];\n    *pp[1] += 3;\n    printf(\"%d\", *v[0] + *v[1]);\n}",
+      "answer": "10",
+      "why": "给 `pp[1]` 赋值后，两个指针都指向 `x`。`x` 加 3 变为 5，最后两次解引用都读到 5，相加得到 10。",
+      "hint": "把指针数组看成两个装地址的格子，先更新格子内容，再改写它指向的数。",
+      "mistakes": {
+        "4": "改写地址之后还执行了一次加 3。",
+        "7": "你可能只让其中一次读取看到了更新，两个指针已经指向同一个变量。",
+        "14": "你可能仍让第二个指针指向 `y`，其实两个数组元素现在保存同一个地址。"
+      }
+    },
+    "program": "ptr-code-02"
+  },
+  {
+    "id": "adv-pointer-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "pointer",
+    "level": 3,
+    "trap": false,
+    "topic": "动态数组的初始化与扩容",
+    "kind": "fill",
+    "prompt": "假设内存分配成功，循环最后打印多少？",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *a = calloc(5, sizeof *a);\n    if (!a) return 1;\n    for (int i = 1; i < 5; ++i)\n        a[i] = a[i - 1] + i;\n    printf(\"%d\", a[4] - a[2]);\n    free(a);\n}",
+    "answer": "7",
+    "why": "`calloc` 将分配区域的各位清零，所以起始整数 `a[0]` 为 0。数组依次为 0、1、3、6、10，最后计算 `10 - 3` 得到 7。",
+    "hint": "从 `a[0]` 的初值出发画出五个格子，注意右侧读的是前一个元素。",
+    "mistakes": {
+      "2": "循环使用的是前一个元素累积得到的值，数组元素不等于自身下标。",
+      "6": "6 在下标 3 的位置，循环继续执行到下标 4。",
+      "10": "这是最后一个元素的值，打印前还要减去 `a[2]`。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "假设两次内存分配均成功，扩容并填入新元素后输出什么？",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *a = malloc(2 * sizeof *a);\n    if (!a) return 1;\n    a[0] = 2;\n    a[1] = 5;\n    int *b = realloc(a, 4 * sizeof *a);\n    if (!b) { free(a); return 1; }\n    for (int i = 2; i < 4; ++i)\n        b[i] = b[i - 1] + b[i - 2];\n    printf(\"%d %d\", b[2], b[3]);\n    free(b);\n}",
+      "options": [
+        "0 0",
+        "7 12",
+        "7 7",
+        "取决于扩容区的初始值"
+      ],
+      "answer": "B",
+      "why": "扩容成功后，原来的两个整数 2 和 5 仍然保存在新区域开头。循环依次写入 `5 + 2 = 7` 和 `7 + 5 = 12`，新位置都先写后读。",
+      "hint": "标出扩容成功时哪些内容得以保留，再按循环次序填写新位置。",
+      "mistakes": {
+        "A": "扩大区域时，原来两个已经写入的值仍然保留。",
+        "C": "第二轮会使用第一轮刚写入的 7 和旧值 5。",
+        "D": "新分配部分的初值虽没有保证，但程序读取每个新元素之前已经赋值。"
+      }
+    }
+  },
+  {
+    "id": "adv-struct-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "struct",
+    "level": 1,
+    "trap": false,
+    "topic": "嵌套结构体的成员",
+    "kind": "fill",
+    "prompt": "矩形的两个角保存在 `lo` 和 `hi` 中，下面的程序输出多少？",
+    "code": "#include <stdio.h>\ntypedef struct { int x, y; } Point;\ntypedef struct { Point lo, hi; } Box;\nint main(void) {\n    Box b = {{2, 3}, {8, 7}};\n    int w = b.hi.x - b.lo.x;\n    int h = b.hi.y - b.lo.y;\n    printf(\"%d\", w * h);\n}",
+    "answer": "24",
+    "why": "按成员声明顺序，`lo` 的坐标为 (2, 3)，`hi` 的坐标为 (8, 7)。横向差 6 乘以纵向差 4，结果是 24。",
+    "hint": "先给四个数分别标上成员名，保持同一坐标轴相减。",
+    "mistakes": {
+      "10": "宽和高应相乘，输出的并非两者之和。",
+      "20": "20 是矩形周长的数值，代码计算的是宽乘高。",
+      "56": "直接把右上角坐标相乘，忽略了另一个角的坐标。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "通过嵌套成员改写终点的横坐标，最后输出什么？",
+      "code": "#include <stdio.h>\ntypedef struct { int x, y; } Point;\ntypedef struct { Point from, to; } Line;\nint main(void) {\n    Line s = {{1, 3}, {6, 8}};\n    s.to.x += s.from.y;\n    printf(\"%d %d\", s.to.x, s.to.y);\n}",
+      "options": [
+        "9 8",
+        "7 8",
+        "14 8",
+        "6 11"
+      ],
+      "answer": "A",
+      "why": "`s.from.y` 是起点纵坐标 3，`s.to.x` 是终点横坐标 6。只给终点横坐标加 3，终点纵坐标仍为 8。",
+      "hint": "先找最后一个点号前面的对象，再在该对象内部选取分量。",
+      "mistakes": {
+        "B": "把起点的纵坐标误读成了横坐标。",
+        "C": "右侧读取的是起点的纵坐标，不能使用终点的纵坐标。",
+        "D": "赋值左侧的成员是 `to.x`，终点的纵坐标没有变化。"
+      }
+    }
+  },
+  {
+    "id": "adv-struct-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "struct",
+    "level": 1,
+    "trap": true,
+    "topic": "结构体的指定初始化",
+    "kind": "choice",
+    "prompt": "初始化列表没有按声明顺序写，三个成员最终依次是多少？",
+    "code": "#include <stdio.h>\ntypedef struct { int a, b, c; } Mark;\nint main(void) {\n    Mark m = {.c = 7, .a = 2};\n    printf(\"%d %d %d\", m.a, m.b, m.c);\n}",
+    "options": [
+      "7 2 0",
+      "2 7 0",
+      "2 0 7",
+      "b 的值不确定"
+    ],
+    "answer": "C",
+    "why": "`.c` 和 `.a` 分别指定要接收 7 和 2 的成员。结构体有初始化列表，遗漏的整数成员 `b` 按规则初始化为 0。",
+    "hint": "点号后写明了目标成员名，先按名称填写，再看有没有空格子。",
+    "mistakes": {
+      "A": "这是完全按出现次序填入时才会得到的排列，忽略了成员指定符。",
+      "B": "`.c = 7` 指向第三个成员，不能把它填到中间。",
+      "D": "有初始化列表时，未列出的整数成员会被补零。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "指定 `.b` 之后又写了一个没有成员名的值，输出的三位数字是什么？",
+      "code": "#include <stdio.h>\ntypedef struct { int a, b, c; } Mark;\nint main(void) {\n    Mark m = {.b = 4, 6};\n    printf(\"%d%d%d\", m.a, m.b, m.c);\n}",
+      "answer": "046",
+      "why": "`.b = 4` 把初始化位置移到成员 `b`，后面的 6 顺序给下一个成员 `c`。没有显式初始化的 `a` 为 0，输出保留开头这个 0。",
+      "hint": "遇到指定符时，把顺序初始化的当前位置移到对应成员。",
+      "mistakes": {
+        "46": "打印了三个整数，第一个成员的 0 也会显示。",
+        "460": "`.b` 明确把 4 放到第二个位置。",
+        "640": "无指定符的 6 从 `b` 的后一个成员继续填入。"
+      }
+    }
+  },
+  {
+    "id": "adv-struct-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "struct",
+    "level": 2,
+    "trap": false,
+    "topic": "结构体数组的分组统计",
+    "kind": "fill",
+    "prompt": "按组别和成绩筛选记录，`sum` 最终是多少？",
+    "code": "#include <stdio.h>\ntypedef struct { char team; int score; } Record;\nint main(void) {\n    Record a[] = {{'A', 60}, {'B', 80}, {'A', 59}, {'A', 72}};\n    int sum = 0;\n    for (int i = 0; i < 4; ++i)\n        if (a[i].team == 'A' && a[i].score >= 60)\n            sum += a[i].score;\n    printf(\"%d\", sum);\n}",
+    "answer": "132",
+    "why": "只有属于 A 组并且分数至少为 60 的记录参与累加。第一项的 60 和第四项的 72 符合要求，和为 132。",
+    "hint": "每条记录分别打两个勾，两个条件同时成立时才相加。",
+    "mistakes": {
+      "72": "成绩等于 60 的记录也满足大于等于条件。",
+      "191": "属于 A 组的 59 分记录没有达到下限。",
+      "212": "B 组的 80 分满足分数要求，但不满足组别要求。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "改为统计满足至少一个条件的记录条数，输出多少？",
+      "code": "#include <stdio.h>\ntypedef struct { char team; int score; } Record;\nint main(void) {\n    Record a[] = {{'A', 60}, {'B', 80}, {'A', 59}, {'B', 72}};\n    int count = 0;\n    for (int i = 0; i < 4; ++i)\n        if (a[i].team == 'A' || a[i].score >= 80)\n            ++count;\n    printf(\"%d\", count);\n}",
+      "options": [
+        "0",
+        "2",
+        "4",
+        "3"
+      ],
+      "answer": "D",
+      "why": "两条 A 组记录都满足左侧条件，B 组的 80 分记录满足右侧条件。B 组的 72 分两项都不满足，所以共有 3 条。",
+      "hint": "逐条记录判断，逻辑或只需要其中一项为真。",
+      "mistakes": {
+        "A": "没有记录能同时满足两个条件，但这里用的是逻辑或。",
+        "B": "你可能只统计了 A 组，B 组中也有达到分数门槛的记录。",
+        "C": "B 组的 72 分记录两项都不满足。"
+      }
+    }
+  },
+  {
+    "id": "adv-struct-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "list",
+    "level": 2,
+    "trap": true,
+    "topic": "链表遍历的停止位置",
+    "kind": "choice",
+    "prompt": "循环以 `p->next != NULL` 为条件，最终拼出哪串数字？",
+    "code": "#include <stdio.h>\ntypedef struct Node {\n    int digit;\n    struct Node *next;\n} Node;\nint main(void) {\n    Node c = {4, NULL}, b = {7, &c}, a = {2, &b};\n    for (Node *p = &a; p->next != NULL; p = p->next)\n        printf(\"%d\", p->digit);\n}",
+    "options": [
+      "274",
+      "27",
+      "74",
+      "47"
+    ],
+    "answer": "B",
+    "why": "链表沿 `a → b → c` 连接，前两个结点都还有后继。指针到达 `c` 时它的后继为空，循环体不会再执行，所以输出 27。",
+    "hint": "循环条件检查的是当前指针，还是当前结点的后继？",
+    "mistakes": {
+      "A": "尾结点没有后继，循环在打印它之前就停止。",
+      "C": "第一次循环的当前结点是 `a`，没有跳过头结点。",
+      "D": "变量的声明顺序与沿 `next` 访问的顺序不同。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "这里有一个不存放有效数据的头结点，遍历从 `head.next` 开始。输出的和是多少？",
+      "code": "#include <stdio.h>\ntypedef struct Node {\n    int value;\n    struct Node *next;\n} Node;\nint main(void) {\n    Node b = {5, NULL}, a = {3, &b}, head = {9, &a};\n    int sum = 0;\n    for (Node *p = head.next; p != NULL; p = p->next)\n        sum += p->value;\n    printf(\"%d\", sum);\n}",
+      "answer": "8",
+      "why": "`head.next` 指向首个数据结点 `a`，头结点的 9 不参与计算。当前指针走到尾结点 `b` 时仍然非空，所以把 3 和 5 都加进去。",
+      "hint": "先标出初始指针的位置，再判断尾结点能否进入循环体。",
+      "mistakes": {
+        "3": "条件判断的是 `p`，尾结点仍能进入循环体。",
+        "5": "起点是 `a`，它的数值也会被计入。",
+        "17": "遍历从头结点的后继开始，头结点自身不参与计算。"
+      }
+    }
+  },
+  {
+    "id": "adv-struct-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "struct",
+    "level": 3,
+    "trap": true,
+    "topic": "结构体复制后的指针成员",
+    "kind": "choice",
+    "prompt": "`b` 复制了 `a`，随后分别修改普通成员和指针指向的整数。两项总分是多少？",
+    "code": "#include <stdio.h>\ntypedef struct {\n    int score;\n    int *bonus;\n} Grade;\nint main(void) {\n    int extra = 3;\n    Grade a = {66, &extra}, b = a;\n    b.score += 2;\n    *b.bonus += 1;\n    printf(\"%d %d\", a.score + *a.bonus, b.score + *b.bonus);\n}",
+    "options": [
+      "69 72",
+      "72 72",
+      "70 72",
+      "69 71"
+    ],
+    "answer": "C",
+    "why": "两个结构体的 `score` 分别为 66 和 68，但两个 `bonus` 保存的都是 `&extra`。通过 `b.bonus` 把共享的加分改成 4，最终两项总分为 70 和 72。",
+    "hint": "先区分复制整数和复制地址，画出两支指针最终落到哪里。",
+    "mistakes": {
+      "A": "复制指针只复制地址，原结构体也会读到新的加分值。",
+      "B": "`score` 是各自保存的普通整数，修改 `b.score` 不会改变 `a.score`。",
+      "D": "加分仍按旧值 3 计算了，解引用赋值已经把它改为 4。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "将指针成员换成结构体内部的字符数组，修改副本后输出什么？两段内容之间保留一个空格。",
+      "code": "#include <stdio.h>\ntypedef struct {\n    char id[4];\n    int level;\n} Card;\nint main(void) {\n    Card a = {\"A1\", 2}, b = a;\n    b.id[0] = 'B';\n    ++b.level;\n    printf(\"%s%d %s%d\", a.id, a.level, b.id, b.level);\n}",
+      "answer": "A12 B13",
+      "why": "这里的 `id` 是结构体内部的数组，复制结构体时数组元素也一起复制。`a` 保留编号 A1 和等级 2，`b` 的编号变成 B1，等级变成 3。",
+      "hint": "检查 `id` 的声明，判断它是结构体内部的数组，还是一个指向外部数组的指针。",
+      "mistakes": {
+        "B12 B13": "数组是结构体的一部分，副本中的字符变化不会改写原数组。",
+        "A12 B12": "除了首字符，`b.level` 也有一次自增。",
+        "A1 B1": "每个编号后面都还使用了 `%d` 打印等级。"
+      }
+    }
+  },
+  {
+    "id": "adv-struct-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "list",
+    "level": 3,
+    "trap": true,
+    "topic": "用二级指针删除链表结点",
+    "kind": "fill",
+    "prompt": "沿着 `link` 遍历并删除偶数结点，最后从新表头依次打印哪些数字？",
+    "code": "#include <stdio.h>\ntypedef struct Node {\n    int v;\n    struct Node *next;\n} Node;\nint main(void) {\n    Node e = {5, NULL}, d = {6, &e}, c = {3, &d};\n    Node b = {4, &c}, a = {2, &b};\n    Node *head = &a, **link = &head;\n    while (*link) {\n        if ((*link)->v % 2 == 0)\n            *link = (*link)->next;\n        else\n            link = &(*link)->next;\n    }\n    for (Node *p = head; p; p = p->next)\n        printf(\"%d\", p->v);\n}",
+    "answer": "35",
+    "why": "`link` 起初指向头指针，连续删掉 2、4 后头指针才指向 3。保留 3 时移到它的 `next` 字段，跳过 6 后连接到 5，最终得到 35。",
+    "hint": "把 `link` 当作指向“存放下一地址的格子”的指针，删除后继续检查同一个格子。",
+    "mistakes": {
+      "235": "最初的 `link` 指向头指针本身，所以原表头 2 也能被跳过。",
+      "365": "保留 3 时，`link` 会移到它的 `next` 字段，接下来还要检查 6。",
+      "435": "删掉 2 之后 `link` 仍指向头指针，所以还会检查新表头 4。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "将循环换成下面的写法后，连续的偶数和后面的偶数分别会怎样？选择完整输出。",
+      "code": "#include <stdio.h>\ntypedef struct Node {\n    int v;\n    struct Node *next;\n} Node;\nint main(void) {\n    Node e = {5, NULL}, d = {6, &e}, c = {3, &d};\n    Node b = {4, &c}, a = {2, &b};\n    Node *head = &a, **link = &head;\n    while (*link && (*link)->v % 2 == 0)\n        *link = (*link)->next;\n    for (Node *p = head; p; p = p->next)\n        printf(\"%d\", p->v);\n}",
+      "options": [
+        "365",
+        "35",
+        "4365",
+        "24365"
+      ],
+      "answer": "A",
+      "why": "循环只反复改写头指针，先跳过 2，再跳过 4。新表头为 3 时条件已经为假，后面的 6 没有被检查，所以输出 365。",
+      "hint": "找到让 `while` 条件第一次失败的结点，再沿着原来的后继继续追踪打印。",
+      "mistakes": {
+        "B": "循环遇到第一个奇数就结束，无法处理它后面的偶数。",
+        "C": "循环条件会重新检查新表头，连续的两个偶数都会被跳过。",
+        "D": "`*link` 就是 `head`，它确实被赋成了后继地址。"
+      }
+    },
+    "program": "ptr-code-05"
+  },
+  {
+    "id": "supp-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "string",
+    "level": 1,
+    "trap": true,
+    "topic": "从指针位置读取字符串",
+    "kind": "choice",
+    "prompt": "What does the program print when the pointer starts inside the array?",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    char s[] = \"planet\";\n    const char *p = s + 3;\n    printf(\"%c/%s\", p[-1], p);\n    return 0;\n}",
+    "options": [
+      "a/net",
+      "n/net",
+      "a/anet",
+      "n/et"
+    ],
+    "answer": "A",
+    "hint": "先在字符下方写出下标，再标出 `p` 指向的位置。",
+    "why": "`p` 指向下标 3 的 n，`p[-1]` 取前一个字符 a。读取这个字符不会移动 `p`，所以 `%s` 仍从 n 开始。",
+    "mistakes": {
+      "B": "`p[-1]` 取的是指针前一个位置的字符。",
+      "C": "读取 `p[-1]` 不会让 `p` 向前移动。",
+      "D": "两个表达式都向右多算了一个位置。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "Enter the exact output after shifting the pointer by two positions.",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    char s[] = \"winter\";\n    const char *p = s + 1;\n    p += 2;\n    printf(\"%s-%c\", p, p[1]);\n    return 0;\n}",
+      "answer": "ter-e",
+      "hint": "将两次偏移相加，再以当前指针为基准找第二个字符。",
+      "why": "`p` 最终指向下标 3 的 t，直到末尾读出 ter。`p[1]` 位于下标 4，字符为 e。",
+      "mistakes": {
+        "nter-t": "起始指针本来就在下标 1 处。",
+        "ter-t": "指针指向的首字符对应 `p[0]`。"
+      }
+    }
+  },
+  {
+    "id": "supp-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "string",
+    "level": 1,
+    "trap": false,
+    "topic": "查找首个与末个分隔符",
+    "kind": "fill",
+    "prompt": "What file extension is printed after the last dot?",
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char path[] = \"quiz.v2.c\";\n    char *p = strrchr(path, '.');\n    printf(\"%s\", p + 1);\n    return 0;\n}",
+    "answer": "c",
+    "hint": "注意函数名里多出的那个 r，再看打印时偏移了几位。",
+    "why": "`strrchr` 定位最后一个点，`p + 1` 从点后的第一个字符开始，输出 c。",
+    "mistakes": {
+      "v2.c": "查找最后一次出现的位置，前面的点会被跳过。",
+      ".c": "传给 `%s` 的地址已略过分隔符。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "What is printed? Include both square brackets.",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char tag[] = \"CS:lab:03\";\n    char *p = strchr(tag, ':');\n    printf(\"[%s]\", p);\n    return 0;\n}",
+      "options": [
+        "[lab:03]",
+        "[:03]",
+        "[:lab:03]",
+        "[03]"
+      ],
+      "answer": "C",
+      "hint": "确认查找函数返回的地址是否包含分隔符。",
+      "why": "`strchr` 返回第一个冒号的地址。直接用 `%s` 会从该冒号开始，读到字符串末尾。",
+      "mistakes": {
+        "A": "这里没有把指针向后移动一位。",
+        "B": "`strchr` 查到第一个冒号就会停止。",
+        "D": "要得到这个结果，需要找到最后一个冒号再前进一位。"
+      }
+    }
+  },
+  {
+    "id": "supp-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "string",
+    "level": 2,
+    "trap": true,
+    "topic": "用字符集合定位字段",
+    "kind": "choice",
+    "prompt": "Which field is printed after the leading separators are skipped?",
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[] = \",;42;8,9\";\n    char *p = s + strspn(s, \",;\");\n    int n = (int)strcspn(p, \",;\");\n    printf(\"%.*s\", n, p);\n    return 0;\n}",
+    "options": [
+      "42;8,9",
+      "42",
+      "4289",
+      ",;"
+    ],
+    "answer": "B",
+    "hint": "两次计算都从各自的起点开始，遇到第一个不符合要求的字符就停。",
+    "why": "`strspn` 跳过开头的逗号和分号。`strcspn` 从 4 起量到下一个分隔符前，共 2 个字符，`%.*s` 最多输出这 2 个字符。",
+    "mistakes": {
+      "A": "`%.*s` 的精度限制了输出长度。",
+      "C": "这两个函数只计算连续区间，不会删除所有分隔符。",
+      "D": "开头两个分隔符已经由第一行偏移跳过。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "How many bytes of the numeric field are counted?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[] = \"id=0073x9\";\n    const char *p = strchr(s, '=') + 1;\n    printf(\"%zu\", strspn(p, \"0123456789\"));\n    return 0;\n}",
+      "answer": "4",
+      "hint": "看清起算位置，并留意中途遇到的第一个非数字字符。",
+      "why": "从等号后开始，连续的数字是 0073，前导零也占字符。遇到 x 就停止，末尾的 9 不参与。",
+      "mistakes": {
+        "2": "前导零是字符串里的普通字符。",
+        "5": "遇到 x 后就停止统计。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "supp-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "string",
+    "level": 2,
+    "trap": true,
+    "topic": "字符串分段与终止符",
+    "kind": "fill",
+    "prompt": "What is printed after replacing the first slash with a null character?",
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[] = \"red/blue/green\";\n    char *cut = strchr(s, '/');\n    *cut = '\\0';\n    printf(\"%s|%s\", s, cut + 1);\n    return 0;\n}",
+    "answer": "red|blue/green",
+    "hint": "分别沿两个起始地址找各自遇到的第一个终止符。",
+    "why": "第一次 `%s` 在新写入的终止符处停止。后面的字符仍在原数组里，第二次从 b 开始读到末尾。",
+    "mistakes": {
+      "red|blue": "程序只替换了第一个斜杠。",
+      "red|": "`cut + 1` 已越过刚写入的终止符。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "Two delimiters are changed in place. What does this print?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char line[] = \"x=18;ok\";\n    char *value = strchr(line, '=') + 1;\n    char *tail = strchr(value, ';');\n    *tail = '\\0';\n    value[-1] = '\\0';\n    printf(\"%s/%s/%s\", tail + 1, line, value);\n    return 0;\n}",
+      "options": [
+        "x/18/ok",
+        "ok/x=18/18",
+        "ok/x/18;ok",
+        "ok/x/18"
+      ],
+      "answer": "D",
+      "hint": "标出两处写入位置，再按 `printf` 中的实参顺序读三个片段。",
+      "why": "等号和分号都被改成终止符，三个片段为 x、18、ok。输出依次从分号原位置的下一格、数组开头、数字开头读起。",
+      "mistakes": {
+        "A": "注意三个 `%s` 的参数顺序。",
+        "B": "`value[-1]` 对应等号，第一段在此终止。",
+        "C": "分号已经变为终止符，第二段在此结束。"
+      }
+    },
+    "program": "ptr-code-02"
+  },
+  {
+    "id": "supp-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "string",
+    "level": 3,
+    "trap": true,
+    "topic": "允许重叠的子串查找",
+    "kind": "choice",
+    "prompt": "How many matches are counted when the next search starts one byte after the previous match began?",
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    const char *p = \"abababa\";\n    int count = 0;\n    while ((p = strstr(p, \"aba\")) != NULL) {\n        ++count;\n        ++p;\n    }\n    printf(\"%d\", count);\n    return 0;\n}",
+    "options": [
+      "2",
+      "1",
+      "3",
+      "4"
+    ],
+    "answer": "C",
+    "hint": "记录每次命中的起始下标，别直接划去整个匹配串。",
+    "why": "命中从下标 0、2、4 开始的三个 aba。每次只从命中起点前进一格，相邻匹配可以共用一个 a。",
+    "mistakes": {
+      "A": "整段跳过会漏掉重叠的匹配。",
+      "B": "继续搜索时仍有完整的 aba。",
+      "D": "最后一个 a 后面已经凑不出完整的 aba。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "How many complete non-overlapping matches does this loop find?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    const char *p = \"aaaaaaa\";\n    int count = 0;\n    while ((p = strstr(p, \"aaa\")) != NULL) {\n        p += 3;\n        ++count;\n    }\n    printf(\"%d\", count);\n    return 0;\n}",
+      "answer": "2",
+      "hint": "每次成功匹配后，检查下一次搜索从哪一格开始。",
+      "why": "起点依次为下标 0 和 3，两次各消耗三个 a。剩下下标 6 的一个 a 无法再匹配。",
+      "mistakes": {
+        "3": "末尾不足三个字符，不能计作完整匹配。",
+        "5": "五次对应允许重叠的搜索，这里每次跨过三个字符。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "supp-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "string",
+    "level": 3,
+    "trap": true,
+    "topic": "重叠区间与字符串移动",
+    "kind": "fill",
+    "prompt": "After the two marked bytes are removed with memmove, what string is printed?",
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[] = \"ABXXCDE\";\n    char *p = strstr(s, \"XX\");\n    memmove(p, p + 2, strlen(p + 2) + 1);\n    printf(\"%s\", s);\n    return 0;\n}",
+    "answer": "ABCDE",
+    "hint": "把移动范围里的字符和结束标记一起列出来，再覆盖目标位置。",
+    "why": "源区间包含 C、D、E 和终止符。`memmove` 能处理重叠，拷贝后旧尾部留在终止符之后，打印到 E 为止。",
+    "mistakes": {
+      "ABCDEDE": "长度中的加一把原来的终止符也搬到了新位置。",
+      "ABXXCDE": "第一个参数是要覆盖的目的地址。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "A gap is opened inside the array. Which string remains after both writes?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[12] = \"code\";\n    char *p = s + 1;\n    memmove(p + 2, p, strlen(p) + 1);\n    p[0] = '1';\n    p[1] = '2';\n    printf(\"%s\", s);\n    return 0;\n}",
+      "options": [
+        "c12ode",
+        "12code",
+        "c12e",
+        "c12odo"
+      ],
+      "answer": "A",
+      "hint": "先在纸上平移整个源区间，再填入两格空位。",
+      "why": "`p` 指向 o，`memmove` 把 ode 和终止符整体右移两格。写入 1、2 后，开头的 c 和末尾的 ode 都保留。",
+      "mistakes": {
+        "B": "移动从下标 1 开始，开头的 c 原地保留。",
+        "C": "右移保留了 o 和 d，之后写入的是空出的两格。",
+        "D": "重叠移动的效果相当于先保存源数据，原来的 e 不会丢失。"
+      }
+    }
+  },
+  {
+    "id": "supp-07",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 1,
+    "trap": false,
+    "topic": "数组传参与局部区间",
+    "kind": "choice",
+    "prompt": "Which values remain in the original array after only its middle section is passed to boost?",
+    "code": "#include <stdio.h>\n\nvoid boost(int v[], int n) {\n    for (int i = 0; i < n; ++i)\n        v[i] += 3;\n}\n\nint main(void) {\n    int a[] = {2, 4, 6, 8};\n    boost(a + 1, 2);\n    printf(\"%d %d %d %d\", a[0], a[1], a[2], a[3]);\n    return 0;\n}",
+    "options": [
+      "5 7 6 8",
+      "2 4 6 8",
+      "2 7 9 11",
+      "2 7 9 8"
+    ],
+    "answer": "D",
+    "hint": "先看 `v[0]` 和原数组中的哪一格对应，再看循环执行次数。",
+    "why": "数组形参接收首个待处理元素的地址，`v[0]` 和 `v[1]` 分别对应 `a[1]` 和 `a[2]`。这两个位置各加 3，首尾保持原值。",
+    "mistakes": {
+      "A": "实参从 `a + 1` 开始，跳过了数组首项。",
+      "B": "通过 `v` 改写元素会反映到原数组。",
+      "C": "长度实参是 2，循环只修改两格。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "What is the sum of the first and last elements after the call?",
+      "code": "#include <stdio.h>\n\nvoid scale(int *v, int n, int k) {\n    for (int i = 0; i < n; ++i)\n        v[i] *= k;\n}\n\nint main(void) {\n    int a[] = {3, 5, 4, 7};\n    scale(a + 2, 2, 3);\n    printf(\"%d\", a[0] + a[3]);\n    return 0;\n}",
+      "answer": "24",
+      "hint": "只跟踪最终求和用到的两个下标，检查它们是否在处理区间。",
+      "why": "传入的区间从下标 2 开始，原数组最后两项变为 12 和 21。首项仍为 3，最终输出 3 + 21。",
+      "mistakes": {
+        "10": "末项是处理区间内的第二个元素。",
+        "30": "首项位于处理区间之外，保持原值。"
+      },
+      "numeric": true
+    },
+    "program": "fn-reverse-segment"
+  },
+  {
+    "id": "supp-08",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 1,
+    "trap": true,
+    "topic": "用输出参数返回多个值",
+    "kind": "fill",
+    "prompt": "Enter the two numbers printed by main, separated by one space.",
+    "code": "#include <stdio.h>\n\nvoid divide(int n, int d, int *q, int *r) {\n    *q = n / d;\n    *r = n % d;\n}\n\nint main(void) {\n    int left, right;\n    divide(29, 6, &right, &left);\n    printf(\"%d %d\", left, right);\n    return 0;\n}",
+    "answer": "5 4",
+    "hint": "把两个指针形参按位置连到实际变量上，再看打印次序。",
+    "why": "29 除以 6 得商 4、余数 5。`q` 写入 right，`r` 写入 left，打印时先读 left 再读 right。",
+    "mistakes": {
+      "4 5": "核对传入的两个地址以及打印的先后顺序。",
+      "5 5": "两个形参分别计算商与余数，只有余数写到 left。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "The function returns a count and writes a second result through a pointer. What is printed?",
+      "code": "#include <stdio.h>\n\nint positive(const int a[], int n, int *sum) {\n    int count = 0;\n    *sum = 0;\n    for (int i = 0; i < n; ++i)\n        if (a[i] > 0) {\n            ++count;\n            *sum += a[i];\n        }\n    return count;\n}\n\nint main(void) {\n    int a[] = {3, -4, 0, 5, -1};\n    int total;\n    int n = positive(a, 5, &total);\n    printf(\"%d %d\", n, total);\n    return 0;\n}",
+      "options": [
+        "8 2",
+        "2 8",
+        "3 8",
+        "2 3"
+      ],
+      "answer": "B",
+      "hint": "分开记录函数的返回值和经由地址写回的值。",
+      "why": "正数只有 3 和 5。函数返回个数 2，借助 `sum` 将二者的和 8 写入 total。",
+      "mistakes": {
+        "A": "变量 n 接到的是 `return count` 的结果。",
+        "C": "判断用严格大于，0 不计入个数。",
+        "D": "`*sum` 只在正数分支里累加，负数不参与。"
+      }
+    }
+  },
+  {
+    "id": "supp-09",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 2,
+    "trap": true,
+    "topic": "块作用域与静态对象",
+    "kind": "choice",
+    "prompt": "The two blocks use the same variable name. What sequence of digits is printed?",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    for (int i = 0; i < 2; ++i) {\n        {\n            int k = 1;\n            printf(\"%d\", ++k);\n        }\n        {\n            static int k = 1;\n            printf(\"%d\", ++k);\n        }\n    }\n    return 0;\n}",
+    "options": [
+      "2222",
+      "2233",
+      "2223",
+      "2334"
+    ],
+    "answer": "C",
+    "hint": "给两个代码块各画一个变量格，标出每次进入时是否会重新初始化。",
+    "why": "两个 `k` 位于不同的块作用域。第一个每次进入都从 1 开始，第二个具有静态存储期，第二轮保留上次的值 2，所以两轮分别输出 22 和 23。",
+    "mistakes": {
+      "A": "第二个块中的静态对象跨两轮保留值。",
+      "B": "第一个块里的自动变量在第二轮会重新初始化。",
+      "D": "两个块各自声明了一个独立的对象。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "What three digits are printed by the calls in the given order?",
+      "code": "#include <stdio.h>\n\nvoid tick(int high) {\n    if (high) {\n        static int n = 4;\n        printf(\"%d\", ++n);\n    } else {\n        static int n = 1;\n        printf(\"%d\", ++n);\n    }\n}\n\nint main(void) {\n    tick(1);\n    tick(0);\n    tick(1);\n    return 0;\n}",
+      "answer": "526",
+      "hint": "分别记录两个分支被执行了几次。",
+      "why": "两个分支里的静态变量独立保存。真分支第一次输出 5，假分支第一次输出 2，真分支第二次在 5 上继续加 1。",
+      "mistakes": {
+        "525": "再次进入真分支时，静态变量保留了上次的值。",
+        "567": "同名变量分别声明在两个分支里，各有独立存储空间。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "supp-10",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 2,
+    "trap": false,
+    "topic": "嵌套调用的参数与结果",
+    "kind": "fill",
+    "prompt": "What value reaches printf after the nested function calls?",
+    "code": "#include <stdio.h>\n\nint twice(int x) {\n    return 2 * x;\n}\n\nint gap(int a, int b) {\n    return 10 * a - b;\n}\n\nint main(void) {\n    int x = 3;\n    printf(\"%d\", gap(twice(x + 1), twice(x - 1)));\n    return 0;\n}",
+    "answer": "76",
+    "hint": "先分别算出传给外层函数的两个数，再代入形参。",
+    "why": "两个内层调用分别得到 8 和 4，外层按位置接收这两个值，计算 10 × 8 − 4。两个内层调用互不影响。",
+    "mistakes": {
+      "4": "外层先将第一个参数乘以 10。",
+      "32": "检查传给第一个参数的是 `x + 1` 还是 `x - 1`，并留意两个数的位置。",
+      "84": "外层公式的最后一步是减去第二个参数。"
+    },
+    "numeric": true,
+    "variant": {
+      "kind": "choice",
+      "prompt": "Which value is returned by the outer call to mix?",
+      "code": "#include <stdio.h>\n\nint mix(int x, int y) {\n    return x * x + y;\n}\n\nint main(void) {\n    printf(\"%d\", mix(mix(2, 3), mix(1, 4)));\n    return 0;\n}",
+      "options": [
+        "54",
+        "144",
+        "12",
+        "32"
+      ],
+      "answer": "A",
+      "hint": "把两个内层调用分别替换为它们的返回值。",
+      "why": "内层左边算得 7，右边算得 5。外层计算 7 的平方再加 5，得到 54。",
+      "mistakes": {
+        "B": "先将两项相加再平方，会把第二项也算进平方里。",
+        "C": "外层的第一项在相加前要先平方。",
+        "D": "两个内层调用的求值先后不影响实参位置，7 传给 x。"
+      }
+    }
+  },
+  {
+    "id": "supp-11",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 3,
+    "trap": true,
+    "topic": "递归调用中的局部变量",
+    "kind": "choice",
+    "prompt": "What is the final value of the expression returned by score(3)?",
+    "code": "#include <stdio.h>\n\nint score(int n) {\n    if (n == 0)\n        return 1;\n    int k = n + 1;\n    int child = score(n - 1);\n    return k * child - 1;\n}\n\nint main(void) {\n    printf(\"%d\", score(3));\n    return 0;\n}",
+    "options": [
+      "23",
+      "1",
+      "5",
+      "7"
+    ],
+    "answer": "D",
+    "hint": "每一层分别保留自己的 `k`，从最深层返回时逐行代入。",
+    "why": "基例返回 1。回到 n 为 1、2、3 的各层时，局部变量 k 依次为 2、3、4，逐层计算得到 1、2、7。",
+    "mistakes": {
+      "A": "每层乘完都要减 1，不能留到最后只减一次。",
+      "B": "每次调用有独立的 k，外层会继续用自己的值运算。",
+      "C": "回到最外层时，k 取 `n + 1`。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "What number does fold return for this array?",
+      "code": "#include <stdio.h>\n\nint fold(const int *p, int n) {\n    if (n == 0)\n        return 0;\n    int first = *p;\n    return first - fold(p + 1, n - 1);\n}\n\nint main(void) {\n    int a[] = {9, 4, 2};\n    printf(\"%d\", fold(a, 3));\n    return 0;\n}",
+      "answer": "7",
+      "hint": "写出带完整括号的减法式，每一层的 first 对应一个元素。",
+      "why": "指针逐次向后移动，各层保留 9、4、2。返回时先算 2 − 0，再算 4 − 2，最后算 9 − 2，得到 7。",
+      "mistakes": {
+        "3": "递归返回值整体作为被减去的部分，先算最内层括号。",
+        "15": "每层运算符都是减号。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "supp-12",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 3,
+    "trap": true,
+    "topic": "递归处理共享数组",
+    "kind": "fill",
+    "prompt": "After build finishes, enter all four array elements in order with single spaces.",
+    "code": "#include <stdio.h>\n\nvoid build(int a[], int n) {\n    if (n <= 1)\n        return;\n    build(a, n - 1);\n    a[n - 1] += a[n - 2];\n}\n\nint main(void) {\n    int a[] = {2, 3, 1, 4};\n    build(a, 4);\n    printf(\"%d %d %d %d\", a[0], a[1], a[2], a[3]);\n    return 0;\n}",
+    "answer": "2 5 6 10",
+    "hint": "先列出递归返回时 n 的变化顺序，再观察右边的元素有没有被改过。",
+    "why": "递归回到 n 为 2、3、4 的各层时才开始更新。所有调用共享同一个数组，后面的元素会用到前面已更新的值，依次得到 5、6、10。",
+    "mistakes": {
+      "2 5 4 5": "每层都会看到前一次更新后的邻项。",
+      "2 3 1 4": "形参指向原数组，递归返回后修改仍然保留。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "What does the array contain if the update runs before each recursive call?",
+      "code": "#include <stdio.h>\n\nvoid adjust(int a[], int n) {\n    if (n <= 1)\n        return;\n    a[n - 1] -= a[n - 2];\n    adjust(a, n - 1);\n}\n\nint main(void) {\n    int a[] = {1, 2, 4, 8};\n    adjust(a, 4);\n    printf(\"%d %d %d %d\", a[0], a[1], a[2], a[3]);\n    return 0;\n}",
+      "options": [
+        "1 1 3 5",
+        "1 1 2 4",
+        "1 2 4 8",
+        "1 1 2 8"
+      ],
+      "answer": "B",
+      "hint": "从最外层开始，记下每次写入的下标和它读取的相邻位置。",
+      "why": "更新发生在递归调用前，因此从右向左执行，分别计算 8 − 4、4 − 2、2 − 1。每次读取的左邻项都保留着原值。",
+      "mistakes": {
+        "A": "从左向右使用更新后的值会得出这组结果。",
+        "C": "每一层都直接修改了主函数里的数组。",
+        "D": "首次调用时 n 为 4，会先更新最后一项。"
+      }
+    }
+  },
+  {
+    "id": "supp-13",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "struct",
+    "level": 1,
+    "trap": true,
+    "topic": "typedef 定义指针与数组",
+    "kind": "choice",
+    "prompt": "Both variables are declared with the same typedef. What does printf display?",
+    "code": "#include <stdio.h>\n\ntypedef int *IntPtr;\n\nint main(void) {\n    int x = 2, y = 7;\n    IntPtr p = &x, q = &y;\n    *p += *q;\n    *q -= 1;\n    printf(\"%d %d\", x, y);\n    return 0;\n}",
+    "options": [
+      "9 6",
+      "8 6",
+      "2 7",
+      "9 7"
+    ],
+    "answer": "A",
+    "hint": "先把 p 和 q 各自的完整类型写出来，然后按语句顺序更新。",
+    "why": "`IntPtr` 是 `int *` 的类型别名，p 和 q 都是指针。先把原来的 y 加到 x 上得到 9，再通过 q 把 y 减到 6。",
+    "mistakes": {
+      "B": "计算 x 时，y 还没减 1。",
+      "C": "通过 `*p` 和 `*q` 的赋值会直接修改 x 和 y。",
+      "D": "最后一条赋值通过 q 修改了 y。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "What number is printed when Row is used as the element type of a table?",
+      "code": "#include <stdio.h>\n\ntypedef int Row[3];\n\nint main(void) {\n    Row a[2] = {{1, 4, 7}, {3, 5, 8}};\n    Row *p = a;\n    printf(\"%d\", (*p)[2] + p[1][0]);\n    return 0;\n}",
+      "answer": "10",
+      "hint": "把 `Row` 看成一整行，再区分行下标和列下标。",
+      "why": "`Row` 表示含 3 个 int 的数组，`p` 指向首行。`(*p)[2]` 是首行末项 7，`p[1][0]` 是第二行首项 3。",
+      "mistakes": {
+        "8": "`p[1][0]` 跨到第二行，取到的是下一行的首项。",
+        "15": "`p[1][0]` 取第二行的第一列。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "supp-14",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "struct",
+    "level": 1,
+    "trap": false,
+    "topic": "枚举常量的编号规则",
+    "kind": "fill",
+    "prompt": "What integer does the program print for this enumeration?",
+    "code": "#include <stdio.h>\n\nenum State { IDLE, START = 4, READ, WRITE = 9, STOP };\n\nint main(void) {\n    printf(\"%d\", IDLE + READ + STOP);\n    return 0;\n}",
+    "answer": "15",
+    "hint": "每遇到一个显式赋值，重新确定后面那一段的编号起点。",
+    "why": "首项 IDLE 默认为 0。READ 接在 4 后取 5，STOP 接在 9 后取 10，求和得到 15。",
+    "mistakes": {
+      "6": "两个显式赋值都会影响紧跟在它们后面的常量。",
+      "16": "首项没有指定值时从 0 开始。"
+    },
+    "numeric": true,
+    "variant": {
+      "kind": "choice",
+      "prompt": "Which three values are printed after an enumeration restarts at a smaller number?",
+      "code": "#include <stdio.h>\n\ntypedef enum {\n    READY = 3, FAST, RESET = 1, SLOW, END\n} Mode;\n\nint main(void) {\n    printf(\"%d %d %d\", FAST, SLOW, END);\n    return 0;\n}",
+      "options": [
+        "4 5 6",
+        "3 1 2",
+        "4 2 3",
+        "4 2 5"
+      ],
+      "answer": "C",
+      "hint": "沿声明顺序逐项填值，检查两个常量能否有相同的值。",
+      "why": "FAST 在 READY 后面取 4。RESET 设为 1 后，SLOW 和 END 顺次取 2、3。不同枚举常量允许同值。",
+      "mistakes": {
+        "A": "`RESET = 1` 改变了后续的编号。",
+        "B": "未赋值的下一项要在前一项基础上加 1。",
+        "D": "END 允许与 READY 同值，不需要避开已经出现的编号。"
+      }
+    }
+  },
+  {
+    "id": "supp-15",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "struct",
+    "level": 2,
+    "trap": true,
+    "topic": "结构体数组与成员访问",
+    "kind": "choice",
+    "prompt": "Which pair is printed after moving a pointer within an array of records?",
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    int id;\n    int qty;\n} Item;\n\nint main(void) {\n    Item items[] = {{11, 2}, {12, 4}, {13, 6}};\n    Item *p = &items[1];\n    p[-1].qty += p->qty;\n    ++p;\n    printf(\"%d %d\", p->id, items[0].qty);\n    return 0;\n}",
+    "options": [
+      "12 6",
+      "13 2",
+      "12 2",
+      "13 6"
+    ],
+    "answer": "D",
+    "hint": "用每条记录的下标标出 p 移动前后的位置，区分 id 和 qty。",
+    "why": "最初 `p` 指向第 2 条记录，`p[-1]` 是第 1 条，因此第一条数量变为 2 + 4。`++p` 后指向第 3 条，编号为 13。",
+    "mistakes": {
+      "A": "最后读取 id 前指针已经前进一条记录。",
+      "B": "`p[-1]` 对应第一条记录，它的数量已经被更新。",
+      "C": "前面既写了第一条记录，又移动了指针。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "What is the combined cost of the last two items after one unit is transferred between them?",
+      "code": "#include <stdio.h>\n\ntypedef struct {\n    int price;\n    int qty;\n} Item;\n\nint main(void) {\n    Item a[] = {{3, 2}, {8, 1}, {4, 2}};\n    Item *p = a + 1;\n    --p->qty;\n    ++p[1].qty;\n    printf(\"%d\", p->price * p->qty + p[1].price * p[1].qty);\n    return 0;\n}",
+      "answer": "12",
+      "hint": "先确认这次计算涉及数组中的哪两条记录，再更新数量。",
+      "why": "`p` 和 `p[1]` 分别是第二、三条记录。转移后数量依次是 0 和 3，只计算这两项的总价，得到 8 × 0 + 4 × 3。",
+      "mistakes": {
+        "16": "转移数量会改变两种不同单价商品的总价。",
+        "18": "打印表达式只计算从 `p` 开始的两条记录。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "supp-16",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "struct",
+    "level": 2,
+    "trap": true,
+    "topic": "按编号查找并返回记录地址",
+    "kind": "fill",
+    "prompt": "What stock count is printed after looking up an existing product and a missing product?",
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    int id;\n    int stock;\n} Product;\n\nProduct *find(Product a[], int n, int id) {\n    for (int i = 0; i < n; ++i)\n        if (a[i].id == id)\n            return &a[i];\n    return NULL;\n}\n\nint main(void) {\n    Product a[] = {{17, 6}, {42, 9}, {30, 2}};\n    Product *p = find(a, 3, 42);\n    if (p != NULL)\n        p->stock -= 3;\n    p = find(a, 3, 99);\n    if (p != NULL)\n        p->stock += 5;\n    printf(\"%d\", a[1].stock);\n    return 0;\n}",
+    "answer": "6",
+    "hint": "分别判断两次查找的返回值，以及通过返回地址写入了哪一条记录。",
+    "why": "第一次返回第二条记录的地址，库存从 9 减到 6。第二次没找到编号 99，返回空指针，跳过加 5 的操作。",
+    "mistakes": {
+      "9": "通过返回地址修改的是原数组中的库存。",
+      "11": "第二次调用将空指针赋给了 p，条件不成立。"
+    },
+    "numeric": true,
+    "variant": {
+      "kind": "choice",
+      "prompt": "Two records have the same key. Which pair of scores is printed after the update?",
+      "code": "#include <stdio.h>\n\ntypedef struct {\n    int key;\n    int score;\n} Record;\n\nRecord *last(Record a[], int n, int key) {\n    Record *hit = NULL;\n    for (int i = 0; i < n; ++i)\n        if (a[i].key == key)\n            hit = &a[i];\n    return hit;\n}\n\nint main(void) {\n    Record a[] = {{5, 7}, {2, 4}, {5, 9}};\n    Record *p = last(a, 3, 5);\n    if (p != NULL)\n        p->score += 2;\n    printf(\"%d %d\", a[0].score, a[2].score);\n    return 0;\n}",
+      "options": [
+        "9 9",
+        "7 11",
+        "9 11",
+        "7 9"
+      ],
+      "answer": "B",
+      "hint": "检查第一次命中后循环是否结束，以及加分语句在哪个位置执行。",
+      "why": "循环两次找到键值 5，后一次命中的地址覆盖前一次。循环结束后只给最后一条匹配记录加 2，第一条记录不变。",
+      "mistakes": {
+        "A": "第一次匹配后循环还会继续查找。",
+        "C": "函数只返回一个地址，加分语句只执行一次。",
+        "D": "第二个匹配项的 score 会通过返回地址修改。"
+      }
+    }
+  },
+  {
+    "id": "supp-17",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "list",
+    "level": 3,
+    "trap": true,
+    "topic": "快慢指针定位链表中点",
+    "kind": "choice",
+    "prompt": "This list has six nodes. Which value does the slow pointer reach?",
+    "code": "#include <stdio.h>\n\ntypedef struct Node {\n    int value;\n    struct Node *next;\n} Node;\n\nint main(void) {\n    Node a[6] = {{1, NULL}, {2, NULL}, {3, NULL},\n                 {4, NULL}, {5, NULL}, {6, NULL}};\n    for (int i = 0; i < 5; ++i)\n        a[i].next = &a[i + 1];\n    Node *slow = a, *fast = a;\n    while (fast != NULL && fast->next != NULL) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    printf(\"%d\", slow->value);\n    return 0;\n}",
+    "options": [
+      "4",
+      "3",
+      "5",
+      "6"
+    ],
+    "answer": "A",
+    "hint": "逐轮记录快指针在哪个结点，并标记它何时变成空指针。",
+    "why": "快指针从 1 依次到 3、5、空指针，循环执行三次。慢指针从 1 前进三步到 4，即两个中间结点中的后一个。",
+    "mistakes": {
+      "B": "快指针在结点 5 时，仍可再执行一轮。",
+      "C": "快指针变为空指针后循环就停止。",
+      "D": "慢指针每轮只走一步。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "When the fast pointer starts one node ahead, what does the slow pointer print?",
+      "code": "#include <stdio.h>\n\ntypedef struct Node {\n    int value;\n    struct Node *next;\n} Node;\n\nint main(void) {\n    Node d = {40, NULL}, c = {30, &d};\n    Node b = {20, &c}, a = {10, &b};\n    Node *slow = &a, *fast = a.next;\n    while (fast != NULL && fast->next != NULL) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    printf(\"%d\", slow->value);\n    return 0;\n}",
+      "answer": "20",
+      "hint": "先圈出两个指针不同的起点，再看下一轮能否进入循环。",
+      "why": "快指针从 20 出发，一轮后到 40，后继为空而停止。慢指针只走一步，从 10 到 20。",
+      "mistakes": {
+        "30": "快指针起点比慢指针领先一个结点，因此少走了一轮。",
+        "40": "题目打印的是慢指针指向的值。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "supp-18",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "list",
+    "level": 3,
+    "trap": true,
+    "topic": "两条链表共享尾部",
+    "kind": "fill",
+    "prompt": "These lists have equal lengths. What value is stored in their first shared node?",
+    "code": "#include <stdio.h>\n\ntypedef struct Node {\n    int value;\n    struct Node *next;\n} Node;\n\nint main(void) {\n    Node tail = {8, NULL}, joint = {6, &tail};\n    Node a2 = {4, &joint}, a1 = {1, &a2};\n    Node b2 = {4, &joint}, b1 = {2, &b2};\n    Node *p = &a1, *q = &b1;\n    while (p != q) {\n        p = p->next;\n        q = q->next;\n    }\n    printf(\"%d\", p->value);\n    return 0;\n}",
+    "answer": "6",
+    "hint": "把每个变量名画成一个独立结点，比较两个指针保存的地址。",
+    "why": "a2 和 b2 都存放 4，但它们是两个独立对象。再走一步，两个指针都指向 joint，此时地址相同，循环结束。",
+    "mistakes": {
+      "4": "值相等的两个结点仍然可以有不同地址。",
+      "8": "在进入 tail 之前，两条链表已经汇合。"
+    },
+    "numeric": true,
+    "variant": {
+      "kind": "choice",
+      "prompt": "Two lists share a tail. One link is redirected after an update. What values are seen from a and b?",
+      "code": "#include <stdio.h>\n\ntypedef struct Node {\n    int value;\n    struct Node *next;\n} Node;\n\nint main(void) {\n    Node end = {7, NULL};\n    Node mid = {3, &end};\n    Node a = {1, &mid}, b = {2, &mid};\n    a.next->value += 4;\n    a.next = a.next->next;\n    b.next->value += 2;\n    printf(\"%d %d\", a.next->value, b.next->value);\n    return 0;\n}",
+      "options": [
+        "9 9",
+        "7 5",
+        "7 9",
+        "9 7"
+      ],
+      "answer": "C",
+      "hint": "把修改结点内容和修改链接分开记录，每次写入前先画出两条边。",
+      "why": "第一次将共享的 mid 从 3 改为 7。随后仅把 `a.next` 指向 end，`b.next` 仍指向 mid。最后 mid 加到 9，end 保持 7。",
+      "mistakes": {
+        "A": "重新连接后两条边指向不同的结点。",
+        "B": "第一次加 4 写入了共享的 mid，之后改链不会撤销写入。",
+        "D": "a 已跳过 mid，最后的加 2 通过 b 写入 mid。"
+      }
+    }
+  },
+  {
+    "id": "ptr-focus-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "pointer",
+    "level": 1,
+    "trap": true,
+    "topic": "后置 ++ 究竟改了谁",
+    "kind": "choice",
+    "prompt": "程序依次输出 x、y 和当前的 *p。结果是什么？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {3, 7, 9};\n    int *p = a;\n    int x = *p++;\n    int y = (*p)++;\n    printf(\"%d %d %d\", x, y, *p);\n}",
+    "options": [
+      "3 4 5",
+      "3 7 8",
+      "7 7 8",
+      "3 8 8"
+    ],
+    "answer": "B",
+    "hint": "给 p 画一根箭头。每条赋值结束时，分别记下箭头位置和格子里的数。",
+    "why": "*p++ 按 *(p++) 读，x 取 a[0] 的 3，随后 p 指向 a[1]。(*p)++ 把旧值 7 交给 y，再把 a[1] 改成 8。",
+    "mistakes": {
+      "A": "你把两次 ++ 都用在了 a[0] 上。第一行自增的是 p，第二行才轮到元素。",
+      "C": "你按 *++p 取了第二个数。p++ 在这次解引用中提供旧地址。",
+      "D": "你把新值给了 y。后置自增表达式交出旧值，下一句才读到 8。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "把两次自增的顺序对调，输出是什么？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {3, 7, 9};\n    int *p = a;\n    int x = (*p)++;\n    int y = *p++;\n    printf(\"%d %d %d\", x, y, *p);\n}",
+      "options": [
+        "4 4 7",
+        "3 7 8",
+        "3 4 7",
+        "3 3 7"
+      ],
+      "answer": "C",
+      "hint": "执行完第一行赋值，检查 p 有没有离开 a[0]。",
+      "why": "第一步 x 得 3，a[0] 变为 4，p 仍指向它。第二步从这里取出 4 给 y，再让 p 指向值为 7 的 a[1]。",
+      "mistakes": {
+        "A": "你把前置自增的结果给了 x。(*p)++ 仍是后置自增。",
+        "B": "这是先移动指针、再修改第二个元素时的结果。看看括号现在哪一行出现。",
+        "D": "你保留了 a[0] 的初值。第一句结束时它已经加了 1。"
+      }
+    },
+    "program": "fn-reverse-segment"
+  },
+  {
+    "id": "ptr-focus-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "pointer",
+    "level": 1,
+    "trap": true,
+    "topic": "按行走还是按指针表走",
+    "kind": "choice",
+    "prompt": "两处都写了 [1][0]，输出的两个数分别是多少？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[2][2] = {{2, 5}, {8, 9}};\n    int (*p)[2] = a;\n    int *q[2] = {a[1], a[0]};\n    printf(\"%d %d\", p[1][0], q[1][0]);\n}",
+    "options": [
+      "8 8",
+      "2 2",
+      "8 2",
+      "9 5"
+    ],
+    "answer": "C",
+    "hint": "先标出 p[1] 这一行，再单独看 q[1] 保存了哪一行的首地址。",
+    "why": "p 指向一行两个 int 的数组，p[1] 是 a[1]。q 是两个 int * 组成的数组，q[1] 保存 a[0] 的首地址。两处取第 0 列，得到 8 和 2。",
+    "mistakes": {
+      "A": "你让 q 也按原行序取值。初始化时 q 的两项按相反顺序排列。",
+      "B": "只有 q[1] 回到第一行。p 从 a[0] 开始，跨一行后到达 a[1]。",
+      "D": "行选对了，末尾的 [0] 要取每行第一个数。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "只改 q 的第一项，再读取两处首元素，输出是什么？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[2][2] = {{2, 5}, {8, 9}};\n    int (*p)[2] = a;\n    int *q[2] = {a[1], a[0]};\n    q[0]++;\n    printf(\"%d %d\", (*p)[0], *q[0]);\n}",
+      "options": [
+        "2 8",
+        "5 9",
+        "2 2",
+        "2 9"
+      ],
+      "answer": "D",
+      "hint": "q[0] 本身有类型 int *。写出自增前后它分别存着哪个元素的地址。",
+      "why": "q[0] 从 &a[1][0] 移到 &a[1][1]，所以 *q[0] 为 9。p 没有被赋值，(*p)[0] 仍是 a[0][0] 的 2。",
+      "mistakes": {
+        "A": "你读了自增前 q[0] 指向的 8。printf 是下一条语句。",
+        "B": "p 和 q[0] 是独立的指针，只有 q[0] 向右移了一格。",
+        "C": "q[0]++ 沿本行前进一个 int。要换到另一个表项，才会去看 q[1]。"
+      }
+    },
+    "program": "ptr-code-06"
+  },
+  {
+    "id": "ptr-focus-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "pointer",
+    "level": 2,
+    "trap": true,
+    "topic": "用二级指针移动调用者的指针",
+    "kind": "choice",
+    "prompt": "函数返回原来的数。调用结束后，p 和 old 还指向同一格吗？选出输出。",
+    "code": "#include <stdio.h>\nint take(int **pp) {\n    int x = **pp;\n    (*pp)++;\n    return x;\n}\nint main(void) {\n    int a[] = {4, 6, 8};\n    int *p = a, *old = p;\n    int x = take(&p);\n    printf(\"%d %d %d\", x, *p, *old);\n}",
+    "options": [
+      "6 6 4",
+      "4 4 4",
+      "4 6 6",
+      "4 6 4"
+    ],
+    "answer": "D",
+    "hint": "把形参 pp 换成 &p。逐行看 *pp 和 **pp 分别对应 main 里的什么。",
+    "why": "**pp 先读出 4。(*pp)++ 把 main 中的 p 改成 &a[1]，old 仍保存 &a[0]。因此返回 4，*p 为 6，*old 为 4。",
+    "mistakes": {
+      "A": "读数在移动 p 之前完成，x 已经保存了第一格的值。",
+      "B": "pp 自身是形参副本，但 *pp 正是调用者的指针变量 p。",
+      "C": "old 是另一份地址副本。函数只收到了 p 的地址，无法顺带移动 old。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "函数改用局部指针 t 前进。返回值和调用后的 *p 分别是多少？",
+      "code": "#include <stdio.h>\nint peek(int **pp) {\n    int *t = *pp;\n    ++t;\n    return *t;\n}\nint main(void) {\n    int a[] = {4, 6, 8};\n    int *p = a;\n    int x = peek(&p);\n    printf(\"%d %d\", x, *p);\n}",
+      "options": [
+        "6 4",
+        "6 6",
+        "4 6",
+        "4 4"
+      ],
+      "answer": "A",
+      "hint": "找出函数里 ++ 直接作用的变量。它和 *pp 是否共用同一块指针存储？",
+      "why": "t 从 *pp 复制地址后独立前进，*t 读到 6。没有给 *pp 赋值，main 中的 p 仍指向 4。",
+      "mistakes": {
+        "B": "你把 ++t 的效果写回了 p。两者一开始地址值相等，但指针变量各自独立。",
+        "C": "函数读取的是前进后的 t，调用者的 p 没有移动。",
+        "D": "return 在 ++t 之后执行。局部指针已经移到第二格。"
+      }
+    },
+    "program": "ptr-code-02"
+  },
+  {
+    "id": "sort-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 1,
+    "trap": false,
+    "topic": "识别排序方法",
+    "kind": "choice",
+    "prompt": "某算法从左向右扫描未排序区，每次只比较相邻两个数，左边较大就交换。一趟结束后，最大值到达右端。这是哪种算法？",
+    "options": [
+      "直接插入排序",
+      "冒泡排序",
+      "简单选择排序",
+      "二分查找"
+    ],
+    "answer": "B",
+    "why": "每次比较相邻元素，较大的数可在同一趟连续向右移动。这正是从左向右做升序冒泡的过程。",
+    "hint": "分清算法在扫描期间做了什么，以及什么时候移动元素。",
+    "mistakes": {
+      "A": "直接插入排序每次把一个新元素放进已有序的区间。",
+      "C": "简单选择排序先记住极值的位置，扫描结束后才把它换到目标位置。",
+      "D": "二分查找用中点缩小查找范围，不调整元素顺序。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "Which algorithm inserts the next element into an already sorted prefix? 哪种排序每次把下一个元素插入前面已经排好序的部分？",
+      "options": [
+        "简单选择排序",
+        "冒泡排序",
+        "顺序查找",
+        "直接插入排序"
+      ],
+      "answer": "D",
+      "why": "直接插入排序先保存待插入元素，再把前面比它大的元素逐个右移，空位出现后放入该元素。",
+      "hint": "看本轮开始时是已经拿到了待放置的元素，还是要先从剩余部分挑一个。",
+      "mistakes": {
+        "A": "选择排序每次在未排序区中寻找极值。",
+        "B": "冒泡排序沿一个方向连续比较相邻元素。",
+        "C": "顺序查找从某一端逐个检查元素，不建立有序前缀。"
+      }
+    },
+    "program": "arr-bubble"
+  },
+  {
+    "id": "sort-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 2,
+    "trap": true,
+    "topic": "冒泡的比较和交换次数",
+    "kind": "choice",
+    "prompt": "程序依次打印比较次数和交换次数。What does it print?",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {3, 1, 4, 2};\n    int cmp = 0, swaps = 0;\n    for (int end = 3; end > 0; --end)\n        for (int i = 0; i < end; ++i) {\n            ++cmp;\n            if (a[i] > a[i + 1]) {\n                int t = a[i];\n                a[i] = a[i + 1];\n                a[i + 1] = t;\n                ++swaps;\n            }\n        }\n    printf(\"%d %d\", cmp, swaps);\n}",
+    "options": [
+      "3 3",
+      "5 3",
+      "6 3",
+      "6 6"
+    ],
+    "answer": "C",
+    "why": "三趟各比较 3、2、1 次，共 6 次。第一趟交换 3 与 1、4 与 2，第二趟交换 3 与 2，最后一趟无交换，共 3 次。",
+    "hint": "给每趟各记两个数字，分别表示进入内层循环和进入 if 的次数。",
+    "mistakes": {
+      "A": "外层循环跑 3 趟，每趟的相邻比较可能有多次。",
+      "B": "前两趟后已有序，但程序没有提前退出，最后还会比较一次。",
+      "D": "只有左值严格大于右值才会交换，比较成功与否都计入 cmp。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "增加提前结束判断后，程序实际比较几次？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {2, 4, 1, 3, 5};\n    int cmp = 0;\n    for (int end = 4; end > 0; --end) {\n        int moved = 0;\n        for (int i = 0; i < end; ++i) {\n            ++cmp;\n            if (a[i] > a[i + 1]) {\n                int t = a[i];\n                a[i] = a[i + 1];\n                a[i + 1] = t;\n                moved = 1;\n            }\n        }\n        if (!moved) break;\n    }\n    printf(\"%d\", cmp);\n}",
+      "answer": "9",
+      "why": "第一趟比较 4 次得到 2、1、3、4、5，第二趟比较 3 次才把 1 换到开头。第三趟的 2 次比较都未交换，此时才退出，共 9 次。",
+      "hint": "注意数组刚排好序的那一趟，标志变量是否仍然记录了交换。",
+      "mistakes": {
+        "4": "第一趟交换过元素，moved 为 1，外层循环还会继续。",
+        "7": "第二趟虽然排好了序，却发生过交换，仍要跑一趟才能检测到有序。",
+        "10": "第三趟没有交换，break 跳过了最后一趟。"
+      }
+    },
+    "program": "arr-swaps"
+  },
+  {
+    "id": "sort-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 1,
+    "trap": true,
+    "topic": "选择排序的一趟",
+    "kind": "choice",
+    "prompt": "只执行下面这一趟选择排序。数组中的五个数会按什么顺序打印？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {4, 2, 5, 1, 3};\n    int k = 0;\n    for (int i = 1; i < 5; ++i)\n        if (a[i] < a[k]) k = i;\n    int t = a[0];\n    a[0] = a[k];\n    a[k] = t;\n    for (int i = 0; i < 5; ++i) printf(\"%d\", a[i]);\n}",
+    "options": [
+      "12543",
+      "14523",
+      "24513",
+      "12345"
+    ],
+    "answer": "A",
+    "why": "扫描时 k 从 0 变到 1，再变到 3，最小值是 1。循环结束后只交换下标 0 和 3，结果是 12543。",
+    "hint": "扫描时只追踪 k，等循环结束再动数组。",
+    "mistakes": {
+      "B": "每发现更小值就立即与首项交换才会出现这个顺序，代码只更新下标。",
+      "C": "24513 是把 2 插入原来只含 4 的有序前缀后的结果。当前程序扫描到数组末尾才交换首项。",
+      "D": "目前只把最小值放到了首位，后面的 5 和 4 仍未排好。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "选择排序跳过自己和自己的交换。整个过程中实际交换了几次？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {2, 1, 4, 3, 5};\n    int swaps = 0;\n    for (int i = 0; i < 4; ++i) {\n        int k = i;\n        for (int j = i + 1; j < 5; ++j)\n            if (a[j] < a[k]) k = j;\n        if (k != i) {\n            int t = a[i];\n            a[i] = a[k];\n            a[k] = t;\n            ++swaps;\n        }\n    }\n    printf(\"%d\", swaps);\n}",
+      "answer": "2",
+      "why": "第一趟交换 2 与 1，第三趟交换 4 与 3。第二趟和第四趟的最小值已经在当前起点，所以实际交换 2 次。",
+      "hint": "每趟结束时检查 k 和 i 是否真的指向不同位置。",
+      "mistakes": {
+        "1": "把最前面的 2、1 排好后，后面还有 4、3 这一对要交换。",
+        "4": "外层循环执行 4 趟，但 k 等于 i 时不会增加 swaps。",
+        "10": "10 是所有内层循环的比较次数，交换计数器在内层循环结束后才可能增加。"
+      }
+    },
+    "program": "arr-select"
+  },
+  {
+    "id": "sort-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 2,
+    "trap": true,
+    "topic": "插入排序的移动范围",
+    "kind": "choice",
+    "prompt": "前 3 个元素已有序，现在只插入下标 3 的元素。程序打印什么？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {2, 4, 6, 3, 1};\n    int key = a[3], j = 2;\n    while (j >= 0 && a[j] > key) {\n        a[j + 1] = a[j];\n        --j;\n    }\n    a[j + 1] = key;\n    for (int i = 0; i < 5; ++i) printf(\"%d\", a[i]);\n}",
+    "options": [
+      "12346",
+      "23641",
+      "32461",
+      "23461"
+    ],
+    "answer": "D",
+    "why": "6 和 4 先后右移，遇到 2 时停止。此时 j 是 0，3 填入下标 1，末尾的 1 还没参与插入，输出 23461。",
+    "hint": "先把 key 抄在数组外，再记录每次右移后空出来的位置。",
+    "mistakes": {
+      "A": "这是一整个数组完全排好序的结果，代码只插入一次。",
+      "B": "把 3 和 4 交换会让 6 留在原位。这里先把 6 向右移了一格。",
+      "C": "遇到 2 时循环结束，3 放在 2 的右边，写回下标用的是 j + 1。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "只统计 while 循环里的右移操作。How many elements are shifted?",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {1, 3, 3, 5, 3};\n    int key = a[4], j = 3, moves = 0;\n    while (j >= 0 && a[j] > key) {\n        a[j + 1] = a[j];\n        --j;\n        ++moves;\n    }\n    a[j + 1] = key;\n    printf(\"%d\", moves);\n}",
+      "answer": "1",
+      "why": "5 大于 3，会向右移动一次。接着碰到相等的 3，循环停止，最后写回 key 的操作没有计数。",
+      "hint": "看比较条件对相等元素会怎么处理，再看计数器放在哪里。",
+      "mistakes": {
+        "0": "待插入的 3 左边紧挨着 5，第一次比较满足右移条件。",
+        "2": "最后一次放入 key 在循环外执行，没有增加 moves。",
+        "3": "只有把严格大于改成大于等于，两个相等的 3 才会一起右移。"
+      }
+    },
+    "program": "arr-insert-sort"
+  },
+  {
+    "id": "sort-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 3,
+    "trap": true,
+    "topic": "相等关键字的稳定性",
+    "kind": "choice",
+    "prompt": "用字母跟踪记录。按 key 选择最小记录放到开头后，程序按顺序打印哪些字母？",
+    "code": "#include <stdio.h>\nint main(void) {\n    typedef struct { int key; char id; } Item;\n    Item a[] = {{2, 'A'}, {2, 'B'}, {1, 'C'}};\n    int k = 0;\n    for (int i = 1; i < 3; ++i)\n        if (a[i].key < a[k].key) k = i;\n    Item t = a[0];\n    a[0] = a[k];\n    a[k] = t;\n    for (int i = 0; i < 3; ++i) putchar(a[i].id);\n}",
+    "options": [
+      "CAB",
+      "CBA",
+      "ABC",
+      "BAC"
+    ],
+    "answer": "B",
+    "why": "最小记录 C 与开头的 A 直接交换，B 留在中间，得到 CBA。虽然比较用的是严格小于，A 仍然越过了同值的 B，说明这种选择排序不稳定。",
+    "hint": "给两个 key 相同的记录分别标记原位置。交换时整条记录一起移动。",
+    "mistakes": {
+      "A": "CAB 能保留 A、B 的相对顺序，但直接交换首尾会把 A 放到 B 后面。",
+      "C": "C 的 key 为 1，比两条 key 为 2 的记录都小，扫描后首项会改变。",
+      "D": "B 与 A 的 key 相等，不会替换当前最小位置，后面更小的 C 才会被选中。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "Which order is printed? 按关键字插入排序后，写出四个大写字母。",
+      "code": "#include <stdio.h>\nint main(void) {\n    typedef struct { int key; char id; } Item;\n    Item a[] = {{2, 'A'}, {1, 'B'}, {2, 'C'}, {1, 'D'}};\n    for (int i = 1; i < 4; ++i) {\n        Item x = a[i];\n        int j = i;\n        while (j > 0 && a[j - 1].key > x.key) {\n            a[j] = a[j - 1];\n            --j;\n        }\n        a[j] = x;\n    }\n    for (int i = 0; i < 4; ++i) putchar(a[i].id);\n}",
+      "answer": "BDAC",
+      "why": "严格大于才发生右移，因此新来的 D 停在 B 后面，C 也保留在 A 后面。按关键字从小到大打印得到 BDAC。",
+      "hint": "把 key 相同的记录放成一组，观察 while 是否允许新记录越过同值旧记录。",
+      "mistakes": {
+        "DBCA": "把大于换成大于等于才会使两组同值记录都反向。",
+        "BACD": "这是只处理前三条记录时的顺序，最后还要把 D 插入前面的区间。",
+        "BDCA": "C 和 A 的 key 相等，插入 C 时它不会越过 A。"
+      }
+    },
+    "program": "arr-select"
+  },
+  {
+    "id": "sort-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 2,
+    "trap": false,
+    "topic": "有序输入的比较次数",
+    "kind": "choice",
+    "prompt": "有 6 个互不相同且已升序排列的数。分别用简单选择排序、直接插入排序、带无交换提前退出的冒泡排序排成升序。插入时从前一项向左比较，不设哨兵。只数元素间的比较，三者各比较几次？",
+    "options": [
+      "5、5、5",
+      "15、15、5",
+      "15、5、5",
+      "15、5、15"
+    ],
+    "answer": "C",
+    "why": "选择排序比较 5 + 4 + 3 + 2 + 1，共 15 次。插入排序每次比较前一个元素就停，合计 5 次。冒泡排序第一趟比较 5 次且没有交换，随即退出。",
+    "hint": "选择排序每趟扫描剩余元素。另两种算法遇到有序数据时，各自能在哪里停止？",
+    "mistakes": {
+      "A": "即使开头已经是最小值，简单选择排序也要扫描后面的所有候选项。",
+      "B": "插入时只需与前一个元素比较就能确定位置，已有序时不会遍历整个前缀。",
+      "D": "题目注明有提前退出标志，第一趟无交换就能结束冒泡排序。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把 5、4、3、2、1 用相邻交换的冒泡排序排成升序。整个过程要交换多少次？",
+      "answer": "10",
+      "why": "5 要向右跨过 4 个较小值，4 跨过 3 个，随后为 2 个和 1 个。相邻交换总数为 4 + 3 + 2 + 1，即 10。",
+      "hint": "想一想一次相邻交换能消除多少对顺序颠倒的元素。",
+      "mistakes": {
+        "2": "直接交换首尾、再交换内侧两项可以用两次完成，但冒泡排序只能交换相邻项。",
+        "4": "4 是常规冒泡排序的趟数上限，每趟可能发生多次交换。",
+        "20": "每对元素只需按先后顺序计一次，5 × 4 把同一对重复算了两次。"
+      }
+    },
+    "program": "arr-bubble"
+  },
+  {
+    "id": "sort-07",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 1,
+    "trap": true,
+    "topic": "顺序查找的首次命中",
+    "kind": "choice",
+    "prompt": "程序依次输出找到的下标和检查过的元素个数。数组中有两个 4，输出是哪一组？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {7, 1, 4, 6, 4};\n    int pos = -1, checks = 0;\n    for (int i = 0; i < 5; ++i) {\n        ++checks;\n        if (a[i] == 4) {\n            pos = i;\n            break;\n        }\n    }\n    printf(\"%d %d\", pos, checks);\n}",
+    "options": [
+      "2 3",
+      "3 3",
+      "2 2",
+      "4 5"
+    ],
+    "answer": "A",
+    "why": "依次检查 7、1、4，共 3 个元素。第一次命中时下标为 2，break 立刻结束循环，输出 2 3。",
+    "hint": "下标从 0 开始。留意检查次数是在比较之前还是之后增加。",
+    "mistakes": {
+      "B": "第 3 个元素的下标是 2，顺序编号和数组下标相差 1。",
+      "C": "成功命中的那次检查也已执行 ++checks，不能只数失败次数。",
+      "D": "遇到第一个 4 就退出，只有继续扫描并更新位置才可能返回最后一个 4。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "有序数组中查找 5，遇到不小于目标的元素就停。程序共检查多少个元素？",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {1, 4, 6, 8, 10};\n    int checks = 0;\n    for (int i = 0; i < 5; ++i) {\n        ++checks;\n        if (a[i] >= 5) break;\n    }\n    printf(\"%d\", checks);\n}",
+      "answer": "3",
+      "why": "先检查 1 和 4，再检查 6 才知道已经越过目标。6 也被计数，所以输出 3。",
+      "hint": "找到第一个使判断成立的元素，并确认这次访问是否已经被计数。",
+      "mistakes": {
+        "0": "目标没有出现也要进行检查，计数器记录的是访问次数。",
+        "2": "还需要实际检查 6 才能知道后面的元素都大于 5。",
+        "5": "这段程序利用升序条件，检查到 6 就能提前停止，后面的 8 和 10 不再计数。"
+      }
+    },
+    "program": "arr-linear"
+  },
+  {
+    "id": "sort-08",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 2,
+    "trap": true,
+    "topic": "二分查找的访问路径",
+    "kind": "choice",
+    "prompt": "Which indices are visited? 二分查找依次打印中点下标，中间没有空格。",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {1, 3, 6, 9, 10, 12, 14, 19};\n    int lo = 0, hi = 7, key = 14;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        printf(\"%d\", mid);\n        if (a[mid] == key) break;\n        if (a[mid] < key) lo = mid + 1;\n        else hi = mid - 1;\n    }\n}",
+    "options": [
+      "467",
+      "46",
+      "3567",
+      "356"
+    ],
+    "answer": "D",
+    "why": "区间 [0,7] 的中点为 3，值 9 偏小。接着在 [4,7] 访问 5，值 12 仍偏小，最后在 [6,7] 访问 6，命中 14，输出 356。",
+    "hint": "每轮先写闭区间的左右边界，整数除法会舍去小数部分。",
+    "mistakes": {
+      "A": "这组数把数组下标改成了从 1 开始的位置编号。",
+      "B": "先访问 4 是偶数长度区间取右中点的做法，题目取左中点。",
+      "C": "访问下标 6 时已经命中 14，break 阻止后续访问。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "改为查找最小值。请把访问到的中点下标连写成一串数字。",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {1, 3, 6, 9, 10, 12, 14, 19};\n    int lo = 0, hi = 7, key = 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        printf(\"%d\", mid);\n        if (a[mid] == key) break;\n        if (a[mid] < key) lo = mid + 1;\n        else hi = mid - 1;\n    }\n}",
+      "answer": "310",
+      "why": "先访问 3，接着在 [0,2] 中访问 1，最后在 [0,0] 中访问 0。最后一个单元素区间也满足循环条件，输出 310。",
+      "hint": "每次向左缩小时，已经比较过的 mid 是否还在新区间中？",
+      "mistakes": {
+        "31": "lo 和 hi 相等时仍需检查唯一剩余的元素。",
+        "320": "访问下标 3 后，hi 变成 2，而 [0,2] 的中点是 1。",
+        "4210": "起始区间 [0,7] 有偶数个元素，按题中的整数除法公式，第一次取靠左的中点。"
+      }
+    },
+    "program": "arr-binary"
+  },
+  {
+    "id": "sort-09",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 2,
+    "trap": true,
+    "topic": "二分查找失败时的边界",
+    "kind": "choice",
+    "prompt": "用闭区间二分查找 11，目标不在数组中。退出时 lo 和 hi 分别是多少？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {2, 5, 8, 13, 17, 26};\n    int lo = 0, hi = 5, key = 11;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == key) break;\n        if (a[mid] < key) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    printf(\"%d %d\", lo, hi);\n}",
+    "options": [
+      "2 3",
+      "3 2",
+      "3 3",
+      "4 3"
+    ],
+    "answer": "B",
+    "why": "先比较 8，lo 改为 3。再比较 17 和 13，hi 先降为 3，再降为 2。最终 lo 超过 hi，输出 3 2，插入位置为下标 3。",
+    "hint": "还剩一个候选元素时不要停，继续执行比较和边界更新。",
+    "mistakes": {
+      "A": "把小于目标和大于目标的两个下标按数值从小到大排了。这里输出的是 lo、hi，退出时 lo 已经大于 hi。",
+      "C": "[3,3] 仍含一个候选元素 13，循环还要执行一次。",
+      "D": "插入下标 4 会把 11 放到 13 的后面，无法维持升序。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "目标比最小值还小。按程序格式写出最后的两个整数。",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {2, 5, 8, 13, 17, 26};\n    int lo = 0, hi = 5, key = 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == key) break;\n        if (a[mid] < key) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    printf(\"%d %d\", lo, hi);\n}",
+      "answer": "0 -1",
+      "why": "访问下标 2 和 0 后，hi 依次变为 1 和 -1，lo 始终为 0。程序此时退出，不会访问 a[-1]，所以输出 0 -1。",
+      "hint": "观察 mid 为 0 的一轮，区分边界变量取值和真正访问数组的下标。",
+      "mistakes": {
+        "0 0": "闭区间只剩下标 0 时仍要比较。最小元素检查完毕后 hi 可以变成负数。",
+        "-1 0": "向左缩小的是右端点 hi，左端点 lo 仍为 0。",
+        "1 0": "只有在目标大于 a[0] 时才会把 lo 增加到 1。"
+      }
+    },
+    "program": "arr-binary"
+  },
+  {
+    "id": "sort-10",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "sort",
+    "level": 3,
+    "trap": true,
+    "topic": "重复值的二分边界",
+    "kind": "choice",
+    "prompt": "查找区间为左闭右开 [lo, hi)。碰到目标 2 后没有立刻退出。程序最终输出哪个下标？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {1, 2, 2, 2, 5, 7, 9};\n    int lo = 0, hi = 7;\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] < 2) lo = mid + 1;\n        else hi = mid;\n    }\n    printf(\"%d\", lo);\n}",
+    "options": [
+      "3",
+      "4",
+      "1",
+      "0"
+    ],
+    "answer": "C",
+    "why": "中点下标依次为 3、1、0。前两次都遇到 2，hi 向左缩小，最后遇到 1 才推进 lo。两端在下标 1 相遇，这里是第一个不小于 2 的位置。",
+    "hint": "遇到相等元素时，判断程序保留的是哪一侧的候选位置。",
+    "mistakes": {
+      "A": "3 是第一次找到 2 的下标。代码在相等时还会向左缩小范围。",
+      "B": "4 是第一个严格大于 2 的位置，只有在相等时也向右移动 lo 才会得到它。",
+      "D": "下标 0 对应的值是 1，比目标小，会被 lo = mid + 1 排除。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把比较条件改成 <=。What is the final value of lo?",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {1, 2, 2, 2, 5, 7, 9};\n    int lo = 0, hi = 7;\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] <= 2) lo = mid + 1;\n        else hi = mid;\n    }\n    printf(\"%d\", lo);\n}",
+      "answer": "4",
+      "why": "第一次访问下标 3，值等于 2，lo 直接变为 4。随后访问下标 5 和 4，hi 依次降为 5 和 4。最终得到第一个严格大于 2 的位置 4。",
+      "hint": "相等时中点会被排除在哪一侧？写出循环中剩余的下标范围。",
+      "mistakes": {
+        "1": "只有相等时保留左侧候选位置，才会定位到第一个 2。",
+        "3": "下标 3 是最后一个等于 2 的位置，条件成立后 lo 还会向右跨一步。",
+        "5": "5 是下标 4 处的元素值，程序打印的是下标。"
+      }
+    },
+    "program": "arr-binary"
+  },
+  {
+    "id": "matrix-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "array",
+    "level": 1,
+    "trap": false,
+    "topic": "逆序的对称下标",
+    "kind": "choice",
+    "prompt": "What is printed after the array is reversed?",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {1, 3, 5, 7, 9};\n    int n = 5;\n    for (int i = 0; i < n / 2; ++i) {\n        int j = n - 1 - i;\n        int t = a[i];\n        a[i] = a[j];\n        a[j] = t;\n    }\n    printf(\"%d %d\", a[1], a[2]);\n}",
+    "options": [
+      "7 5",
+      "3 5",
+      "9 7",
+      "7 3"
+    ],
+    "answer": "A",
+    "why": "先交换下标 0、4，再交换下标 1、3，正中间的 5 保持原位。逆序后 a[1] 为 7，a[2] 为 5。",
+    "hint": "列出 i 和 j 的两组取值，单独检查正中间的位置。",
+    "mistakes": {
+      "B": "这是逆序前的两个值，第二次交换会改变 a[1]。",
+      "C": "9 和 7 位于逆序后的下标 0、1，打印从下标 1 开始。",
+      "D": "3 被移到下标 3，正中间的下标 2 没有参加交换。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "只把下标 1 到 4 的元素逆序。写出程序连续打印的六个数字。",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {1, 2, 3, 4, 5, 6};\n    for (int i = 1, j = 4; i < j; ++i, --j) {\n        int t = a[i];\n        a[i] = a[j];\n        a[j] = t;\n    }\n    for (int i = 0; i < 6; ++i) printf(\"%d\", a[i]);\n}",
+      "answer": "154326",
+      "why": "先换 2 和 5，再换 3 和 4，首尾的 1、6 都没动，得到 154326。",
+      "hint": "先圈出循环触及的左右端点，区间外的数字原样保留。",
+      "mistakes": {
+        "143256": "右端是下标 4，对应的值为 5，不能把它排除在区间外。",
+        "153426": "只交换了一对端点，下一轮的 3 和 4 也要交换。",
+        "654321": "整个数组逆序才会交换 1 和 6。"
+      }
+    },
+    "program": "arr-reverse"
+  },
+  {
+    "id": "matrix-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "array",
+    "level": 2,
+    "trap": true,
+    "topic": "有序数组去重",
+    "kind": "choice",
+    "prompt": "有序数组去重后，程序打印的有效长度和最后一个保留值是什么？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {1, 1, 2, 2, 2, 4, 5, 5};\n    int k = 1;\n    for (int i = 1; i < 8; ++i)\n        if (a[i] != a[k - 1]) {\n            a[k] = a[i];\n            ++k;\n        }\n    printf(\"%d %d\", k, a[k - 1]);\n}",
+    "options": [
+      "3 5",
+      "4 2",
+      "4 5",
+      "8 5"
+    ],
+    "answer": "C",
+    "why": "第一个 1 已经保留，后续依次写入 2、4、5。最终保留 4 个不同值，最后一个保留值是 a[3] 中的 5。",
+    "hint": "每当 k 增加时，写出下标 0 到 k - 1 的有效内容。",
+    "mistakes": {
+      "A": "循环中只新增 3 个不同值，但初始 k 为 1，还要算上第一个元素。",
+      "B": "2 是原数组下标 3 处的值，压缩时这个位置已改写为 5。",
+      "D": "8 是原始长度，遇到重复值时 k 不增加。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把同一算法用于下面的无序数组，写出程序连续打印的数字。",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {2, 2, 1, 2, 2, 3};\n    int k = 1;\n    for (int i = 1; i < 6; ++i)\n        if (a[i] != a[k - 1]) {\n            a[k] = a[i];\n            ++k;\n        }\n    for (int i = 0; i < k; ++i) printf(\"%d\", a[i]);\n}",
+      "answer": "2123",
+      "why": "两个连续的 2 只留一个。遇到 1 后再遇到 2，这个 2 与最后保留的 1 不同，仍会写入，所以输出 2123。",
+      "hint": "检查比较的对象是全部已保留元素，还是其中一个。",
+      "mistakes": {
+        "123": "循环保持原有顺序，没有执行排序。",
+        "213": "如果每次都检查前面所有保留值才会去掉隔着 1 的第二组 2。",
+        "221223": "原数组中相邻的两个 2 会被压缩成一个。"
+      }
+    },
+    "program": "arr-dedup"
+  },
+  {
+    "id": "matrix-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "array",
+    "level": 3,
+    "trap": true,
+    "topic": "矩阵乘法的行与列",
+    "kind": "choice",
+    "prompt": "计算矩阵乘积的第 2 行。程序依次打印哪两个值？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[2][3] = {{1, 2, 0}, {2, -1, 3}};\n    int b[3][2] = {{1, 4}, {2, 0}, {3, -2}};\n    int c[2];\n    for (int j = 0; j < 2; ++j) {\n        int s = 0;\n        for (int k = 0; k < 3; ++k)\n            s += a[1][k] * b[k][j];\n        c[j] = s;\n    }\n    printf(\"%d %d\", c[0], c[1]);\n}",
+    "options": [
+      "5 4",
+      "9 11",
+      "13 2",
+      "9 2"
+    ],
+    "answer": "D",
+    "why": "第一个点积是 2×1 + (−1)×2 + 3×3 = 9。计算下一列前 s 清零，第二个点积为 2×4 + (−1)×0 + 3×(−2) = 2。",
+    "hint": "固定 a 的行下标，分别把 b 的两列竖着抄下来。",
+    "mistakes": {
+      "A": "5 和 4 来自 a 的第 1 行，题中固定的行下标是 1。",
+      "B": "把上一列的 9 累加进第二列才会得到 11。每次进入外层循环时 s 都重新置零。",
+      "C": "第一列的中间项是负的，若把 −1 看成 1 就会算成 13。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "下面只计算乘积矩阵中的一个元素。填出 s 的值。",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[2][3] = {{3, 1, 4}, {2, 0, 1}};\n    int b[3][2] = {{2, 1}, {3, 5}, {1, 2}};\n    int s = 0;\n    for (int k = 0; k < 3; ++k)\n        s += a[0][k] * b[k][1];\n    printf(\"%d\", s);\n}",
+      "answer": "16",
+      "why": "取 a 的第 1 行和 b 的第 2 列，对应项相乘再加起来，得到 3×1 + 1×5 + 4×2 = 16。",
+      "hint": "分别写出 a[0][k]、b[k][1] 随 k 递增时的取值。",
+      "mistakes": {
+        "4": "把 a 换成第 2 行会得到 2×1 + 0×5 + 1×2 = 4。",
+        "8": "只算前两项会漏掉最后一项 4×2，循环还会执行 k 等于 2 的那一轮。",
+        "13": "13 来自 b 的第 1 列，实际列下标固定为 1。"
+      }
+    },
+    "program": "arr-matrix-product"
+  },
+  {
+    "id": "matrix-08",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "array",
+    "level": 3,
+    "trap": true,
+    "topic": "矩阵边界扫描",
+    "kind": "choice",
+    "prompt": "下面的双重循环结束后，s 的值是多少？",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a[3][4] = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};\n    int s = 0;\n    for (int i = 0; i < 3; ++i)\n        for (int j = 0; j < 4; ++j)\n            if (i == 0 || i == 2 || j == 0 || j == 3)\n                s += a[i][j];\n    printf(\"%d\", s);\n}",
+    "options": [
+      "78",
+      "91",
+      "65",
+      "39"
+    ],
+    "answer": "C",
+    "why": "首行和末行的和分别为 10、42，中间一行只有 5 和 8 符合条件。四个角各加一次，因此 s 为 10 + 42 + 5 + 8 = 65。",
+    "hint": "按行圈出满足条件的位置，检查角上的元素会执行几次加法。",
+    "mistakes": {
+      "A": "78 是全部元素之和，中间的 6 和 7 不满足任何边界条件。",
+      "B": "把四条边分别求和会多加四个角，恰好多出 1 + 4 + 9 + 12。代码每次访问只执行一次加法。",
+      "D": "39 把四个角全部排除了。一个位置即使同时满足两个条件，也要加一次。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "仍然扫描同一矩阵，把条件拆成两个独立的 if。写出新的 s。",
+      "code": "#include <stdio.h>\nint main(void) {\n    int a[3][4] = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};\n    int s = 0;\n    for (int i = 0; i < 3; ++i)\n        for (int j = 0; j < 4; ++j) {\n            if (i == 0 || i == 2) s += a[i][j];\n            if (j == 0 || j == 3) s += a[i][j];\n        }\n    printf(\"%d\", s);\n}",
+      "answer": "91",
+      "why": "首末两行的和为 52，首末两列的和为 39。两个 if 能同时执行，四角都参与两次，所以结果为 91。",
+      "hint": "挑一个角上的元素，分别代入第一条和第二条 if 语句。",
+      "mistakes": {
+        "39": "这是首末两列之和，第一条 if 也会累加首末两行。",
+        "52": "这是首末两行之和，独立的第二个 if 还会累加首末两列。",
+        "65": "如果两个条件由一个逻辑或连接并共用一次加法，才会只算一次四角。"
+      }
+    },
+    "program": "arr-diagonal"
+  },
+  {
+    "id": "o-01-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "编译、链接与测试",
+    "kind": "choice",
+    "prompt": "`main.c` 已编译成目标文件。生成可执行文件时提示找不到 `total` 的定义，问题出在哪个阶段？",
+    "code": "int total(int n);\nint main(void) {\n    return total(3);\n}",
+    "options": [
+      "预处理（preprocessing）",
+      "编译为目标文件（compilation）",
+      "链接（linking）",
+      "运行（execution）"
+    ],
+    "answer": "C",
+    "why": "第一行只声明了函数，足够让编译器检查调用方式。链接器要把调用与具体定义对应起来，缺少含有 `total` 定义的目标文件或库时就会报错。",
+    "mistakes": {
+      "A": "预处理负责展开宏和包含头文件，这里已经生成了目标文件。",
+      "B": "函数声明已经给出，题干也说明生成目标文件这一步成功了。",
+      "D": "可执行文件还没生成，程序尚未运行。"
+    },
+    "hint": "把“知道函数怎么调用”和“找到函数的实现”分开考虑。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "下面的程序要输出两个整数中的较大值。它已成功生成可执行文件，哪一步最能暴露这里的错误？",
+      "code": "int a = 4, b = 7;\nif (a > b) printf(\"%d\", b);\nelse printf(\"%d\", a);",
+      "options": [
+        "查看预处理后的头文件",
+        "运行程序并将输出与预期值比较",
+        "检查目标文件是否生成",
+        "重新链接同一批目标文件"
+      ],
+      "answer": "B",
+      "why": "`4 > 7` 不成立，程序走 `else` 分支输出 4，预期却是 7。两条分支都把较小值送给了 `printf`，用两个不相等的数测试就能发现。",
+      "mistakes": {
+        "A": "这里要核对的是分支选了哪个变量，查看头文件无法验证结果。",
+        "C": "这两条输出语句都符合 C 语法，能生成目标文件仍可能算错。",
+        "D": "重新链接不会交换两个分支中的变量。"
+      },
+      "hint": "先在纸上写出预期值，再按条件追踪实际输出。"
+    },
+    "level": 1,
+    "trap": false,
+    "group": "intro"
+  },
+  {
+    "id": "o-02-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "浮点常量的类型",
+    "kind": "choice",
+    "prompt": "初始化表达式中的浮点常量 `0.25` 本身是什么类型？",
+    "code": "float rate = 0.25;\nprintf(\"%.2f\", rate);",
+    "options": [
+      "int",
+      "float",
+      "long double",
+      "double"
+    ],
+    "answer": "D",
+    "why": "没有类型后缀的十进制浮点常量默认是 `double`。初始化时它才转换为变量 `rate` 的类型 `float`。",
+    "mistakes": {
+      "A": "带有小数点的 `0.25` 是浮点常量。",
+      "B": "`float` 是变量的类型，不能用左边的声明反推常量本身的类型。",
+      "C": "要让这个常量具有 `long double` 类型，需要加 `L` 或 `l` 后缀。"
+    },
+    "hint": "只看等号右边的写法，留意数字末尾是否有字母。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "把常量改成 `0.25f`，它本身是什么类型？填写 C 的类型名。",
+      "code": "double rate = 0.25f;\nprintf(\"%.2f\", rate);",
+      "answer": "float",
+      "why": "后缀 `f` 指定常量的类型为 `float`。用它初始化 `double` 变量时才会发生类型转换。",
+      "hint": "左侧声明决定变量类型，右侧后缀决定常量类型。"
+    },
+    "level": 1,
+    "trap": false,
+    "group": "expr"
+  },
+  {
+    "id": "o-03-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "整数除法和强制类型转换",
+    "kind": "fill",
+    "prompt": "程序输出什么？按格式保留一位小数。",
+    "code": "int a = 17, b = 5;\ndouble q = (double)(a / b);\nprintf(\"%.1f\", q);",
+    "answer": "3.0",
+    "why": "括号里的两个操作数都是整数，`17 / 5` 得到 3。随后转成 `double` 也无法恢复丢掉的小数部分，按一位小数输出为 `3.0`。",
+    "hint": "从最内层括号算起，确定做除法时两个操作数的类型。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "把强制转换移到 `a` 前，输出会变成什么？",
+      "code": "int a = 17, b = 5;\ndouble q = (double)a / b;\nprintf(\"%.1f\", q);",
+      "options": [
+        "3.4",
+        "3.0",
+        "4.0",
+        "3.40"
+      ],
+      "answer": "A",
+      "why": "`(double)a` 在除法之前生效，`b` 也会转换成 `double` 参与运算。结果按一位小数输出为 `3.4`。",
+      "mistakes": {
+        "B": "只有先完成整数除法，才会在这里丢掉小数部分。",
+        "C": "本次除法保留小数，输出格式也没有要求向上取整。",
+        "D": "计算结果正确，但 `%.1f` 只输出一位小数。"
+      },
+      "hint": "先判断 `(double)` 这次作用于哪个表达式。"
+    },
+    "level": 1,
+    "trap": true,
+    "group": "expr"
+  },
+  {
+    "id": "o-04-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "scanf 读取空白字符",
+    "kind": "choice",
+    "prompt": "输入 `42 K` 后按回车，数字和字母间只有一个空格。程序输出什么？",
+    "code": "int n;\nchar ch;\nscanf(\"%d%c\", &n, &ch);\nprintf(\"[%c]\", ch);",
+    "options": [
+      "[]",
+      "[K]",
+      "[ ]",
+      "[2]"
+    ],
+    "answer": "C",
+    "why": "`%d` 读完 42 后，紧随其后的空格仍在输入流里。`%c` 直接读取这个空格，因此两个方括号之间有一个空格。",
+    "mistakes": {
+      "A": "空格也占一个字符位置，方括号并不相邻。",
+      "B": "`%c` 不会自动跳过前导空白，尚未读到字母 K。",
+      "D": "`%d` 会把 42 的两位数字都读走。"
+    },
+    "hint": "在输入串上划去 `%d` 已经取走的部分，看紧接着的字符。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "仍输入 `42 K` 后按回车，格式串中加入一个空格。这次输出哪个字符？",
+      "code": "int n;\nchar ch;\nscanf(\"%d %c\", &n, &ch);\nprintf(\"%c\", ch);",
+      "answer": "K",
+      "why": "格式串中 `%d` 后面的空格指示 `scanf` 跳过连续的空白字符。下一个非空白字符是 K，由 `%c` 读入。",
+      "hint": "区分输入里的空格和格式串里的空格各自的作用。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "io"
+  },
+  {
+    "id": "o-05-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "逻辑运算的短路求值",
+    "kind": "choice",
+    "prompt": "执行完 `if` 语句后，`y` 的输出值是多少？",
+    "code": "int x = 2, y = 0;\nif (x > 0 || ++y > 1)\n    y += 3;\nprintf(\"%d\", y);",
+    "options": [
+      "0",
+      "1",
+      "4",
+      "3"
+    ],
+    "answer": "D",
+    "why": "逻辑或的左侧 `x > 0` 已经为真，右侧的 `++y` 不执行。条件成立，分支中的 `y += 3` 把 `y` 从 0 改为 3。",
+    "mistakes": {
+      "A": "左侧为真就足以进入分支，`y += 3` 会执行。",
+      "B": "右侧自增会被跳过，而且整个条件为真。",
+      "C": "把右侧的自增也算进去了，逻辑或在左侧为真时会短路。"
+    },
+    "hint": "先求逻辑或左边的值，再判断是否还需要计算右边。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "把逻辑或换成逻辑与后，输出是多少？",
+      "code": "int x = 2, y = 0;\nif (x > 0 && ++y > 1)\n    y += 3;\nprintf(\"%d\", y);",
+      "answer": "1",
+      "why": "逻辑与的左侧为真，还要计算右侧，`++y` 使 `y` 变为 1。`1 > 1` 为假，分支不执行，但自增已经生效。",
+      "hint": "分清“条件表达式执行了哪些运算”和“分支有没有执行”。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "expr"
+  },
+  {
+    "id": "o-06-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "continue 与 break",
+    "kind": "fill",
+    "prompt": "循环结束后输出的和是多少？",
+    "code": "int i, sum = 0;\nfor (i = 1; i <= 5; ++i) {\n    if (i == 3) continue;\n    sum += i;\n}\nprintf(\"%d\", sum);",
+    "answer": "12",
+    "why": "当 `i` 等于 3 时，`continue` 跳过本轮剩余语句，接着执行 `++i`。实际累加的是 1、2、4、5，和为 12。",
+    "hint": "逐轮列出 `i` 的值，只保留执行过 `sum += i` 的那些轮次。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "把循环里的 `continue` 改成 `break`，现在输出多少？",
+      "code": "int i, sum = 0;\nfor (i = 1; i <= 5; ++i) {\n    if (i == 3) break;\n    sum += i;\n}\nprintf(\"%d\", sum);",
+      "options": [
+        "6",
+        "3",
+        "12",
+        "15"
+      ],
+      "answer": "B",
+      "why": "当 `i` 等于 3 时，程序在累加前就通过 `break` 退出循环。只有 1 和 2 被加入，和为 3。",
+      "mistakes": {
+        "A": "第 3 轮先判断退出，来不及把 3 加进去。",
+        "C": "这是只跳过第 3 轮的结果，`break` 会结束整个循环。",
+        "D": "这个和包含了全部五轮，忽略了退出语句。"
+      },
+      "hint": "看退出语句位于累加的前面还是后面。"
+    },
+    "level": 2,
+    "trap": false,
+    "group": "flow"
+  },
+  {
+    "id": "o-07-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "二维数组的分行初始化",
+    "kind": "choice",
+    "prompt": "下面的二维数组初始化后，输出的两个数依次是什么？",
+    "code": "int a[2][3] = {{4, 5}, {6}};\nprintf(\"%d %d\", a[1][0], a[0][2]);",
+    "options": [
+      "6 0",
+      "0 6",
+      "4 0",
+      "6 5"
+    ],
+    "answer": "A",
+    "why": "每对内层花括号初始化一行，缺少的整数元素补零，两行依次是 `{4, 5, 0}` 和 `{6, 0, 0}`。先取第二行首项，再取第一行末项，得到 `6 0`。",
+    "mistakes": {
+      "B": "这是去掉内层花括号后按行连续填入三个数的结果。",
+      "C": "行下标从 0 开始，`a[1]` 代表第二行。",
+      "D": "第一行中的 5 位于列下标 1，列下标 2 对应补出的零。"
+    },
+    "hint": "按内层花括号分行，画成两行三列后再标下标。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "去掉内层花括号后，第一行的最后一个元素是多少？",
+      "code": "int a[2][3] = {4, 5, 6};\nprintf(\"%d\", a[0][2]);",
+      "answer": "6",
+      "why": "没有内层花括号时，初始化值依次填入第一行的三个位置。`a[0][2]` 正好接收第三个值 6。",
+      "hint": "先看每行能容纳几个整数。"
+    },
+    "level": 2,
+    "trap": false,
+    "group": "array"
+  },
+  {
+    "id": "o-08-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "修改指针和修改指向的值",
+    "kind": "fill",
+    "prompt": "执行完这段代码，输出的 `x` 是多少？",
+    "code": "int x = 3, y = 8;\nint *p = &x;\n*p = y;\n++(*p);\nprintf(\"%d\", x);",
+    "answer": "9",
+    "why": "`p` 指向 `x`，所以 `*p = y` 把 8 写入了 `x`，指向保持不变。随后 `++(*p)` 将同一个 `x` 增加到 9。",
+    "hint": "给 `p` 画一根箭头，每次遇到 `*p` 就沿着箭头找到变量。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "把第三行改成 `p = &y` 后，`x` 和 `y` 分别是多少？",
+      "code": "int x = 3, y = 8;\nint *p = &x;\np = &y;\n++(*p);\nprintf(\"%d %d\", x, y);",
+      "options": [
+        "9 8",
+        "4 8",
+        "3 9",
+        "3 8"
+      ],
+      "answer": "C",
+      "why": "`p = &y` 把 `p` 的指向从 `x` 改为 `y`，两个整数的值都还没变。下一行使 `y` 加 1，最终 `x` 为 3，`y` 为 9。",
+      "mistakes": {
+        "A": "这个结果对应把 `y` 的值写进 `x`，本题赋给指针的是地址。",
+        "B": "自增发生在指针改为指向 `y` 之后。",
+        "D": "指针改向时两个整数都没变，但下一行还会修改它指向的整数。"
+      },
+      "hint": "找出执行自增之前，`p` 中保存的是谁的地址。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "pointer"
+  },
+  {
+    "id": "o-09-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "指针后缀自增与解引用",
+    "kind": "choice",
+    "prompt": "执行 `int x = *p++;` 后，输出的两个数依次是什么？",
+    "code": "int a[] = {5, 8, 13};\nint *p = a;\nint x = *p++;\nprintf(\"%d %d\", x, *p);",
+    "options": [
+      "5 6",
+      "5 8",
+      "8 8",
+      "5 5"
+    ],
+    "answer": "B",
+    "why": "后缀 `++` 比一元 `*` 结合得更紧，`*p++` 等价于 `*(p++)`，用旧地址读出 5。到了下一条语句，`p` 已经指向 `a[1]`，所以第二个数是 8。",
+    "mistakes": {
+      "A": "这是 `(*p)++` 的效果，改动的是首元素的值。",
+      "C": "后缀自增表达式提供旧指针值，赋给 `x` 的仍是首元素。",
+      "D": "旧地址用来取值后，指针还会前进一个元素。"
+    },
+    "hint": "先给 `*p++` 加上表示结合顺序的括号，再判断哪个对象自增。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "改成 `(*p)++` 后，最后一行输出什么？",
+      "code": "int a[] = {5, 8, 13};\nint *p = a;\n(*p)++;\nprintf(\"%d\", *p);",
+      "answer": "6",
+      "why": "括号把 `*p` 组合成了自增的对象，也就是 `a[0]`。首元素从 5 变成 6，指针仍然指向它。",
+      "hint": "判断括号内的表达式代表一个地址，还是数组里的一个整数。"
+    },
+    "level": 3,
+    "trap": true,
+    "group": "pointer"
+  },
+  {
+    "id": "o-10-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "字符串长度与数组大小",
+    "kind": "fill",
+    "prompt": "字符串中间有一个显式的 `\\0`，下面会输出多少？",
+    "code": "char s[] = \"ab\\0cd\";\nprintf(\"%zu\", strlen(s));",
+    "answer": "2",
+    "why": "`strlen` 从数组开头数到第一个空字符为止，不把空字符计入长度。这里只数到了 `a` 和 `b`，所以结果是 2。",
+    "hint": "找出从左往右遇到的第一个字符串结束标志。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "对同一个数组改用 `sizeof`，输出是多少？",
+      "code": "char s[] = \"ab\\0cd\";\nprintf(\"%zu\", sizeof s);",
+      "options": [
+        "6",
+        "5",
+        "2",
+        "4"
+      ],
+      "answer": "A",
+      "why": "数组依次保存 `a`、`b`、显式的 `\\0`、`c`、`d` 和字面量末尾自动附加的 `\\0`。`sizeof s` 统计整个字符数组的字节数，所以得到 6。",
+      "mistakes": {
+        "B": "除了显式写出的五个字符，字符串字面量末尾还有一个自动附加的空字符。",
+        "C": "这是 `strlen(s)` 的返回值，`sizeof` 会计算整个数组的大小。",
+        "D": "只数了可见字母，两个空字符也各占一个字节。"
+      },
+      "hint": "把字面量中的转义字符和编译器补上的结束符分别画成格子。"
+    },
+    "level": 1,
+    "trap": true,
+    "group": "string"
+  },
+  {
+    "id": "o-11-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "递归终止条件与返回值",
+    "kind": "fill",
+    "prompt": "调用 `sum(5)`，函数最终返回多少？",
+    "code": "int sum(int n) {\n    if (n <= 0) return 0;\n    return n + sum(n - 2);\n}",
+    "answer": "9",
+    "why": "实参依次为 5、3、1、−1，最后一次调用满足终止条件，返回 0。逐层返回时得到 `1 + 0`、`3 + 1`、`5 + 4`，最终返回 9。",
+    "hint": "把每次调用的实参单独写一行，遇到终止条件再反向计算。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "若每次递归只加 1，且终止时返回 1，`count(5)` 的结果是多少？",
+      "code": "int count(int n) {\n    if (n <= 0) return 1;\n    return 1 + count(n - 2);\n}",
+      "answer": "4",
+      "why": "`count(-1)` 直接返回 1，这一次调用也被计入。实参为 1、3、5 的三层依次再加 1，最终返回 4。",
+      "hint": "先写下最深一层返回的值，再数返回途中一共执行了几次加法。"
+    },
+    "level": 2,
+    "trap": false,
+    "group": "function"
+  },
+  {
+    "id": "o-12-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "结构体赋值与结构体指针",
+    "kind": "choice",
+    "prompt": "用结构体 `a` 初始化 `b` 再修改 `b.n`，会输出什么？",
+    "code": "struct Item { int n; };\nstruct Item a = {3};\nstruct Item b = a;\nb.n += 2;\nprintf(\"%d %d\", a.n, b.n);",
+    "options": [
+      "5 5",
+      "3 3",
+      "5 3",
+      "3 5"
+    ],
+    "answer": "D",
+    "why": "`b` 是独立的结构体对象，初始化时复制了 `a` 的成员值 3。给 `b.n` 加 2 后只有它变成 5，`a.n` 仍为 3。",
+    "mistakes": {
+      "A": "`b` 有自己的成员存储空间，后续修改不会同步给 `a`。",
+      "B": "初始值都为 3，随后 `b.n += 2` 已经更新了第二个成员值。",
+      "C": "程序修改的是 `b.n`，而输出顺序先是 `a.n`。"
+    },
+    "hint": "检查声明中 `b` 的类型，判断它是否保存了 `a` 的地址。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "现在改用指向 `a` 的结构体指针，最后输出多少？",
+      "code": "struct Item { int n; };\nstruct Item a = {3};\nstruct Item *p = &a;\np->n += 2;\nprintf(\"%d\", a.n);",
+      "answer": "5",
+      "why": "`p->n` 等价于 `(*p).n`，而 `p` 中保存的是 `a` 的地址。这次直接给 `a.n` 加了 2，因此输出 5。",
+      "hint": "把箭头运算符改写成解引用和点运算符的组合。"
+    },
+    "level": 2,
+    "trap": false,
+    "group": "struct"
+  },
+  {
+    "id": "o-13-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "fread 的返回值",
+    "kind": "choice",
+    "prompt": "已打开的二进制输入流 `fp` 还剩 10 字节，读取时没有错误。这段代码输出多少？",
+    "code": "unsigned char buf[12];\nsize_t n = fread(buf, 3, 4, fp);\nprintf(\"%zu\", n);",
+    "options": [
+      "10",
+      "3",
+      "4",
+      "12"
+    ],
+    "answer": "B",
+    "why": "`fread` 每项读 3 字节，最多读 4 项，返回完整读入的项数。10 字节只能组成 3 个完整项，余下的 1 字节不计作一项。",
+    "mistakes": {
+      "A": "10 是可读字节数，只有每项大小为 1 字节时才和项数相同。",
+      "C": "4 是请求的最大项数，完整读入 4 项需要 12 字节。",
+      "D": "12 是本次请求的总字节数，超过文件剩余长度，也不是返回值的单位。"
+    },
+    "hint": "给第二、第三个参数分别标上单位，再看剩下的数据能组成几项。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "仍从剩余 10 字节的位置开始读，读取时没有错误。把每项大小改为 1 字节后，输出多少？",
+      "code": "unsigned char buf[12];\nsize_t n = fread(buf, 1, 12, fp);\nprintf(\"%zu\", n);",
+      "answer": "10",
+      "why": "这次每读满 1 字节就得到一个完整项。虽然最多请求 12 项，文件中只剩 10 字节，所以返回 10。",
+      "hint": "先算剩余字节能凑成几项，再和请求项数比较。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "file"
+  },
+  {
+    "id": "o-14-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "宏展开与运算符优先级",
+    "kind": "fill",
+    "prompt": "使用下面的宏，`y` 的输出值是多少？",
+    "code": "#define TWICE(x) x + x\nint y = 3 * TWICE(2);\nprintf(\"%d\", y);",
+    "answer": "8",
+    "why": "按宏定义原样替换，初始化表达式变成 `3 * 2 + 2`。乘法优先于加法，先得 6 再加 2，结果为 8。",
+    "hint": "先把宏调用替换成宏体，保留宏体原有的括号情况。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "给参数和整个宏体都加上括号，再把 `1 + 2` 作为实参。输出多少？",
+      "code": "#define TWICE(x) ((x) + (x))\nint y = 3 * TWICE(1 + 2);\nprintf(\"%d\", y);",
+      "options": [
+        "18",
+        "12",
+        "8",
+        "6"
+      ],
+      "answer": "A",
+      "why": "展开后是 `3 * ((1 + 2) + (1 + 2))`，两份实参各自算出 3。外层括号使这两个 3 先相加，再乘以 3 得到 18。",
+      "mistakes": {
+        "B": "这是只给参数加括号时可能得到的结果，忽略了包住整个和式的括号。",
+        "C": "把表达式按 `3 * 1 + 2 + 1 + 2` 计算，漏掉了宏体中的括号。",
+        "D": "6 只是宏展开后括号里的值，外面还有一次乘法。"
+      },
+      "hint": "完整抄下替换式，两次出现的 `x` 都要换成整个实参。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "macro"
+  },
+  {
+    "id": "rec-op-4",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "struct",
+    "topic": "通过结构体指针修改成员",
+    "program": "student-update",
+    "level": 1,
+    "trap": true,
+    "kind": "choice",
+    "prompt": "哪条语句能把数组中第 3 位学生的成绩改为 90？",
+    "code": "Student *p = &a[2];",
+    "options": [
+      "p->score = 90;",
+      "p.score = 90;",
+      "*p.score = 90;",
+      "p[2].score = 90;"
+    ],
+    "answer": "A",
+    "hint": "p 已经指到第 3 条记录。",
+    "why": "p->score 等价于 (*p).score，直接改动 a[2] 中的成员。",
+    "mistakes": {
+      "B": "p 是指针，点运算符用于结构体对象。",
+      "C": "点运算符优先级高于一元 *，p.score 本身就不合法。",
+      "D": "p[2] 从 a[2] 继续偏移两个元素，不是当前位置。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "下列语句执行完，原记录与副本的成绩依次是多少？",
+      "code": "Student s = {107, \"Li\", 80};\nStudent t = s;\nStudent *p = &s;\nt.score = 61;\np->score += 5;",
+      "options": [
+        "66 66",
+        "80 61",
+        "85 85",
+        "85 61"
+      ],
+      "answer": "D",
+      "hint": "分别跟踪 t 的副本和 p 指向的对象。",
+      "why": "t 是 s 的独立副本，改 t 不影响 s。p 指向 s，故 s 的成绩变为 85，t 仍为 61。",
+      "mistakes": {
+        "A": "t 和 s 各自有一个 score。",
+        "B": "p->score 会修改 s，原成绩不再是 80。",
+        "C": "通过 p 修改的是 s，不影响 t。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 1,
+    "trap": false,
+    "topic": "数组与循环 · 隔项求和",
+    "kind": "choice",
+    "prompt": "数组从下标 0 开始。循环结束时输出什么？",
+    "code": "int a[] = {3, 8, 2, 7, 4};\nint sum = 0;\nfor (int i = 0; i < 5; i += 2)\n    sum += a[i];\nprintf(\"%d\", sum);",
+    "options": [
+      "15",
+      "9",
+      "24",
+      "5"
+    ],
+    "answer": "B",
+    "hint": "把真正访问的下标按顺序列出来。",
+    "why": "下标依次是 0、2、4，对应 3、2、4，所以和为 9。",
+    "mistakes": {
+      "A": "你取了下标 1 和 3，循环从下标 0 开始。",
+      "C": "这里每次前进两个位置，并没有累加全部元素。",
+      "D": "循环条件是 i < 5，下标 4 仍然要处理。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "改成从数组尾部往前走。写出最终的乘积。",
+      "code": "int a[] = {3, 8, 2, 7, 4};\nint product = 1;\nfor (int i = 3; i >= 0; i -= 2)\n    product *= a[i];\nprintf(\"%d\", product);",
+      "answer": "56",
+      "hint": "注意起点是下标 3，而不是数组的最后一个下标。",
+      "why": "命中下标 3 和 1，乘积是 7×8。下一次 i 为 −1，循环结束。",
+      "mistakes": {
+        "7": "i 变成 1 时仍满足循环条件。",
+        "24": "这是把下标 4、2、0 的元素相乘的结果。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 1,
+    "trap": true,
+    "topic": "字符串与条件判断 · 统计数字",
+    "kind": "fill",
+    "prompt": "填出统计结果。数组中的哪些字符会参与计数？只写数字。",
+    "code": "char s[] = \"a3B07\\0x9\";\nint n = 0;\nfor (int i = 0; s[i]; ++i)\n    if (s[i] >= '0' && s[i] <= '9')\n        ++n;\nprintf(\"%d\", n);",
+    "answer": "3",
+    "hint": "区分数字字符 0 和表示结束的空字符。",
+    "why": "循环访问 `a3B07`，命中 3、0、7。遇到第一个空字符就停止，后面的 9 不会访问。",
+    "mistakes": {
+      "2": "字符 0 的编码不是数值 0，它也应计数。",
+      "4": "条件 s[i] 在第一个空字符处已不成立，无法访问后面的 9。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "这里改为按数组实际容量遍历。结果是什么？",
+      "code": "char s[] = \"a3B07\\0x9\";\nint n = 0;\nfor (size_t i = 0; i < sizeof s; ++i)\n    if (s[i] >= '0' && s[i] <= '9')\n        ++n;\nprintf(\"%d\", n);",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": "C",
+      "hint": "循环条件由数组总大小决定，空字符只会影响 if。",
+      "why": "数组实际存有显式空字符之后的 x 和 9。所有元素都会被扫描，数字字符为 3、0、7、9。",
+      "mistakes": {
+        "A": "数字 0 和最后的 9 都会被扫描。",
+        "B": "这里没有用 strlen 或 s[i] 作为循环条件。",
+        "D": "字节 0 和数字字符 0 不相等。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 1,
+    "trap": false,
+    "topic": "函数与指针 · 修改实参",
+    "kind": "fill",
+    "prompt": "程序按顺序打印两个整数，用一个空格分隔。结果是什么？",
+    "code": "void bump(int x, int *y) {\n    x += 2;\n    *y += x;\n}\nint main(void) {\n    int a = 3, b = 4;\n    bump(a, &b);\n    printf(\"%d %d\", a, b);\n    return 0;\n}",
+    "answer": "3 9",
+    "hint": "调用时一个位置传数值，另一个位置传地址。",
+    "why": "形参 `x` 是 a 的副本，增加到 5 不会修改 a。`*y` 直接访问 b，所以 b 变成 4＋5＝9。",
+    "mistakes": {
+      "5 9": "形参 x 的修改不会写回变量 a。",
+      "3 7": "函数体先给 x 加了 2。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "两个参数都指向同一变量。函数返回后输出几？",
+      "code": "void edit(int *p, int *q) {\n    *p += 2;\n    *q *= 3;\n}\nint main(void) {\n    int n = 4;\n    edit(&n, &n);\n    printf(\"%d\", n);\n    return 0;\n}",
+      "options": [
+        "4",
+        "6",
+        "12",
+        "18"
+      ],
+      "answer": "D",
+      "hint": "每条语句结束后更新 n 的值。",
+      "why": "两个指针指向同一个 n。第一条把它改为 6，第二条读取 6 并乘 3，得到 18。",
+      "mistakes": {
+        "A": "通过指针能修改实参所指向的对象。",
+        "B": "漏算了第二条语句。",
+        "C": "第二条语句读到的已经是更新后的 6。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 1,
+    "trap": true,
+    "topic": "结构体数组 · 同分处理",
+    "kind": "choice",
+    "prompt": "若最高分出现多次，程序打印哪位同学的编号？",
+    "code": "struct Student { int id, mark; };\nstruct Student a[] = {{1,82},{2,95},{3,95},{4,88}};\nint best = 0;\nfor (int i = 1; i < 4; ++i)\n    if (a[i].mark > a[best].mark)\n        best = i;\nprintf(\"%d\", a[best].id);",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "95"
+    ],
+    "answer": "B",
+    "hint": "注意严格大于和大于等于在遇到并列时的区别。",
+    "why": "第一次 95 超过了 82，best 更新为 1。同分不会再替换，最后打印编号 2。",
+    "mistakes": {
+      "A": "best 的下标是 1，打印的却是这个结构体的 id。",
+      "C": "相等不满足大于关系。",
+      "D": "打印的是编号，不是分数。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "找最低分时条件改为小于等于。最后会输出哪个编号？",
+      "code": "struct Row { int id, score; };\nstruct Row a[] = {{10,72},{11,80},{12,72},{13,85}};\nint k = 0;\nfor (int i = 1; i < 4; ++i)\n    if (a[i].score <= a[k].score)\n        k = i;\nprintf(\"%d\", a[k].id);",
+      "answer": "12",
+      "hint": "同分时也能够更新 k。",
+      "why": "扫描到编号 12 时，72 小于等于当前的 72，于是保留后出现的最低分记录，最终打印 12。",
+      "mistakes": {
+        "2": "输出的是编号字段，不是数组下标。",
+        "10": "条件包含等号，所以遇到后面的同分项会更新。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 2,
+    "trap": true,
+    "topic": "格式化输入与字符串 · 解析记录",
+    "kind": "fill",
+    "prompt": "已包含 `stdio.h`。按实际输出填写三个字段，字段之间留一个空格。",
+    "code": "char tag[4];\nint value;\nint n = sscanf(\"C17:42\", \"%3s:%d\", tag, &value);\nif (n == 2)\n    printf(\"%d %s %d\", n, tag, value);\nelse\n    printf(\"error\");",
+    "answer": "2 C17 42",
+    "hint": "先处理 %3s，检查下一个字符是否匹配格式串里的冒号。",
+    "why": "`%3s` 最多读取三个字符并补空字符。冒号匹配但不赋值，`%d` 再读出 42，两次成功赋值，n 为 2。",
+    "mistakes": {
+      "3 C17 42": "冒号是字面匹配，不算一次变量赋值。",
+      "error": "字段宽度 3 恰好让 %s 停在冒号前。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "哪些转换会计入返回值？填出完整输出。",
+      "code": "int n = 0;\nint k = sscanf(\"37,84\", \"%*d,%d\", &n);\nprintf(\"%d %d\", k, n);",
+      "options": [
+        "2 84",
+        "1 84",
+        "1 37",
+        "2 37"
+      ],
+      "answer": "B",
+      "hint": "带星号的转换消耗输入，却不向变量赋值。",
+      "why": "第一个十进制整数被跳过。第二个才存入 n，所以赋值次数为 1，n 为 84。",
+      "mistakes": {
+        "A": "跳过的输入不计入成功赋值次数。",
+        "C": "37 对应的是带星号的转换。",
+        "D": "两次读取中只有第二次发生赋值，结果为 84。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 2,
+    "trap": false,
+    "topic": "函数与数组 · 原地筛选",
+    "kind": "fill",
+    "prompt": "函数把正整数移动到数组开头，写出最后打印的三个数。",
+    "code": "int keep(int a[], int n) {\n    int k = 0;\n    for (int i = 0; i < n; ++i)\n        if (a[i] > 0) a[k++] = a[i];\n    return k;\n}\nint main(void) {\n    int a[] = {-2, 0, 5, -1, 7};\n    int n = keep(a, 5);\n    printf(\"%d %d %d\", n, a[0], a[1]);\n    return 0;\n}",
+    "answer": "2 5 7",
+    "hint": "分别记录读下标 i 和写下标 k，0 不满足大于 0。",
+    "why": "只有 5 和 7 被保留，按原顺序写入 a[0] 和 a[1]。函数返回写过的元素个数 2。",
+    "mistakes": {
+      "3 0 5": "条件是严格大于 0，不能保留 0。",
+      "2 -2 0": "形参 a 访问的就是调用方的数组。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "同样使用一个读下标和一个写下标。打印的内容是什么？",
+      "code": "int a[] = {1, 1, 2, 2, 2, 4};\nint k = 1;\nfor (int i = 1; i < 6; ++i)\n    if (a[i] != a[k-1])\n        a[k++] = a[i];\nprintf(\"%d %d\", k, a[k-1]);",
+      "options": [
+        "3 4",
+        "3 2",
+        "2 4",
+        "6 4"
+      ],
+      "answer": "A",
+      "hint": "只保留与上次写入值不同的元素。",
+      "why": "开始已经保留一个 1，接下来只新增 2 和 4，所以共 3 个，最后一个是 4。",
+      "mistakes": {
+        "B": "去重后最后写入的值是 4。",
+        "C": "k 从 1 起步，首个元素已经计入。",
+        "D": "遇到重复项不增加 k。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-07",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 2,
+    "trap": false,
+    "topic": "二维数组与循环 · 矩阵扫描",
+    "kind": "fill",
+    "prompt": "填出循环结束时 `s` 的值。",
+    "code": "int a[3][3] = {{1,2,3},{4,5,6},{7,8,9}};\nint s = 0;\nfor (int i = 0; i < 3; ++i)\n    for (int j = i + 1; j < 3; ++j)\n        s += a[i][j];\nprintf(\"%d\", s);",
+    "answer": "11",
+    "hint": "列下标必须严格大于行下标。",
+    "why": "只访问 `(0,1)`、`(0,2)`、`(1,2)`，对应 2＋3＋6＝11，主对角线不参与。",
+    "mistakes": {
+      "19": "19 是严格下三角区域的和。",
+      "26": "j 从 i+1 开始，不能把主对角线加进去。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "内层循环改成 `j <= i`，结果是多少？",
+      "code": "int a[3][3] = {{1,2,3},{4,5,6},{7,8,9}};\nint s = 0;\nfor (int i = 0; i < 3; ++i)\n    for (int j = 0; j <= i; ++j)\n        s += a[i][j];\nprintf(\"%d\", s);",
+      "options": [
+        "15",
+        "19",
+        "26",
+        "34"
+      ],
+      "answer": "D",
+      "hint": "按行列出每一行实际处理的列数。",
+      "why": "第 0 行取 1，第 1 行取 4、5，第 2 行取 7、8、9。三行合计 34。",
+      "mistakes": {
+        "A": "15 只统计了主对角线。",
+        "B": "19 漏掉了主对角线。",
+        "C": "26 对应的是含主对角线的上三角。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-08",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 2,
+    "trap": true,
+    "topic": "文件与字符 · 换行处理",
+    "kind": "fill",
+    "prompt": "假设临时文件创建及读写均成功。两个整数用空格分隔，输出是什么？",
+    "code": "FILE *fp = tmpfile();\nfputs(\"ab\\ncd\", fp);\nrewind(fp);\nchar buf[4];\nfgets(buf, sizeof buf, fp);\nint first = (int)strlen(buf);\nfgets(buf, sizeof buf, fp);\nprintf(\"%d %zu\", first, strlen(buf));\nfclose(fp);",
+    "answer": "3 2",
+    "hint": "注意第一行的换行符有足够的空间放入数组。",
+    "why": "第一次读入 a、b、换行符，再自动补空字符，长度为 3。第二次读入 c、d 后到达文件末尾，长度为 2。",
+    "mistakes": {
+      "2 2": "fgets 在空间足够时会保留读到的换行符。",
+      "4 3": "长度计算不包含补入的空字符。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "临时文件操作均成功。若缓冲区只能容纳两个输入字符，第二次读取的字符串长度是多少？",
+      "code": "FILE *fp = tmpfile();\nfputs(\"ab\\ncd\", fp);\nrewind(fp);\nchar buf[3];\nfgets(buf, sizeof buf, fp);\nfgets(buf, sizeof buf, fp);\nprintf(\"%zu\", strlen(buf));\nfclose(fp);",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": "A",
+      "hint": "第一次读取已经没有空间装入换行符，文件位置停在哪里？",
+      "why": "第一次数组只容纳 a、b 和空字符。第二次先读到换行符，随即结束，字符串长度为 1。",
+      "mistakes": {
+        "B": "还没有读到 c、d，换行符仍留在流里。",
+        "C": "数组容量包含终止的空字符。",
+        "D": "换行符是字符串中的有效字符。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-09",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 3,
+    "trap": true,
+    "topic": "递归与字符串 · 返回顺序",
+    "kind": "fill",
+    "prompt": "把输出的所有字符连起来填写。",
+    "code": "void visit(const char *s) {\n    if (!*s) return;\n    if (*s != 'b') putchar(*s);\n    visit(s + 1);\n    if (*s == 'b') putchar(*s);\n}\nint main(void) {\n    visit(\"abca\");\n    return 0;\n}",
+    "answer": "acab",
+    "hint": "把递归前输出与递归返回时输出分成两列。",
+    "why": "递归深入时依次输出 a、c、a，b 留到返回时输出。回到 b 那一层才补上它，所以得到 `acab`。",
+    "mistakes": {
+      "abca": "字符 b 没有在进入对应层时输出。",
+      "acba": "最后一个 a 在递归继续深入时就已经输出了。",
+      "aca": "漏掉了返回 b 那一层后的 putchar。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "这次每层前后各打印一次，写出输出的完整字符串。",
+      "code": "void mirror(const char *p) {\n    if (*p) {\n        putchar(*p);\n        mirror(p + 1);\n        putchar(*p);\n    }\n}\nint main(void) {\n    mirror(\"cat\");\n    return 0;\n}",
+      "answer": "cattac",
+      "hint": "最后一个非空字符在两条输出语句中都会出现。",
+      "why": "深入时写出 cat，遇到空字符后逐层返回，再写出 tac，拼在一起为 `cattac`。",
+      "mistakes": {
+        "catac": "最后一个 t 也会输出两次。",
+        "catcat": "返回时经过各层的次序和进入时相反。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-10",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 3,
+    "trap": false,
+    "topic": "指针与链表 · 就地改链",
+    "kind": "fill",
+    "prompt": "只看最后从 `head` 开始能够走到的节点。填出依次打印的数字。",
+    "code": "struct Node { int v; struct Node *next; };\nstruct Node c = {3, NULL}, b = {2, &c}, a = {1, &b};\nstruct Node *head = &a;\nstruct Node *p = head->next;\nhead->next = p->next;\np->next = head;\nhead = p;\nwhile (head) {\n    printf(\"%d\", head->v);\n    head = head->next;\n}",
+    "answer": "213",
+    "hint": "先画出第一条改链语句之后，节点 1 的后继是谁。",
+    "why": "先断开 1→2，把 1 连到 3。再把 2 连到 1，并将头指针改为 2。最终链为 2→1→3。",
+    "mistakes": {
+      "13": "最后一行把 head 改到了节点 2。",
+      "123": "改动的是节点之间的链接，不能按声明顺序读。",
+      "231": "节点 2 的 next 被重新指向了旧的头节点 1。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "循环完成一次完整的链表反转。填出两个连续打印的节点值。",
+      "code": "struct Node { int v; struct Node *next; };\nstruct Node c = {4, NULL}, b = {5, &c}, a = {6, &b};\nstruct Node *p = &a, *prev = NULL;\nwhile (p) {\n    struct Node *temp = p->next;\n    p->next = prev;\n    prev = p;\n    p = temp;\n}\nprintf(\"%d%d\", prev->v, prev->next->v);",
+      "options": [
+        "65",
+        "54",
+        "45",
+        "46"
+      ],
+      "answer": "C",
+      "hint": "每次循环只反转一个节点的 next，再把 prev 移到这个节点。",
+      "why": "原链是 6→5→4。反转后 prev 指向 4，后面依次是 5、6，前两个数连起来为 45。",
+      "mistakes": {
+        "A": "这是未反转之前的前两个节点。",
+        "B": "第二轮结束时 prev 是 5，第三轮还会处理 4。",
+        "D": "节点 4 的后继为 5，节点 6 在末尾。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-11",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 3,
+    "trap": true,
+    "topic": "结构体与文件 · 按记录定位",
+    "kind": "fill",
+    "prompt": "假设所有文件操作成功。依次填写读出的编号和成绩，用空格分隔。",
+    "code": "struct Rec { int id, score; };\nstruct Rec rows[] = {{1,82},{2,91},{3,76}}, x;\nFILE *fp = tmpfile();\nfwrite(rows, sizeof rows[0], 3, fp);\nfseek(fp, (long)sizeof x, SEEK_SET);\nfread(&x, sizeof x, 1, fp);\nprintf(\"%d %d\", x.id, x.score);\nfclose(fp);",
+    "answer": "2 91",
+    "hint": "以一整条记录为单位画出各记录的起始位置。",
+    "why": "第一条从偏移 0 开始。偏移一个结构体的字节数正好来到第二条起点，读到编号 2、成绩 91。",
+    "mistakes": {
+      "1 82": "偏移一个记录已经越过第一条。",
+      "3 76": "fread 从当前位置读，不会先再跳过一条。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "下面在原文件上覆盖一条记录。文件操作均成功，最终打印什么？",
+      "code": "struct Rec { int id, score; };\nstruct Rec a[] = {{1,30},{2,40},{3,50}};\nstruct Rec x = {2,60};\nFILE *fp = tmpfile();\nfwrite(a, sizeof x, 3, fp);\nfseek(fp, (long)sizeof x, SEEK_SET);\nfwrite(&x, sizeof x, 1, fp);\nrewind(fp);\nfread(a, sizeof x, 3, fp);\nprintf(\"%d\", a[0].score+a[1].score+a[2].score);\nfclose(fp);",
+      "options": [
+        "120",
+        "140",
+        "150",
+        "180"
+      ],
+      "answer": "B",
+      "hint": "定位后写入会覆盖当前位置的记录，注意被替换的旧值。",
+      "why": "第二条成绩由 40 改为 60，其余两条不变。重新读回后总和为 30＋60＋50＝140。",
+      "mistakes": {
+        "A": "这是覆盖前的分数和。",
+        "C": "如果覆盖的是第一条才会得到 150。",
+        "D": "这次写入没有在文件末尾增加一条记录。"
+      }
+    }
+  },
+  {
+    "id": "lab-mixed-12",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "mixed",
+    "level": 3,
+    "trap": true,
+    "topic": "宏与数组 · 追踪下标",
+    "kind": "fill",
+    "prompt": "循环内的下标经过宏展开。写出最终结果。",
+    "code": "#define NEXT(i,n) (((i) + 1) % (n))\nint a[] = {3, 1, 4, 2};\nint total = 0;\nfor (int i = 0; i < 4; ++i)\n    total += a[i] * a[NEXT(i,4)];\nprintf(\"%d\", total);",
+    "answer": "21",
+    "hint": "先计算每个下标对应的下一项，最后一项也要配对。",
+    "why": "相邻乘积依次为 3×1、1×4、4×2，最后还要算 2×3。取余使下标回到 0，总和为 21。",
+    "mistakes": {
+      "15": "漏算了末项和首项的乘积。",
+      "30": "30 是四个数的平方和，NEXT(i,4) 取的是下一项。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "按下标在数组中跳转。填出四次打印的数字，不加空格。",
+      "code": "#define STEP(i) (((i) + 2) % 5)\nint a[] = {6, 2, 9, 1, 4};\nint p = 1;\nfor (int k = 0; k < 4; ++k) {\n    p = STEP(p);\n    printf(\"%d\", a[p]);\n}",
+      "answer": "1694",
+      "hint": "每次都是先更新 p，然后读取数组。",
+      "why": "p 的轨迹是 1→3→0→2→4，实际访问后四个下标，对应 1、6、9、4。",
+      "mistakes": {
+        "2169": "你先输出了初始下标 1 对应的值，程序先更新 p。",
+        "3024": "这是下标轨迹，输出的是下标对应的数组元素。"
+      }
+    }
+  },
+  {
+    "id": "b-01-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "程序入口与函数调用",
+    "kind": "choice",
+    "prompt": "在普通控制台环境中运行这段程序，屏幕会显示什么？",
+    "code": "void show(void) { printf(\"A\"); }\nint main(void) {\n    printf(\"B\");\n    show();\n    printf(\"C\");\n}",
+    "options": [
+      "ABC",
+      "BAC",
+      "BC",
+      "BA"
+    ],
+    "answer": "B",
+    "why": "程序从 `main` 开始，先打印 B，调用 `show` 时再打印 A。函数返回后，接着执行调用处的下一句，打印 C。",
+    "mistakes": {
+      "A": "把函数定义的先后当成了执行顺序，`show` 写在前面也要等调用才执行。",
+      "C": "漏掉了 `show()` 这次调用，它会在 B 和 C 之间打印一个字符。",
+      "D": "`show` 结束时控制权会回到 `main`，最后一条输出语句仍会执行。"
+    },
+    "hint": "从 `main` 的第一条语句出发，遇到函数调用时记下返回位置。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "运行这段程序，最终会打印哪串字符？",
+      "code": "void one(void) { printf(\"1\"); }\nvoid two(void) { printf(\"2\"); }\nint main(void) {\n    two();\n    printf(\"0\");\n}",
+      "options": [
+        "120",
+        "210",
+        "02",
+        "20"
+      ],
+      "answer": "D",
+      "why": "`main` 先调用 `two` 打印 2，返回后打印 0。`one` 虽然有定义，整个过程中没有被调用。",
+      "mistakes": {
+        "A": "函数定义本身不会产生输出，检查一下 `main` 中真正调用了几个函数。",
+        "B": "`two` 返回后会继续执行 `main` 中的语句，不会自动执行 `one`。",
+        "C": "`two()` 排在打印 0 的语句前面，调用期间就已经打印了字符。"
+      },
+      "hint": "只沿着实际调用过的函数往下读。"
+    },
+    "level": 1,
+    "trap": false,
+    "group": "intro"
+  },
+  {
+    "id": "b-01-2",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "注释与字符串",
+    "kind": "fill",
+    "prompt": "写出下面两行代码实际打印的全部字符。",
+    "code": "printf(\"A\"); /* printf(\"B\"); */\nprintf(\"C\");",
+    "answer": "AC",
+    "why": "`/*` 和 `*/` 之间的语句属于注释，编译时不会成为可执行语句。其余两次调用连续输出 A 和 C，中间没有空格。",
+    "hint": "先圈出注释的起点和终点，再读剩下的语句。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "这次屏幕上显示的完整内容是什么？不用写包围字符串的双引号。",
+      "code": "printf(\"A/*B*/\");\n/* printf(\"C\"); */",
+      "answer": "A/*B*/",
+      "why": "第一行的 `/*B*/` 位于字符串内部，斜杠和星号都会原样输出。第二行整句被注释掉了。",
+      "hint": "先看每一对斜杠和星号是否处在双引号里面。"
+    },
+    "level": 1,
+    "trap": false,
+    "group": "intro"
+  },
+  {
+    "id": "b-02-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "整数除法与类型转换",
+    "kind": "choice",
+    "prompt": "下面的 `printf` 会输出什么？",
+    "code": "int a = 11, b = 4;\ndouble x = a / b;\nprintf(\"%.2f\", x);",
+    "options": [
+      "2.75",
+      "3.00",
+      "2.00",
+      "2.70"
+    ],
+    "answer": "C",
+    "why": "`a` 和 `b` 都是整数，`11 / 4` 先得到整数 2。赋给 `double` 后数值仍为 2，按两位小数输出为 2.00。",
+    "mistakes": {
+      "A": "左边的 `double` 只接收运算结果，不能改变右边两个整数的除法。",
+      "B": "正整数相除会丢掉商的小数部分，不会四舍五入到最近的整数。",
+      "D": "这里没有保留一位小数的步骤，除法结束时小数部分已经丢失了。"
+    },
+    "hint": "先遮住等号左边，只看除号两侧的类型。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "同样的两个整数，哪一组输出能体现强制转换的位置差异？",
+      "code": "int a = 11, b = 4;\nprintf(\"%.2f \", (double)(a / b));\nprintf(\"%.2f\", (double)a / b);",
+      "options": [
+        "2.00 2.75",
+        "2.75 2.00",
+        "2.75 2.75",
+        "2.00 2.00"
+      ],
+      "answer": "A",
+      "why": "第一处先算括号里的整数除法，事后转型只能得到 2.00。第二处先把 `a` 转为 `double`，再做浮点除法得到 2.75。",
+      "mistakes": {
+        "B": "两处转换的顺序弄反了，第一处强制转换作用于整个商。",
+        "C": "第一处在转换前已经算完了 `a / b`，转型无法补回小数部分。",
+        "D": "第二处参与除法的左操作数已经是浮点数了。"
+      },
+      "hint": "分别标出两处 `(double)` 直接作用的表达式。"
+    },
+    "level": 1,
+    "trap": true,
+    "group": "expr"
+  },
+  {
+    "id": "b-02-2",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "前置与后置自增",
+    "kind": "fill",
+    "prompt": "程序会打印哪个整数？",
+    "code": "int n = 4;\nint x = n++;\nprintf(\"%d\", 10 * x + n);",
+    "answer": "45",
+    "why": "后置自增表达式的值是原来的 4，因此 `x` 得到 4。到下一条语句时 `n` 已经变成 5，所以结果是 `10 * 4 + 5`。",
+    "hint": "分开记录赋给 `x` 的值和本条语句结束时 `n` 的值。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "把自增放在变量前，下面会输出哪个整数？",
+      "code": "int n = 6;\nint x = ++n;\nprintf(\"%d\", 10 * x + n);",
+      "answer": "77",
+      "why": "前置自增先把 `n` 加到 7，表达式的值也是 7。此时 `x` 和 `n` 都是 7，代入得到 77。",
+      "hint": "想一想前置自增表达式取的是增加前还是增加后的值。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "expr"
+  },
+  {
+    "id": "b-03-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "scanf 读取字符",
+    "kind": "choice",
+    "prompt": "键盘输入 `12 7` 后按回车，两个数字之间有一个空格。下面会输出什么？",
+    "code": "int n;\nchar c;\nscanf(\"%d%c\", &n, &c);\nprintf(\"[%c]\", c);",
+    "options": [
+      "[ ]",
+      "[7]",
+      "[2]",
+      "[]"
+    ],
+    "answer": "A",
+    "why": "`%d` 读完 12 时，输入中紧接着的空格仍然保留。`%c` 读取这个空格，所以方括号之间会出现一个空格。",
+    "mistakes": {
+      "B": "`%c` 直接取下一个字符，格式中没有要求跳过空白。",
+      "C": "`%d` 会读完连续的十进制数字，2 已经是整数 12 的一部分。",
+      "D": "空格本身也是一个字符，放在方括号里会占一个位置。"
+    },
+    "hint": "在输入串中标出 `%d` 读完后第一个尚未读取的字符。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "输入 `12   7` 后按回车，12 与 7 之间有三个空格。这次程序会输出什么？",
+      "code": "int n;\nchar c;\nscanf(\"%d %c\", &n, &c);\nprintf(\"[%c]\", c);",
+      "options": [
+        "[ ]",
+        "[2]",
+        "[7]",
+        "[]"
+      ],
+      "answer": "C",
+      "why": "格式串中 `%d` 和 `%c` 之间的空白会跳过输入中连续的空白字符。接下来 `%c` 读入数字字符 7，输出为 `[7]`。",
+      "mistakes": {
+        "A": "格式中的一个空格可以跳过连续多个空白字符，不会只消耗一个。",
+        "B": "2 已被 `%d` 和前面的 1 一起读成了整数。",
+        "D": "跳过空白后仍有字符 7 等待 `%c` 读取。"
+      },
+      "hint": "比较输入中的三个空格与格式串中那一个空格的作用。"
+    },
+    "level": 1,
+    "trap": true,
+    "group": "io"
+  },
+  {
+    "id": "b-03-2",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "printf 字段宽度",
+    "kind": "fill",
+    "prompt": "写出屏幕上出现的完整数字串，保留所有前导零。",
+    "code": "int ticket = 27;\nprintf(\"%04d\", ticket);",
+    "answer": "0027",
+    "why": "字段的最小宽度为 4，整数 27 只占两位。格式里的 `0` 要求在左边补零，因此补两个零。",
+    "hint": "先算原数字占几位，再看字段宽度和填充字符。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "如果数字位数超过格式指定的宽度，实际输出的数字串是什么？",
+      "code": "int ticket = 315;\nprintf(\"%02d\", ticket);",
+      "answer": "315",
+      "why": "`2` 表示字段最少占两个位置。315 已有三位，程序会保留全部数字，也无需补零。",
+      "hint": "区分字段的最小宽度与允许输出的最大位数。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "io"
+  },
+  {
+    "id": "b-04-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "switch 的执行顺序",
+    "kind": "choice",
+    "prompt": "这段 `switch` 最终打印哪串字符？",
+    "code": "int k = 2;\nswitch (k) {\n    case 1: printf(\"A\"); break;\n    case 2: printf(\"B\");\n    default: printf(\"C\");\n}",
+    "options": [
+      "B",
+      "ABC",
+      "C",
+      "BC"
+    ],
+    "answer": "D",
+    "why": "`k` 等于 2，程序从 `case 2` 开始打印 B。后面没有 `break`，控制流会继续执行 `default` 下的输出语句，打印 C。",
+    "mistakes": {
+      "A": "匹配到一个分支后还要检查退出位置，打印 B 后没有跳出。",
+      "B": "程序直接跳到匹配的标签，前面 `case 1` 下的语句会被跳过。",
+      "C": "存在与 2 匹配的标签，起点在 `case 2`，因此先有一次输出。"
+    },
+    "hint": "先找匹配的标签，再向下找最先遇到的 `break` 或右花括号。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "如果 `default` 写在两个 `case` 中间，下面会打印什么？",
+      "code": "int k = 9;\nswitch (k) {\n    case 1: printf(\"A\"); break;\n    default: printf(\"B\");\n    case 2: printf(\"C\"); break;\n}",
+      "options": [
+        "B",
+        "BC",
+        "C",
+        "没有输出"
+      ],
+      "answer": "B",
+      "why": "没有任何 `case` 匹配 9，程序跳到 `default` 打印 B。该处没有 `break`，于是继续打印 C，随后退出。",
+      "mistakes": {
+        "A": "执行到下一个标签时不会自动停止，注意 `break` 的位置。",
+        "C": "没有匹配值时从 `default` 进入，写在它下面的第一条输出语句也会执行。",
+        "D": "存在 `default`，即使找不到与 9 匹配的 `case` 也有执行入口。"
+      },
+      "hint": "把标签当成跳转的入口，观察跳转后实际经过的语句。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "flow"
+  },
+  {
+    "id": "b-04-2",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "循环中的 continue 和 break",
+    "kind": "fill",
+    "prompt": "循环结束后，`sum` 的值是多少？",
+    "code": "int i, sum = 0;\nfor (i = 1; i <= 5; ++i) {\n    if (i == 3) continue;\n    sum += i;\n}\nprintf(\"%d\", sum);",
+    "answer": "12",
+    "why": "`i` 为 3 时，`continue` 跳过本轮剩下的加法，随后仍会执行 `++i`。参与累加的是 1、2、4、5，合计 12。",
+    "hint": "逐个写出 `i` 的取值，给确实执行了加法的那几轮打勾。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "把跳过本轮改为退出循环，程序会打印哪个数？",
+      "code": "int i, sum = 0;\nfor (i = 1; i <= 5; ++i) {\n    if (i == 3) break;\n    sum += i;\n}\nprintf(\"%d\", sum);",
+      "answer": "3",
+      "why": "`i` 为 3 时程序在累加之前执行 `break`，整个循环随即结束。只有前两轮让 `sum` 增加，结果为 `1 + 2`。",
+      "hint": "注意退出语句在本轮加法的前面还是后面。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "flow"
+  },
+  {
+    "id": "b-05-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "局部变量的生存期",
+    "kind": "choice",
+    "prompt": "`count` 连续被调用两次，屏幕上会出现哪两个数字？",
+    "code": "void count(void) {\n    static int n = 2;\n    ++n;\n    printf(\"%d\", n);\n}\nint main(void) { count(); count(); }",
+    "options": [
+      "22",
+      "34",
+      "33",
+      "23"
+    ],
+    "answer": "B",
+    "why": "静态局部变量 `n` 只初始化一次，第一次调用先加到 3 再打印。第二次调用接着上次的 3 再加一，打印 4。",
+    "mistakes": {
+      "A": "`static` 允许变量保留上次的值，仍然可以执行 `++n` 修改它。",
+      "C": "每次调用都从 2 开始会得到这个结果，但此处 `n` 具有静态存储期。",
+      "D": "第一次打印前就执行了 `++n`，初始化的 2 并没有直接输出。"
+    },
+    "hint": "先判断第二次进入函数时，变量是不是重新初始化。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "去掉 `static` 并改变初值，两次调用一共打印什么？",
+      "code": "void count(void) {\n    int n = 5;\n    ++n;\n    printf(\"%d\", n);\n}\nint main(void) { count(); count(); }",
+      "options": [
+        "56",
+        "67",
+        "55",
+        "66"
+      ],
+      "answer": "D",
+      "why": "这里的 `n` 是普通自动局部变量，每次调用都会初始化为 5。两次都在打印前加一，因此每次都打印 6。",
+      "mistakes": {
+        "A": "第一次调用也要先自增，第一次打印的值已经大于 5。",
+        "B": "第一次调用结束时这个局部变量的生存期就结束了，下一次会重新初始化。",
+        "C": "每次初始化后都还有一条自增语句，输出发生在自增之后。"
+      },
+      "hint": "分别从函数的第一条声明开始，独立追踪两次调用。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "function"
+  },
+  {
+    "id": "b-05-2",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "递归的终止与返回",
+    "kind": "fill",
+    "prompt": "程序最终会打印哪个整数？",
+    "code": "int f(int n) {\n    if (n == 0) return 1;\n    return n + f(n - 1);\n}\nint main(void) { printf(\"%d\", f(3)); }",
+    "answer": "7",
+    "why": "递归调用一直进行到 `f(0)`，这个函数值为 1。从最内层往回计算，`f(1)`、`f(2)`、`f(3)` 依次得到 2、4、7。",
+    "hint": "写出最内层的返回值，再逐层代回上一层。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "这次每次递归让参数减少 2，`f(5)` 的值是多少？",
+      "code": "int f(int n) {\n    if (n <= 1) return n;\n    return n + f(n - 2);\n}\nint main(void) { printf(\"%d\", f(5)); }",
+      "answer": "9",
+      "why": "参数沿着 5、3、1 递减，`f(1)` 直接返回 1。于是 `f(3)` 为 4，最外层 `f(5)` 为 `5 + 4`。",
+      "hint": "列出每次调用的实参，碰到满足终止条件的值就停下。"
+    },
+    "level": 2,
+    "trap": false,
+    "group": "function"
+  },
+  {
+    "id": "b-06-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "数组的部分初始化",
+    "kind": "choice",
+    "prompt": "这段代码会输出什么？",
+    "code": "int a[5] = {8, 4, 2};\nprintf(\"%d %d\", a[1], a[4]);",
+    "options": [
+      "8 2",
+      "4 2",
+      "4 0",
+      "第二个数无法确定"
+    ],
+    "answer": "C",
+    "why": "数组下标从 0 开始，`a[1]` 对应第二个初值 4。给出部分初值后，其余整数元素会初始化为 0，所以 `a[4]` 为 0。",
+    "mistakes": {
+      "A": "先给五个元素标上 0 到 4 的下标，已给出的三个值只对应前面三个位置。",
+      "B": "最后一个显式初值 2 存在 `a[2]`，不会重复填到末尾。",
+      "D": "这个数组有初始化列表，部分初始化时剩余元素有确定的初值。"
+    },
+    "hint": "画出五个格子，从下标 0 开始把初值依次填进去。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "下面二维数组中，两个指定的元素依次是多少？",
+      "code": "int m[2][3] = {{5}, {7, 9}};\nprintf(\"%d %d\", m[0][1], m[1][1]);",
+      "options": [
+        "0 9",
+        "7 9",
+        "5 7",
+        "0 0"
+      ],
+      "answer": "A",
+      "why": "两组内层花括号分别初始化两行，第一行为 `5, 0, 0`，第二行为 `7, 9, 0`。列下标 1 取每一行的第二个数，分别得到 0 和 9。",
+      "mistakes": {
+        "B": "第二组花括号从第二行开始，7 不会补进第一行剩下的列。",
+        "C": "这两个值是第一列的元素，其列下标为 0。",
+        "D": "第二行明确给出了两个初值，只有它的最后一个元素需要补零。"
+      },
+      "hint": "按内层花括号分行写出一个两行三列的表。"
+    },
+    "level": 1,
+    "trap": false,
+    "group": "array"
+  },
+  {
+    "id": "b-06-2",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "字符串长度与数组容量",
+    "kind": "fill",
+    "prompt": "下面 `strlen(s)` 得到的长度是多少？",
+    "code": "char s[8] = \"ab\\0cd\";\nprintf(\"%d\", (int)strlen(s));",
+    "answer": "2",
+    "why": "`strlen` 从数组开头数到遇见的第一个 `\\0` 为止，结束符本身不计入长度。它只数到 a 和 b，后面的 c 和 d 仍保存在数组里。",
+    "hint": "找出字符串中第一个值为零的字符所在的位置。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "对同一类型的数组改用 `sizeof`，程序会输出多少？",
+      "code": "char s[8] = \"ab\\0cd\";\nprintf(\"%d\", (int)sizeof s);",
+      "answer": "8",
+      "why": "这里 `s` 是有 8 个元素的字符数组，每个 `char` 占 1 字节。`sizeof s` 计算整个数组占用的字节数，遇到 `\\0` 也不会停止。",
+      "hint": "想一想这次求的是数组所占的存储空间，还是字符串中的可见字符数。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "string"
+  },
+  {
+    "id": "b-07-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "解引用与自增的结合",
+    "kind": "choice",
+    "prompt": "执行 `int x = *p++;` 之后，下面会打印什么？",
+    "code": "int a[] = {4, 6, 8};\nint *p = a;\nint x = *p++;\nprintf(\"%d %d\", x, *p);",
+    "options": [
+      "4 6",
+      "4 5",
+      "6 6",
+      "5 5"
+    ],
+    "answer": "A",
+    "why": "后置 `++` 优先级更高，`*p++` 等价于 `*(p++)`，所以 `x` 取原位置的值 4。到下一条语句时指针已经移到 `a[1]`，解引用得到 6。",
+    "mistakes": {
+      "B": "这个结果对应 `(*p)++`，原表达式自增的是指针本身。",
+      "C": "后置自增表达式使用移动前的指针，`x` 读取的仍是首元素。",
+      "D": "要先把首元素加一再取得新值，需要使用 `++(*p)`。"
+    },
+    "hint": "先给 `*p++` 按优先级加括号，再判断哪个对象发生了变化。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "给解引用加上括号之后，输出变成什么？",
+      "code": "int a[] = {4, 6, 8};\nint *p = a;\nint x = (*p)++;\nprintf(\"%d %d\", x, *p);",
+      "options": [
+        "4 6",
+        "5 5",
+        "4 5",
+        "4 4"
+      ],
+      "answer": "C",
+      "why": "括号让 `++` 作用于 `*p` 指定的首元素，后置自增把原值 4 交给 `x`。指针仍指向首元素，但这个元素现在已变成 5。",
+      "mistakes": {
+        "A": "括号把 `*p` 合在一起，移动指针的写法是 `p++`。",
+        "B": "后置自增提供给 `x` 的是加一前的值。",
+        "D": "虽然 `p` 指向的位置没变，但那个位置存储的整数已经加一了。"
+      },
+      "hint": "分别跟踪 `p` 指向哪个位置，以及该位置保存的值。"
+    },
+    "level": 3,
+    "trap": true,
+    "group": "pointer"
+  },
+  {
+    "id": "b-07-2",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "指针偏移与数组下标",
+    "kind": "fill",
+    "prompt": "指针从数组中间出发，最终会输出哪个整数？",
+    "code": "int a[] = {3, 8, 13, 21, 34};\nint *p = &a[3];\nprintf(\"%d\", *(p - 2));",
+    "answer": "8",
+    "why": "`p` 最初指向下标 3，减 2 会向前移动两个 `int` 元素。目标下标是 1，读取 `a[1]` 得到 8。",
+    "hint": "先计算目标的数组下标，再去数组里取值。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "以 `p` 作为下标运算的起点，`p[2]` 的值是多少？",
+      "code": "int a[] = {3, 8, 13, 21, 34};\nint *p = a + 1;\nprintf(\"%d\", p[2]);",
+      "answer": "21",
+      "why": "`p[2]` 等价于 `*(p + 2)`，起点 `p` 已经指向 `a[1]`。再往后两个元素到达 `a[3]`，对应的数是 21。",
+      "hint": "先确定 `p[0]` 是原数组里的哪一个元素。"
+    },
+    "level": 2,
+    "trap": false,
+    "group": "pointer"
+  },
+  {
+    "id": "b-08-1",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "结构体赋值与指针访问",
+    "kind": "choice",
+    "prompt": "通过指针修改成绩后，两个结构体中的分数依次是多少？",
+    "code": "struct Student { int score; };\nstruct Student a = {70}, b = a;\nstruct Student *p = &b;\np->score += 5;\nprintf(\"%d %d\", a.score, b.score);",
+    "options": [
+      "75 75",
+      "75 70",
+      "70 70",
+      "70 75"
+    ],
+    "answer": "D",
+    "why": "`b = a` 将结构体的值复制到独立对象 `b`，两者起初的分数都是 70。`p` 指向 `b`，通过 `p->score` 加分只会把 `b.score` 改为 75。",
+    "mistakes": {
+      "A": "复制结构体后两个整数成员分别存储，修改其中一个不会同步修改另一个。",
+      "B": "注意取地址符后跟的是 `b`，这次加分写到第二个对象。",
+      "C": "`p->score` 可以直接访问并修改所指对象的成员，加分会保留下来。"
+    },
+    "hint": "分别给 `a` 和 `b` 画一个格子，标出 `p` 的箭头指向哪一个。",
+    "variant": {
+      "kind": "choice",
+      "prompt": "改为复制指针，最后两次读取的成绩依次是多少？",
+      "code": "struct Student { int score; };\nstruct Student a = {70};\nstruct Student *p = &a, *q = p;\nq->score += 5;\nprintf(\"%d %d\", a.score, p->score);",
+      "options": [
+        "70 75",
+        "75 75",
+        "75 70",
+        "70 70"
+      ],
+      "answer": "B",
+      "why": "`q = p` 复制的是地址，两个指针都指向同一个结构体 `a`。通过 `q` 把分数加到 75 后，`a.score` 和 `p->score` 读到同一个值。",
+      "mistakes": {
+        "A": "`p` 指向的就是 `a`，两种写法读到的是同一处存储。",
+        "C": "指针保存对象的地址，访问成员时会读取对象当前的值。",
+        "D": "`q` 所指的对象就是 `a`，写入操作确实改变了它的成绩。"
+      },
+      "hint": "数一数代码创建了几个结构体对象，再看两个指针各指向谁。"
+    },
+    "level": 2,
+    "trap": true,
+    "group": "struct"
+  },
+  {
+    "id": "b-08-2",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "单链表的链接顺序",
+    "kind": "fill",
+    "prompt": "执行修改链接的语句后，程序会打印哪个整数？",
+    "code": "struct Node { int data; struct Node *next; };\nstruct Node c = {9, NULL}, b = {5, &c}, a = {2, &b};\nstruct Node *head = &a;\nhead->next = head->next->next;\nprintf(\"%d\", head->next->data);",
+    "answer": "9",
+    "why": "原来的链是 `a → b → c`，右侧 `head->next->next` 取得 `c` 的地址。把它赋给 `a.next` 后，沿表头走一步就到达存着 9 的 `c`。",
+    "hint": "先画出修改前的箭头，算出等号右侧指向谁，再改动左侧的箭头。",
+    "variant": {
+      "kind": "fill",
+      "prompt": "把新结点插到 `a` 和 `c` 之间，程序最终输出什么？",
+      "code": "struct Node { int data; struct Node *next; };\nstruct Node c = {9, NULL}, a = {2, &c}, b = {5, NULL};\nb.next = a.next;\na.next = &b;\nprintf(\"%d\", a.next->data + a.next->next->data);",
+      "answer": "14",
+      "why": "先让 `b.next` 保存原来指向 `c` 的地址，再把 `a.next` 改为指向 `b`。这时从 `a` 出发的后两个结点依次是 `b` 和 `c`，数据相加得到 `5 + 9`。",
+      "hint": "每执行一次赋值就更新一次链表图，最后从 `a` 沿箭头走两步。"
+    },
+    "level": 3,
+    "trap": true,
+    "group": "list"
+  },
+  {
+    "id": "b-09-7",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "读取一行",
+    "kind": "choice",
+    "prompt": "数组长度为 12。读到足够长的一行时，这次调用最多可将多少个输入字符放入数组？",
+    "code": "char line[12];\nfgets(line, sizeof line, fp);",
+    "options": [
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "answer": "B",
+    "hint": "数组最后还要留一个字节给字符串结束符。",
+    "why": "`fgets` 最多读取 n − 1 个字符，成功时补上 `\\0`。n 为 12，因此最多读取 11 个输入字符。",
+    "mistakes": {
+      "A": "除结束符外无需再固定扣除一个字符。",
+      "C": "若 12 个位置全部放入输入字符，就放不下 `\\0`。",
+      "D": "读入不会越过给定的 12 个元素。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "这一次 `fgets` 最多读取多少个输入字符？",
+      "code": "char s[30];\nfgets(s, 8, fp);",
+      "answer": "7",
+      "hint": "观察函数的第二个实参。",
+      "why": "以调用传入的 8 为上限，需要减去一个字符串结束符的位置。",
+      "numeric": true
+    },
+    "level": 1,
+    "trap": false,
+    "group": "file"
+  },
+  {
+    "id": "b-09-8",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "二进制定位",
+    "kind": "fill",
+    "prompt": "文件为二进制，`sizeof(int)` 为 4。定位成功后，`pos` 的值是多少？",
+    "code": "fseek(fp, 3L * sizeof(int), SEEK_SET);\nlong pos = ftell(fp);",
+    "answer": "12",
+    "hint": "`SEEK_SET` 以文件开头作为基准，偏移单位是字节。",
+    "why": "跳过 3 个整数的长度就是 3 × 4 = 12 字节。`ftell` 在这个二进制文件上返回偏移量 12。",
+    "numeric": true,
+    "variant": {
+      "kind": "fill",
+      "prompt": "二进制流当前的位置为 20。操作均成功，执行后 `pos` 为多少？",
+      "code": "fseek(fp, -4L, SEEK_CUR);\nlong pos = ftell(fp);",
+      "answer": "16",
+      "hint": "`SEEK_CUR` 表示以当前文件位置为基准。",
+      "why": "从偏移量 20 向前移动 4 字节，新的偏移量为 16。",
+      "numeric": true
+    },
+    "level": 2,
+    "trap": false,
+    "group": "file"
+  },
+  {
+    "id": "b-09-9",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "读写返回值",
+    "kind": "fill",
+    "prompt": "文件只含 3 个完整的 `int` 且无其他字节。从开头正常读取，`n` 是多少？",
+    "code": "int values[5];\nsize_t n = fread(values, sizeof(int), 5, fp);",
+    "answer": "3",
+    "hint": "返回值是实际成功读到的完整元素个数。",
+    "why": "尽管请求的是 5 个元素，文件只能提供 3 个完整的 `int`。`fread` 返回 3。",
+    "numeric": true,
+    "variant": {
+      "kind": "fill",
+      "prompt": "所有数据都写入成功，`n` 等于多少？",
+      "code": "double x[] = {1.0, 2.0};\nsize_t n = fwrite(x, sizeof(double), 2, fp);",
+      "answer": "2",
+      "hint": "请区分元素个数和总字节数。",
+      "why": "返回成功写入的完整元素个数。写入两个 `double`，所以返回 2。",
+      "numeric": true
+    },
+    "level": 1,
+    "trap": true,
+    "group": "file"
+  },
+  {
+    "id": "b-09-10",
+    "book": "专题练习",
+    "chapter": 0,
+    "topic": "关闭文件",
+    "kind": "choice",
+    "prompt": "处理完通过 `fopen` 打开的文件后，应使用哪条语句关闭这个流？",
+    "code": "FILE *fp = fopen(\"notes.txt\", \"r\");\nif (fp != NULL) {\n    /* 读取完成 */\n}",
+    "options": [
+      "close(fp);",
+      "free(fp);",
+      "fclose(fp);",
+      "fflush(fp);"
+    ],
+    "answer": "C",
+    "hint": "标准 I/O 库有一对负责打开和关闭流的函数。",
+    "why": "将 `fopen` 取得的有效文件流传给 `fclose`，可完成关闭并释放相关资源。",
+    "mistakes": {
+      "A": "`close` 不是用来关闭标准库 `FILE *` 流的 C 标准函数。",
+      "B": "`free` 管理的是动态分配的内存。",
+      "D": "刷新缓冲区不能替代关闭操作。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "关闭一个有效的文件流且没有发生错误时，`rc` 是多少？",
+      "code": "int rc = fclose(fp);",
+      "answer": "0",
+      "hint": "成功时不返回 `EOF`。",
+      "why": "`fclose` 正常关闭时返回 0，出现错误时返回 `EOF`。",
+      "numeric": true
+    },
+    "level": 1,
+    "trap": false,
+    "group": "file"
+  },
+  {
+    "id": "lab-intro-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "intro",
+    "level": 1,
+    "trap": false,
+    "topic": "多变量声明与赋值",
+    "kind": "choice",
+    "prompt": "按顺序执行下面的语句后，两个变量的值分别是多少？",
+    "code": "int x = 4, y = x;\nx = 7;\nprintf(\"%d %d\", x, y);",
+    "options": [
+      "4 4",
+      "7 7",
+      "7 4",
+      "4 7"
+    ],
+    "answer": "C",
+    "hint": "区分初始化时复制一个值和后续修改变量。",
+    "why": "声明时把 `x` 的值 4 复制进 `y`。后面只修改了 `x`，所以依次打印 `7 4`。",
+    "mistakes": {
+      "A": "漏看了第二条赋值语句。",
+      "B": "两个变量各自占用存储位置，修改 x 不会同时修改 y。",
+      "D": "输出的先后顺序是 x、y。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "写出程序的输出，两个数之间保留一个空格。",
+      "code": "int left = 2, right = 9;\nleft = right;\nright = left;\nprintf(\"%d %d\", left, right);",
+      "answer": "9 9",
+      "hint": "每条赋值都使用执行到这一行时的值。",
+      "why": "第一次赋值已经把原来的 2 覆盖了。第二行将 9 再赋给 `right`。交换两个数需要保留一个旧值。",
+      "mistakes": {
+        "9 2": "连续赋值并没有自动交换两个变量，最初的 2 早已丢失。"
+      }
+    }
+  },
+  {
+    "id": "lab-intro-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "expr",
+    "level": 1,
+    "trap": false,
+    "topic": "整型常量的进制",
+    "kind": "fill",
+    "prompt": "下列代码按十进制输出什么？",
+    "code": "int n = 012;\nprintf(\"%d\", n);",
+    "answer": "10",
+    "hint": "整数文字最前面的 0 会改变记数规则。",
+    "why": "`012` 是八进制常量，值为 1×8＋2。`%d` 会按十进制打印 10。",
+    "mistakes": {
+      "12": "前导 0 在 C 整型常量中表示八进制。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "写出这段代码的十进制输出。",
+      "code": "int n = 0x12 + 010;\nprintf(\"%d\", n);",
+      "options": [
+        "20",
+        "22",
+        "28",
+        "26"
+      ],
+      "answer": "D",
+      "hint": "先分别识别两个常量的进制。",
+      "why": "`0x12` 是十六进制的 18，`010` 是八进制的 8，和为 26。",
+      "mistakes": {
+        "A": "把第一个数当作十进制 12 了。",
+        "B": "两个常量都带有进制前缀，不能直接把数字部分当成十进制。",
+        "C": "第二个数是八进制的 10，十进制值是 8。"
+      }
+    }
+  },
+  {
+    "id": "lab-intro-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "expr",
+    "level": 1,
+    "trap": true,
+    "topic": "转义字符的实际输出",
+    "kind": "fill",
+    "prompt": "字符串中有几个字符？填出程序打印的数字。",
+    "code": "char s[] = \"A\\tB\";\nint n = (int)strlen(s);\nprintf(\"%d\", n);",
+    "answer": "3",
+    "hint": "只计字符串里的字符，不计制表后显示的空白列数。",
+    "why": "字符串中是 A、制表符、B 三个字符。`strlen` 不计算最后的空字符。",
+    "mistakes": {
+      "2": "制表符虽然不可见，也占一个字符。",
+      "4": "反斜杠和 t 构成一个制表符。strlen 也不统计末尾的空字符。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "这段代码会输出什么？",
+      "code": "char s[] = \"A\\\\tB\";\nprintf(\"%zu\", strlen(s));",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "2"
+      ],
+      "answer": "B",
+      "hint": "连续两个反斜杠先整体表示一个反斜杠。",
+      "why": "实际字符依次是 A、反斜杠、t、B。末尾空字符不计入长度，所以为 4。",
+      "mistakes": {
+        "A": "这一行先出现了转义后的反斜杠，后面的 t 不再构成制表符。",
+        "C": "把结尾空字符也计入了长度。",
+        "D": "中间除了 A 和 B 还有反斜杠和字母 t。"
+      }
+    }
+  },
+  {
+    "id": "lab-intro-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 2,
+    "trap": true,
+    "topic": "语句块与同名变量",
+    "kind": "fill",
+    "prompt": "写出连续打印的数字。",
+    "code": "int n = 2;\n{\n    int n = 5;\n    n += 1;\n    printf(\"%d\", n);\n}\nprintf(\"%d\", n);",
+    "answer": "62",
+    "hint": "先为内层和外层各画一个名为 n 的格子。",
+    "why": "内层局部变量遮住了外层的 `n`，并从 5 变为 6。离开语句块后用的是原来的 2。",
+    "mistakes": {
+      "52": "内层的 n 在第一次打印前已经加 1。",
+      "66": "内层声明了一个新的 n，外层的值仍保留着。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "写出连续打印的两位数字。",
+      "code": "int n = 2;\n{\n    n += 4;\n    int k = n - 1;\n    printf(\"%d\", k);\n}\nprintf(\"%d\", n);",
+      "answer": "56",
+      "hint": "块内声明了 k，有没有重新声明 n？",
+      "why": "块内只定义了 `k`。`n += 4` 改到外层变量，令它变为 6，`k` 是 5。",
+      "mistakes": {
+        "52": "这里没有新的 n，写入的 6 会保留到块外。"
+      }
+    }
+  },
+  {
+    "id": "lab-intro-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 2,
+    "trap": false,
+    "topic": "函数原型与返回值",
+    "kind": "choice",
+    "prompt": "函数定义可以放在 main 之后。已给出正确原型，下面程序的输出是什么？",
+    "code": "int twice(int);\nint main(void) {\n    int a = 3;\n    twice(a);\n    printf(\"%d\", a);\n    return 0;\n}\nint twice(int x) { return 2 * x; }",
+    "options": [
+      "3",
+      "6",
+      "9",
+      "编译失败"
+    ],
+    "answer": "A",
+    "hint": "检查函数的返回值有没有交给调用者保存。",
+    "why": "`twice(a)` 的确返回 6，但调用方没有使用返回值。实参 `a` 仍为 3。",
+    "mistakes": {
+      "B": "返回值没有赋给 a。",
+      "C": "没有将 a 和返回值相加。",
+      "D": "函数原型已声明参数和返回值，定义可以位于 main 后面。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "函数调用嵌套后，填出最终输出的整数。",
+      "code": "int next(int n) { return n + 2; }\nint main(void) {\n    int n = 3;\n    n = next(next(n));\n    printf(\"%d\", n);\n    return 0;\n}",
+      "answer": "7",
+      "hint": "从最里面的函数调用开始代入。",
+      "why": "内层把 3 变为 5，外层把 5 变为 7，最后才赋给 `n`。",
+      "mistakes": {
+        "3": "这次赋值语句使用了返回值。",
+        "5": "你只算了一层调用。"
+      }
+    }
+  },
+  {
+    "id": "lab-intro-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "function",
+    "level": 3,
+    "trap": true,
+    "topic": "作用域从声明处开始",
+    "kind": "fill",
+    "prompt": "按 C17 规则，三个输出语句依次打印什么？",
+    "code": "int a = 4;\n{\n    printf(\"%d\", a);\n    int a = 7;\n    printf(\"%d\", a);\n}\nprintf(\"%d\", a);",
+    "answer": "474",
+    "hint": "先标出内层声明的具体位置，再判断第一次使用 a 能看到哪一个定义。",
+    "why": "同名变量的作用域从声明符结束后开始。第一处还能看到外层的 4，第二处读到内层的 7，第三处回到外层的 4。",
+    "mistakes": {
+      "477": "离开块后，内层变量的作用域就结束了。",
+      "774": "进入大括号并不意味着后面的声明已经生效。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "填出输出的三位数字。",
+      "code": "int n = 3;\n{\n    int k = n + 1;\n    int n = k + 2;\n    printf(\"%d%d\", k, n);\n}\nprintf(\"%d\", n);",
+      "answer": "463",
+      "hint": "第一条初始化语句只看得到外层 n。",
+      "why": "先按外层的 3 算出 `k=4`，再声明内层 `n=6`。最后一处访问外层的 3。",
+      "mistakes": {
+        "466": "新声明的 n 只在内层作用域内可见。"
+      }
+    }
+  },
+  {
+    "id": "lab-macro-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "macro",
+    "level": 1,
+    "trap": false,
+    "topic": "符号常量替换",
+    "kind": "fill",
+    "prompt": "程序会打印什么？",
+    "code": "#define COUNT 4\nint sum = COUNT + COUNT;\nprintf(\"%d\", sum);",
+    "answer": "8",
+    "hint": "宏名在预处理阶段会换成它的定义。",
+    "why": "两个 `COUNT` 都展开成 4，因此 `sum=4+4`。",
+    "mistakes": {
+      "4": "表达式里出现了两处 COUNT，两处都会替换。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "常量名出现在双引号内外时，打印的完整内容是什么？",
+      "code": "#define COUNT 4\nprintf(\"COUNT=%d\", COUNT);",
+      "answer": "COUNT=4",
+      "hint": "先确定哪些记号实际参与宏替换。",
+      "why": "字符串字面量中的 COUNT 原样输出。逗号后的宏名才会替换成 4。",
+      "mistakes": {
+        "4=4": "预处理器不会进入字符串内部替换普通文字。"
+      }
+    }
+  },
+  {
+    "id": "lab-macro-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "macro",
+    "level": 1,
+    "trap": true,
+    "topic": "已定义与值为真",
+    "kind": "choice",
+    "prompt": "程序会输出哪个字符？",
+    "code": "#define FLAG 0\n#ifdef FLAG\nprintf(\"Y\");\n#else\nprintf(\"N\");\n#endif",
+    "options": [
+      "N",
+      "Y",
+      "0",
+      "没有输出"
+    ],
+    "answer": "B",
+    "hint": "`#ifdef` 检验宏的哪个属性？",
+    "why": "`FLAG` 虽然是 0，但宏已经定义，`#ifdef` 保留了上面的代码。",
+    "mistakes": {
+      "A": "把 #ifdef 当成了 #if。",
+      "C": "宏值只用于判断，没有被打印。",
+      "D": "两个条件分支中会保留一个。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "换一条预处理指令，输出哪个字符？",
+      "code": "#define FLAG 0\n#if FLAG\nprintf(\"Y\");\n#else\nprintf(\"N\");\n#endif",
+      "answer": "N",
+      "hint": "这次需要计算替换后的常量表达式。",
+      "why": "`#if FLAG` 展开为 `#if 0`，所以保留下方分支，打印 N。",
+      "mistakes": {
+        "Y": "#if 会求值，0 表示假。"
+      }
+    }
+  },
+  {
+    "id": "lab-macro-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "macro",
+    "level": 1,
+    "trap": false,
+    "topic": "取消宏定义",
+    "kind": "fill",
+    "prompt": "填入最终打印的整数。",
+    "code": "#define FEE 5\nint first = FEE;\n#undef FEE\n#define FEE 7\nprintf(\"%d\", first + FEE);",
+    "answer": "12",
+    "hint": "按源文件从上到下的次序展开。",
+    "why": "初始化 `first` 时宏已展开为 5。后面重新定义只影响后续的使用，所以结果是 12。",
+    "mistakes": {
+      "10": "第二次使用 FEE 时定义已经更新。",
+      "14": "重新定义宏不会回头改掉前面已经展开的内容。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "写出输出的数字。",
+      "code": "#define ENABLED 1\n#undef ENABLED\n#ifndef ENABLED\nprintf(\"2\");\n#else\nprintf(\"1\");\n#endif",
+      "answer": "2",
+      "hint": "`#ifndef` 在宏未定义时才成立。",
+      "why": "`#undef` 撤销了定义，之后 `#ifndef ENABLED` 成立。",
+      "mistakes": {
+        "1": "只看到了最开始的定义，漏掉了取消定义的指令。"
+      }
+    }
+  },
+  {
+    "id": "lab-macro-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "macro",
+    "level": 2,
+    "trap": true,
+    "topic": "函数式宏的括号",
+    "kind": "choice",
+    "prompt": "宏展开后，下面的表达式会得到哪个整数？",
+    "code": "#define SQR(x) (x*x)\nprintf(\"%d\", SQR(1+3));",
+    "options": [
+      "16",
+      "8",
+      "7",
+      "10"
+    ],
+    "answer": "C",
+    "hint": "不要先把参数 1+3 算完，先复制它的记号。",
+    "why": "展开为 `(1+3*1+3)`，乘法优先，结果为 7。",
+    "mistakes": {
+      "A": "如果宏体将每个 x 都单独括起，才是 16。",
+      "B": "宏体只有外层括号，内部乘法只作用于 3 和 1。",
+      "D": "代入的是两段完整的 1+3 展开文本。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把宏参数和宏体都加上括号后，填出整数结果。",
+      "code": "#define MUL(x,y) ((x)*(y))\nprintf(\"%d\", 24 / MUL(1+1, 2+1));",
+      "answer": "4",
+      "hint": "先写出带括号的替换结果。",
+      "why": "除数是 `((1+1)*(2+1))`，即 6，结果为 4。",
+      "mistakes": {
+        "36": "完整宏体有一对括号，不能把除法和两次乘法从左到右平铺。"
+      }
+    }
+  },
+  {
+    "id": "lab-macro-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "macro",
+    "level": 2,
+    "trap": false,
+    "topic": "多条件编译",
+    "kind": "fill",
+    "prompt": "写出保留下来的分支打印的值。",
+    "code": "#define N 7\n#define FAST 0\n#if defined(FAST) && N > 4\nprintf(\"1\");\n#elif FAST\nprintf(\"2\");\n#else\nprintf(\"3\");\n#endif",
+    "answer": "1",
+    "hint": "分别判断 defined(FAST) 和 N > 4。",
+    "why": "`defined(FAST)` 检查是否定义过，与值是否为 0 无关。两个条件都成立，输出 1。",
+    "mistakes": {
+      "2": "第一个成立的分支选定后，后续分支都被略去。",
+      "3": "FAST 虽然为 0，defined(FAST) 的值仍为 1。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "按题中定义，最后打印几？",
+      "code": "#define RATE 3\n#if RATE > 4\nprintf(\"4\");\n#elif RATE % 2\nprintf(\"2\");\n#else\nprintf(\"0\");\n#endif",
+      "answer": "2",
+      "hint": "预处理条件表达式也能使用整数余数运算。",
+      "why": "第一个条件不成立，第二个条件 `3 % 2` 为 1，选择中间分支。",
+      "mistakes": {
+        "0": "奇数除以 2 的余数为 1，条件非零时为真。"
+      }
+    }
+  },
+  {
+    "id": "lab-macro-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "macro",
+    "level": 2,
+    "trap": true,
+    "topic": "宏的展开时机",
+    "kind": "fill",
+    "prompt": "注意定义顺序，程序最终输出多少？",
+    "code": "#define N 2\n#define WIDTH (N + 1)\n#undef N\n#define N 5\nprintf(\"%d\", WIDTH);",
+    "answer": "6",
+    "hint": "定义 WIDTH 时只记录替换列表。看实际使用 WIDTH 时 N 的值。",
+    "why": "展开 `WIDTH` 得到 `(N+1)`，重新扫描时 N 使用当前定义 5，结果为 6。",
+    "mistakes": {
+      "3": "定义 WIDTH 时不会立即计算它的值。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "下面两个宏在不同位置使用。按顺序填出连续打印的两位数字。",
+      "code": "#define A 3\n#define B A\nprintf(\"%d\", B);\n#undef A\n#define A 8\nprintf(\"%d\", B);",
+      "answer": "38",
+      "hint": "两次出现 B 时分别进行替换。",
+      "why": "第一次 B 展开到 A 再到 3，第二次 A 已变为 8，打印 38。",
+      "mistakes": {
+        "33": "B 记录的是记号 A，不是固定的 3。",
+        "88": "后面的宏定义不会影响之前的源代码。"
+      }
+    }
+  },
+  {
+    "id": "lab-macro-07",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "macro",
+    "level": 3,
+    "trap": true,
+    "topic": "宏参数与函数调用",
+    "kind": "fill",
+    "prompt": "这里的两个自增位于不同语句，没有顺序歧义。填出三个连续的数字。",
+    "code": "#define KEEP(x) 9\nint n = 2;\nint a = KEEP(++n);\nprintf(\"%d\", n);\n++n;\nprintf(\"%d%d\", a, n);",
+    "answer": "293",
+    "hint": "看看参数 x 在替换列表里出现了几次。",
+    "why": "`KEEP(++n)` 整体展开成 9，`++n` 没有进入表达式。先打印 2，随后自增到 3，再打印 9 和 3。",
+    "mistakes": {
+      "394": "宏的参数没有出现在替换列表中，第一次 ++n 根本没有执行。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "宏变成普通函数后会打印哪两位数字？",
+      "code": "int keep(int x) { (void)x; return 9; }\nint main(void) {\n    int n = 2;\n    int a = keep(++n);\n    printf(\"%d%d\", n, a);\n    return 0;\n}",
+      "answer": "39",
+      "hint": "普通函数的实参在进入函数体前已经求值。",
+      "why": "`++n` 先把 n 改为 3，之后函数即使不使用这个形参也会返回 9，所以是 39。",
+      "mistakes": {
+        "29": "函数参数要先求值，这里与未使用参数的宏不同。"
+      }
+    }
+  },
+  {
+    "id": "lab-macro-08",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "macro",
+    "level": 3,
+    "trap": true,
+    "topic": "字符串化与二次展开",
+    "kind": "choice",
+    "prompt": "宏中的 `#` 把参数转换成字符串。下面会打印什么？",
+    "code": "#define N 12\n#define NAME(x) #x\nprintf(\"%s\", NAME(N));",
+    "options": [
+      "12",
+      "\"N\"",
+      "\"12\"",
+      "N"
+    ],
+    "answer": "D",
+    "hint": "参数紧邻 # 时，先考虑它写在源代码中的形式。",
+    "why": "`NAME(N)` 把记号 N 直接字符串化，得到 `\"N\"`。`%s` 输出内容时不显示界定用的双引号。",
+    "mistakes": {
+      "A": "直接字符串化不会先把 N 展开为 12。",
+      "B": "双引号只是源代码里的字符串边界。",
+      "C": "既没有先替换成 12，也不会输出双引号。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "多加一层宏后，打印的字符串内容是什么？不要写双引号。",
+      "code": "#define N 12\n#define NAME(x) #x\n#define EXPAND(x) NAME(x)\nprintf(\"%s\", EXPAND(N));",
+      "answer": "12",
+      "hint": "外层宏的形参没有紧邻 #，会先进行替换。",
+      "why": "`EXPAND(N)` 先变为 `NAME(12)`，内层再把 12 转换成字符串，屏幕上看到的是 12。",
+      "mistakes": {
+        "N": "先经过外层普通展开，进入字符串化步骤的已经是 12。"
+      }
+    }
+  },
+  {
+    "id": "more-expr-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "expr",
+    "level": 1,
+    "trap": true,
+    "topic": "整型常量的进制",
+    "kind": "choice",
+    "prompt": "这两个常量相加，屏幕上显示哪个十进制整数？",
+    "code": "int a = 010, b = 0x12;\nprintf(\"%d\", a + b);",
+    "options": [
+      "20",
+      "26",
+      "28",
+      "22"
+    ],
+    "answer": "B",
+    "hint": "先在两个常量下方分别标出它们的基数。",
+    "why": "`010` 是八进制的 10，值为 8。`0x12` 是十六进制的 12，值为 16 + 2 = 18。相加得到 26。",
+    "mistakes": {
+      "A": "20 来自 8 + 12。`0x12` 的高位权值是 16。",
+      "C": "28 来自 10 + 18。整数前面的 0 会改变基数。",
+      "D": "22 来自把两个常量都按十进制读取。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把两种进制的常量相减。写出输出的十进制整数。",
+      "code": "int limit = 0x20;\nint used = 012;\nprintf(\"%d\", limit - used);",
+      "answer": "22",
+      "hint": "把每一个常量展开成各位数字与位权的乘积。",
+      "why": "十六进制的 `0x20` 等于 32，八进制的 `012` 等于 10，故输出 32 − 10 = 22。",
+      "mistakes": {
+        "8": "两个前缀都会影响常量的值，不能直接拿 20 减 12。",
+        "10": "`0x20` 高位的 2 表示两个 16。",
+        "20": "把 `012` 当成十进制的 12 会多减 2。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "more-expr-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "expr",
+    "level": 1,
+    "trap": false,
+    "topic": "数字字符与整数",
+    "kind": "fill",
+    "prompt": "两位编号保存在两个字符中。按十进制组合后，屏幕上显示多少？",
+    "code": "char tens = '4', ones = '1';\nint n = (tens - '0') * 10 + (ones - '0');\nprintf(\"%d\", n);",
+    "answer": "41",
+    "hint": "区分字符所代表的数字和字符本身的编码。",
+    "why": "C 保证数字字符从 `'0'` 到 `'9'` 连续排列。两次相减分别得到 4 和 1，十位乘 10，结果为 41。",
+    "mistakes": {
+      "5": "两个数字处在不同的数位，十位还要乘 10。",
+      "14": "`tens` 对应十位，`ones` 对应个位。"
+    },
+    "numeric": true,
+    "variant": {
+      "kind": "choice",
+      "prompt": "要打印出学号的十位数字。执行下面的代码会看到什么？",
+      "code": "int number = 758;\nint digit = number / 10 % 10;\nprintf(\"%c\", '0' + digit);",
+      "options": [
+        "8",
+        "75",
+        "'5'",
+        "5"
+      ],
+      "answer": "D",
+      "hint": "从左到右处理两个同优先级的算术运算，再看格式符。",
+      "why": "整数除以 10 后得到 75，再对 10 取余得到 5。`'0' + 5` 表示字符 `5`，用 `%c` 只打印这个字符。",
+      "mistakes": {
+        "A": "8 是原数的个位，前面的除法已去掉它。",
+        "B": "75 是除法的结果，后面还有取余。",
+        "C": "单引号是源代码中写字符常量的标记，输出时不会出现。"
+      }
+    }
+  },
+  {
+    "id": "more-expr-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "expr",
+    "level": 2,
+    "trap": true,
+    "topic": "负数的商和余数",
+    "kind": "choice",
+    "prompt": "按 C17 的整数运算规则，两个方括号中依次出现什么？",
+    "code": "int a = -17, b = 5;\nprintf(\"[%d][%d]\", a / b, a % b);",
+    "options": [
+      "[-3][-2]",
+      "[-4][3]",
+      "[-3][2]",
+      "[-4][-2]"
+    ],
+    "answer": "A",
+    "hint": "用“商 × 除数 + 余数 = 被除数”检查候选项。",
+    "why": "整数除法向零截断，−17 除以 5 的商是 −3。用被除数减去商与除数的乘积，余数为 −17 − (−3 × 5) = −2。",
+    "mistakes": {
+      "B": "向负无穷取整才会得到 −4。这里从 −3.4 向零截断。",
+      "C": "代回去得到 −15 + 2 = −13，无法还原被除数。",
+      "D": "商和余数代回去得到 −22，且商离零过远。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把负号移到除数上。写出最后输出的余数。",
+      "code": "int a = 23, b = -6;\nint r = a - (a / b) * b;\nprintf(\"%d\", r);",
+      "answer": "5",
+      "hint": "先算出整数商，再把它代回第二行。",
+      "why": "23 除以 −6 向零截断得到 −3。商与除数相乘得到 18，从 23 减掉 18，余数为 5。",
+      "mistakes": {
+        "3": "商的绝对值是 3，题目要的是余数。",
+        "-1": "商取为 −4 会得到 −1。C 的整数除法将商向零截断。",
+        "-5": "余数非零时，符号跟随被除数。本题的被除数是正的。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "more-expr-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "expr",
+    "level": 2,
+    "trap": false,
+    "topic": "右移与掩码取位",
+    "kind": "fill",
+    "prompt": "把从右数第 3 至第 5 位取出来。下面的程序输出哪个十进制数？最低位算第 1 位。",
+    "code": "unsigned int x = 0xB6u;\nunsigned int part = (x >> 2) & 7u;\nprintf(\"%u\", part);",
+    "answer": "5",
+    "hint": "把十六进制的两位分别写成四位二进制，再标出要保留的部分。",
+    "why": "`0xB6` 的低 8 位是 `10110110`。右移 2 位后得到 `101101`，与 `111` 按位与，只留下最低 3 位 `101`，即 5。",
+    "mistakes": {
+      "1": "掩码 7 对应二进制的 111，会保留 3 位。",
+      "6": "6 是原数最低 3 位的值，先完成右移。",
+      "45": "45 是右移后的结果，还需要用 7 取低 3 位。"
+    },
+    "numeric": true,
+    "variant": {
+      "kind": "choice",
+      "prompt": "现在先用掩码选出 3 位，再把它们移到最低位。输出多少？",
+      "code": "unsigned int x = 0x53u;\nunsigned int part = (x & 0x38u) >> 3;\nprintf(\"%u\", part);",
+      "options": [
+        "3",
+        "16",
+        "2",
+        "10"
+      ],
+      "answer": "C",
+      "hint": "把两个数的二进制位上下对齐，先算括号。",
+      "why": "`0x53` 是 `01010011`，`0x38` 是 `00111000`。按位与得到 `00010000`，右移 3 位成为 `10`，即十进制的 2。",
+      "mistakes": {
+        "A": "3 是原数最低 3 位。这里选取的是从右数第 4 至第 6 位。",
+        "B": "16 是按位与的中间结果，还要右移 3 位。",
+        "D": "10 是直接把 83 右移 3 位的结果，掩码已清除更高位。"
+      }
+    }
+  },
+  {
+    "id": "more-expr-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "expr",
+    "level": 3,
+    "trap": true,
+    "topic": "有符号数与无符号数混算",
+    "kind": "choice",
+    "prompt": "比较结果和加法结果用逗号隔开。下列哪项是实际输出？",
+    "code": "int offset = -1;\nunsigned int length = 2u;\nprintf(\"%d,%u\", offset < length, offset + length);",
+    "options": [
+      "1,1",
+      "0,3",
+      "1,3",
+      "0,1"
+    ],
+    "answer": "D",
+    "hint": "比较和加法各做一次通常算术转换，留意两个操作数的类型等级。",
+    "why": "`int` 和 `unsigned int` 等级相同，混算时 −1 转成 `UINT_MAX`。它比 2 大，所以比较得到 0。无符号加法按 `UINT_MAX + 1` 取模，`UINT_MAX + 2u` 得到 1。",
+    "mistakes": {
+      "A": "加法结果对了。比较前 −1 也要转成无符号数。",
+      "B": "比较结果正确。负数转无符号时按模转换，取绝对值会误算成 3。",
+      "C": "比较时漏掉了无符号转换，加法时又把 −1 当作了正 1。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "下列代码把计数器先减后加。按原格式写出两项输出，中间用英文逗号分隔。",
+      "code": "unsigned int left = 0u;\nleft -= 2u;\nprintf(\"%d,%u\", left > 0u, left + 5u);",
+      "answer": "1,3",
+      "hint": "在纸上把无符号数的取值范围画成一圈，从 0 向后退两步。",
+      "why": "`0u - 2u` 按无符号数的模数回绕，得到 `UINT_MAX - 1`，大于 0。再加 5 回绕到 3。",
+      "mistakes": {
+        "0,3": "减完后变量仍为无符号类型，回绕到一个很大的正数。",
+        "0,5": "无符号减法越过 0 会回绕，不会停在 0。",
+        "1,4": "从 0 退两步依次到 `UINT_MAX` 和 `UINT_MAX - 1`，再加 5。"
+      },
+      "accepts": [
+        "1，3",
+        "1, 3"
+      ]
+    }
+  },
+  {
+    "id": "more-expr-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "expr",
+    "level": 3,
+    "trap": true,
+    "topic": "复合赋值中的逐次类型转换",
+    "kind": "fill",
+    "prompt": "两次复合赋值都已完成。最终打印的整数是多少？",
+    "code": "int x = 7;\nx *= 0.5;\nx -= 1.25;\nprintf(\"%d\", x);",
+    "answer": "1",
+    "hint": "为每一行单独记录运算结果和写回变量以后的值。",
+    "why": "第一次乘法得到 3.5，写回 `int` 后为 3。第二次计算 3 − 1.25 = 1.75，再次向零截断得到 1。",
+    "mistakes": {
+      "2": "若把 3.5 保留到第二步，会算出 2.25。第一步的结果写回 `x` 时，小数部分已经丢掉。",
+      "3": "3 只记录了第一行复合赋值完成时的值。"
+    },
+    "numeric": true,
+    "variant": {
+      "kind": "choice",
+      "prompt": "变量初值改成负数。运行结果是哪一项？",
+      "code": "int x = -5;\nx += 1.5;\nx *= 1.5;\nprintf(\"%d\", x);",
+      "options": [
+        "-6",
+        "-4",
+        "-5",
+        "-3"
+      ],
+      "answer": "B",
+      "hint": "留意从负的小数转换成整数时，数值会靠近哪一边。",
+      "why": "第一次得到 −3.5，写回整数变量是 −3。用 −3 乘 1.5 得到 −4.5，再写回得到 −4。",
+      "mistakes": {
+        "A": "若第一步向下取整成 −4，才会在第二步算出 −6。",
+        "C": "若把 −3.5 留到第二行乘法，会得到 −5.25。第一步写回整数变量时已经截断。",
+        "D": "−3 是第一步的中间值，第二步的乘数仍为浮点数 1.5。"
+      }
+    }
+  },
+  {
+    "id": "more-io-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "io",
+    "level": 1,
+    "trap": true,
+    "topic": "整数输入的进制识别",
+    "kind": "choice",
+    "prompt": "两段输入文本完全相同。它们被读成哪两个数？",
+    "code": "int a, b;\nsscanf(\"010 010\", \"%d%i\", &a, &b);\nprintf(\"%d,%d\", a, b);",
+    "options": [
+      "8,8",
+      "10,10",
+      "10,8",
+      "8,10"
+    ],
+    "answer": "C",
+    "hint": "留意读入两个整数时使用的转换说明有何不同。",
+    "why": "输入格式中的 `%d` 始终按十进制读，第一段的值是 10。`%i` 会识别进制前缀，第二段以 0 开头，按八进制读成 8。",
+    "mistakes": {
+      "A": "只有第二次转换会按前缀识别八进制。",
+      "B": "`%i` 读取 010 时会识别开头的 0。",
+      "D": "两种输入转换的作用正好写反了。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "前一项用 `%i` 读取，后一项只取一个字符。写出完整输出。",
+      "code": "int n;\nchar mark;\nsscanf(\"0x1B!\", \"%i%c\", &n, &mark);\nprintf(\"%d%c\", n, mark);",
+      "answer": "27!",
+      "hint": "找出哪些字符还能构成合法的十六进制整数。",
+      "why": "`%i` 识别 `0x`，继续读取 `1B`，其值为 16 + 11 = 27。在感叹号前停止，后面的 `%c` 读到 `!`。",
+      "mistakes": {
+        "27": "最后的 `%c` 还打印了紧随数字的感叹号。",
+        "0x": "把 `%i` 当作 `%d` 才会只读取前面的 0。",
+        "1B": "字母 B 也是十六进制数字，和 1 一起属于第一项。"
+      }
+    }
+  },
+  {
+    "id": "more-io-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "io",
+    "level": 1,
+    "trap": false,
+    "topic": "百分号和输出字符数",
+    "kind": "fill",
+    "prompt": "假设输出成功。两个 `printf` 连在一起会打印什么？",
+    "code": "int count = printf(\"fee=%%\");\nprintf(\"|%d\", count);",
+    "answer": "fee=%|5",
+    "hint": "把第一行屏幕上能看见的字符逐个数一遍。",
+    "why": "`%%` 输出一个百分号。第一行依次打印 f、e、e、等号、百分号，共 5 个字符。第二行接着打印竖线和 5。",
+    "mistakes": {
+      "fee=%%|6": "格式串中的两个百分号共同表示一个字面百分号。",
+      "fee=%|6": "返回值只统计实际输出的字符，不计结尾的空字符。",
+      "fee=%|7": "计算 `count` 时还没运行第二个 `printf`。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "假设输出成功。格式中又加入了一个整数转换，完整输出是哪一项？",
+      "code": "int n = printf(\"ID=%d%%\", 42);\nprintf(\"|%d\", n);",
+      "options": [
+        "ID=42%|6",
+        "ID=42%%|7",
+        "ID=42%|7",
+        "ID=42%|2"
+      ],
+      "answer": "A",
+      "hint": "把数字转换成可见文本，再统计各部分的长度。",
+      "why": "`ID=` 占 3 个字符，42 占 2 个字符，`%%` 打印 1 个百分号，共 6 个字符。第二次调用输出 `|6`。",
+      "mistakes": {
+        "B": "`%%` 只打印一个百分号，因此长度也少一个。",
+        "C": "计数针对实际输出，既不算格式串里的多余百分号，也不算结束符。",
+        "D": "2 只是数字的长度，格式中的普通字符也要计入。"
+      }
+    }
+  },
+  {
+    "id": "more-io-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "io",
+    "level": 2,
+    "trap": false,
+    "topic": "输入字段宽度与剩余字符",
+    "kind": "choice",
+    "prompt": "同一串连续数字分给两个变量。下面会输出什么？",
+    "code": "int a, b;\nchar tag;\nsscanf(\"4821B\", \"%2d%d%c\", &a, &b, &tag);\nprintf(\"%d/%d/%c\", a, b, tag);",
+    "options": [
+      "4/821/B",
+      "48/21/B",
+      "48/2/1",
+      "4/8/2"
+    ],
+    "answer": "B",
+    "hint": "在原输入上标出第一次转换最远能读到哪里。",
+    "why": "`%2d` 最多消耗两个字符，先读走 48。第二个 `%d` 一直读到字母前，取得 21。剩下的 B 交给 `%c`。",
+    "mistakes": {
+      "A": "第一个转换可以读两位，第二个数字 8 仍符合要求。",
+      "C": "第二个 `%d` 没有限制宽度，会继续读完 21。",
+      "D": "`%d` 可以一次读入多位数字，只有最后的 `%c` 默认读一个字符。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "加上负号并换一个字段宽度。写出程序打印的完整内容。",
+      "code": "int a, b;\nchar tag;\nsscanf(\"-384Q\", \"%3d%d%c\", &a, &b, &tag);\nprintf(\"%d/%d/%c\", a, b, tag);",
+      "answer": "-38/4/Q",
+      "hint": "用格子逐个标出输入字符，留意负号所在的位置。",
+      "why": "第一项的宽度是 3，负号、3、8 各占一个位置，读成 −38。第二项读到 4，最后一项读到 Q。",
+      "mistakes": {
+        "-384/0/Q": "字段宽度把符号也算进去，第一项读不到 4。",
+        "-3/84/Q": "负号只占一个位置，第一项还能再读两个数字。",
+        "38/4/Q": "负号既占位置，也会影响读入的数值。"
+      }
+    }
+  },
+  {
+    "id": "more-io-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "io",
+    "level": 2,
+    "trap": true,
+    "topic": "抑制赋值与匹配失败",
+    "kind": "fill",
+    "prompt": "格式串需要读两项成绩，第二项却出现了字母。写出完整输出，保留两个斜杠。",
+    "code": "int a = 40, b = 50;\nint n = sscanf(\"9:7-X\", \"%*d:%d-%d\", &a, &b);\nprintf(\"%d/%d/%d\", n, a, b);",
+    "answer": "1/7/50",
+    "hint": "分别记录哪些内容被读走、哪些变量真正被赋了新值。",
+    "why": "`%*d` 读走 9，不写入变量。冒号匹配后，7 赋给 `a`。接着匹配连字符，X 无法按十进制整数读取，`b` 保持 50。只有一次赋值成功，返回 1。",
+    "mistakes": {
+      "2/7/50": "被星号抑制的转换不会增加成功赋值的计数。",
+      "1/7/0": "读取失败不会自动把 `b` 清零。",
+      "0/40/50": "后一次转换失败不会撤销已经完成的赋值。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "输入中的分隔符与格式串不同，输出是哪一项？",
+      "code": "int x = 2, y = 8;\nint n = sscanf(\"15;40\", \"%d,%d\", &x, &y);\nprintf(\"%d/%d/%d\", n, x, y);",
+      "options": [
+        "2/15/40",
+        "0/2/8",
+        "1/15/40",
+        "1/15/8"
+      ],
+      "answer": "D",
+      "hint": "逐个对照转换说明之间的普通字符。",
+      "why": "第一项把 15 写入 `x`。格式串接着要求逗号，实际遇到分号，匹配立即停止。只完成一次赋值，`y` 仍为 8。",
+      "mistakes": {
+        "A": "格式串中的逗号只能匹配逗号，无法越过分号继续读取。",
+        "B": "分号出现之前，第一项的赋值已经成功。",
+        "C": "要把 40 写入 `y`，必须执行到最后一个 `%d`。当前格式在分隔符处就停了。"
+      }
+    }
+  },
+  {
+    "id": "more-io-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "io",
+    "level": 3,
+    "trap": true,
+    "topic": "缓冲区容量与 snprintf 返回值",
+    "kind": "choice",
+    "prompt": "按 C17 规则，假设格式化成功。缓冲区装不下全部内容时，最终输出什么？",
+    "code": "char out[5];\nint n = snprintf(out, sizeof out, \"S-%d\", 1234);\nprintf(\"%s/%d\", out, n);",
+    "options": [
+      "S-12/4",
+      "S-123/6",
+      "S-12/6",
+      "S-12/7"
+    ],
+    "answer": "C",
+    "hint": "分别算出完整文本的长度和缓冲区能容纳的可见字符数。",
+    "why": "完整文本 `S-1234` 有 6 个字符。5 个字节的数组留一个字节给 `\\0`，实际只存 `S-12`。`snprintf` 返回完整文本本来需要输出的 6 个字符。",
+    "mistakes": {
+      "A": "4 是实际留下的可见字符数，不能代替 `snprintf` 的返回值。",
+      "B": "存 5 个可见字符还要多一个字节放结束符。",
+      "D": "返回值不包括字符串结束符。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "先估算长度，再分配存储。按 C17 规则，假设格式化成功，`printf` 会显示哪个整数？",
+      "code": "int n = snprintf(NULL, 0, \"p=%d;ok\", -27);\nprintf(\"%d\", n);",
+      "answer": "8",
+      "hint": "试着在纸上完整写出本来要生成的文本，包括符号和标点。",
+      "why": "当容量为 0 时允许目标指针为空，`snprintf` 只计算所需的可见字符数。`p=` 占 2 个，`-27` 占 3 个，`;ok` 占 3 个，合计 8。",
+      "mistakes": {
+        "0": "容量为 0 使函数不写入字符，但仍会计算完整输出长度。",
+        "7": "负号也是输出字符，要和两位数字一起计数。",
+        "9": "9 是存成完整 C 字符串所需的容量，返回值不含 `\\0`。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "more-io-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "io",
+    "level": 3,
+    "trap": true,
+    "topic": "扫描字符集与分隔符",
+    "kind": "fill",
+    "prompt": "用扫描字符集读取含空格的代号。写出完整输出，包括方括号与空格。",
+    "code": "char name[6] = \"\";\nint n = 0;\nint k = sscanf(\"AB 12/9\", \"%5[^/]/%d\", name, &n);\nprintf(\"%d[%s]%d\", k, name, n);",
+    "answer": "2[AB 12]9",
+    "hint": "对照字符集的终止条件与最大宽度，判断斜杠由哪一部分处理。",
+    "why": "`%5[^/]` 最多取 5 个非斜杠字符，空格也符合条件，所以得到 `AB 12`。格式中的斜杠随后匹配输入的斜杠，`%d` 成功读到 9，总计两次赋值。",
+    "mistakes": {
+      "1[AB]0": "这里没有使用遇到空白就结束的 `%s`。空格符合这个字符集。",
+      "2[AB12]9": "匹配到的空格会原样留在数组里。",
+      "3[AB 12]9": "匹配分隔符不会给任何变量赋值。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "把第一项改成只收数字字符，并限制宽度。屏幕上会出现什么？",
+      "code": "char code[4] = \"\";\nint value = 6;\nint k = sscanf(\"1234:8\", \"%3[0123456789]:%d\",\n               code, &value);\nprintf(\"%d[%s]%d\", k, code, value);",
+      "options": [
+        "1[123]6",
+        "2[123]8",
+        "2[1234]8",
+        "0[]6"
+      ],
+      "answer": "A",
+      "hint": "第一项达到宽度后，查看还没读到的第一个字符。",
+      "why": "字符集匹配前三个数字后已达到宽度 3，`code` 中是 `123` 和结束符。下一字符为 4，无法与格式要求的冒号匹配。只完成第一次赋值，`value` 保持 6。",
+      "mistakes": {
+        "B": "达到宽度后剩下的 4 不会被自动跳过。",
+        "C": "宽度 3 限制了可写入的数字个数，数组还要留一个位置给结束符。",
+        "D": "第一个字符 1 就在允许的集合内，第一次转换能成功。"
+      }
+    }
+  },
+  {
+    "id": "more-flow-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "flow",
+    "level": 1,
+    "trap": true,
+    "topic": "独立判断与互斥分支",
+    "kind": "fill",
+    "prompt": "两个判断都可能修改同一个分数。程序最终打印多少？",
+    "code": "int score = 58;\nif (score < 60)\n    score += 5;\nif (score >= 60)\n    score += 2;\nelse\n    score = 0;\nprintf(\"%d\", score);",
+    "answer": "65",
+    "hint": "把分数写在每个判断旁，检查第二次判断时变量有没有变化。",
+    "why": "第一次判断成立，分数增加到 63。第二个 `if` 是独立判断，使用更新后的 63，再加 2 得到 65，跳过它的 `else`。",
+    "mistakes": {
+      "0": "第二次判断时分数已经是 63，不会走到 `else`。",
+      "60": "先执行的是补 5 分的语句。",
+      "63": "第二个 `if` 独立执行，不能在第一次加分后就停止。"
+    },
+    "numeric": true,
+    "variant": {
+      "kind": "choice",
+      "prompt": "改成一条 `if` 与 `else if` 组成的分支链。最后输出多少？",
+      "code": "int score = 57;\nif (score < 60)\n    score += 6;\nelse if (score >= 60)\n    score += 2;\nelse\n    score = 0;\nprintf(\"%d\", score);",
+      "options": [
+        "65",
+        "0",
+        "63",
+        "57"
+      ],
+      "answer": "C",
+      "hint": "定位第一个成立的分支，再看它与下一条判断是怎样连接的。",
+      "why": "57 小于 60，执行第一条分支，把分数改为 63。后面的 `else if` 和 `else` 属于同一条分支链，本次均跳过。",
+      "mistakes": {
+        "A": "第二次加 2 需要先进入 `else if`，而第一条分支已经被选中。",
+        "B": "最前面的条件成立，最后的 `else` 不会执行。",
+        "D": "执行第一条分支会改变分数。"
+      }
+    }
+  },
+  {
+    "id": "more-flow-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "flow",
+    "level": 1,
+    "trap": false,
+    "topic": "循环的首次条件检查",
+    "kind": "choice",
+    "prompt": "初始值已经超过上限。两种循环分别执行后，屏幕上显示什么？",
+    "code": "int a = 5, b = 5;\nwhile (a < 5) {\n    a += 2;\n}\ndo {\n    b += 2;\n} while (b < 5);\nprintf(\"%d/%d\", a, b);",
+    "options": [
+      "5/7",
+      "7/7",
+      "5/5",
+      "7/5"
+    ],
+    "answer": "A",
+    "hint": "分别找出两段循环第一次检查条件的时机。",
+    "why": "`while` 先检查 `5 < 5`，条件为假，`a` 保持 5。`do` 先把 `b` 加到 7，再检查条件，随后退出。",
+    "mistakes": {
+      "B": "第一段进入循环体前就会检查条件，`a` 不会增加。",
+      "C": "第二段要先运行一次循环体才会判断条件。",
+      "D": "两类循环第一次检查条件的时机刚好写反了。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把条件放在循环体末尾。最后打印的是循环体的执行次数，写出这个整数。",
+      "code": "int x = 7, count = 0;\ndo {\n    x -= 3;\n    ++count;\n} while (x >= 1);\nprintf(\"%d\", count);",
+      "answer": "3",
+      "hint": "每执行一次减法，再用变化后的 `x` 检查条件。",
+      "why": "三次减法后 `x` 依次为 4、1、−2。等于 1 时条件仍然成立，因此还要再执行一次，最终计数为 3。",
+      "mistakes": {
+        "2": "条件包含等号，`x` 等于 1 时还会进入下一轮。",
+        "4": "初始值 7 对应循环开始之前，还没有执行减法。",
+        "-2": "−2 是结束时 `x` 的值，输出变量是 `count`。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "more-flow-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "flow",
+    "level": 2,
+    "trap": false,
+    "topic": "for 循环中的双下标",
+    "kind": "fill",
+    "prompt": "两个下标向中间靠近，每轮把它们的间距累加。最后打印多少？",
+    "code": "int sum = 0;\nfor (int lo = 1, hi = 6; lo < hi; ++lo, --hi) {\n    sum += hi - lo;\n}\nprintf(\"%d\", sum);",
+    "answer": "9",
+    "hint": "把每一轮开始时的 `lo` 和 `hi` 并排写下来。",
+    "why": "进入循环体时的下标对依次是 (1,6)、(2,5)、(3,4)，间距分别为 5、3、1。更新到 (4,3) 时退出，累加结果为 9。",
+    "mistakes": {
+      "3": "3 是循环次数，累加的是每轮的间距。",
+      "8": "当下标为 3 和 4 时，条件仍成立，最后的间距 1 也要累加。",
+      "15": "每轮 `lo` 增加且 `hi` 减少，间距一次会缩小 2。"
+    },
+    "numeric": true,
+    "variant": {
+      "kind": "choice",
+      "prompt": "这次共有 5 个位置，两个下标重合时也允许执行循环体。结果是哪一项？",
+      "code": "int count = 0, sum = 0;\nfor (int i = 0, j = 4; i <= j; i++, j--) {\n    ++count;\n    sum += i + j;\n}\nprintf(\"%d/%d\", count, sum);",
+      "options": [
+        "2/8",
+        "3/10",
+        "5/20",
+        "3/12"
+      ],
+      "answer": "D",
+      "hint": "先确定下标重合时加的是什么量。",
+      "why": "三轮下标分别是 (0,4)、(1,3)、(2,2)。每一轮的 `i + j` 都是 4，包括最后一次重合，故计数为 3，和为 12。",
+      "mistakes": {
+        "A": "条件允许 `i == j`，还需执行重合的那一轮。",
+        "B": "重合时仍计算 `2 + 2`，不会把相同的下标自动去重。",
+        "C": "右侧下标也在变化，两个下标交错后就结束。"
+      }
+    }
+  },
+  {
+    "id": "more-flow-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "flow",
+    "level": 2,
+    "trap": false,
+    "topic": "嵌套循环与三角区域",
+    "kind": "choice",
+    "prompt": "用行号和列号枚举一张表中主对角线下方的位置。最后打印哪个数？",
+    "code": "int cells = 0;\nfor (int row = 1; row <= 5; ++row) {\n    for (int col = 1; col < row; ++col)\n        ++cells;\n}\nprintf(\"%d\", cells);",
+    "options": [
+      "15",
+      "10",
+      "20",
+      "5"
+    ],
+    "answer": "B",
+    "hint": "单独数第 1 行和第 2 行，再找每行位置数的规律。",
+    "why": "第 1 行没有列满足 `col < row`。后四行分别有 1、2、3、4 个位置，合计 10。",
+    "mistakes": {
+      "A": "15 把对角线上的 5 个位置也算了进去。",
+      "C": "20 包含对角线两侧的位置，内层循环只枚举其中一侧。",
+      "D": "5 是外层循环次数，每一行进入内层的次数并不相同。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "改为从本行的对角线位置开始，每次跨两列。最终 `cells` 打印多少？",
+      "code": "int cells = 0;\nfor (int row = 1; row <= 5; ++row) {\n    for (int col = row; col <= 5; col += 2)\n        ++cells;\n}\nprintf(\"%d\", cells);",
+      "answer": "9",
+      "hint": "每行先写出第一个列号，再按步长列出后续列号。",
+      "why": "第 1 行访问 1、3、5，第 2 行访问 2、4，第 3 行访问 3、5，最后两行各访问一个位置。计数为 3 + 2 + 2 + 1 + 1 = 9。",
+      "mistakes": {
+        "4": "每一行都从 `col = row` 开始，对角线本身也有 5 个位置。",
+        "6": "上界是 `<= 5`，列号正好为 5 时仍要计算。",
+        "15": "每一轮列号增加 2，不会逐列访问。"
+      },
+      "numeric": true
+    }
+  },
+  {
+    "id": "more-flow-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "flow",
+    "level": 3,
+    "trap": true,
+    "topic": "内层 break 的作用范围",
+    "kind": "fill",
+    "prompt": "程序逐行查找第一个能整除行号的数。写出拼在一起的完整数字串。",
+    "code": "for (int i = 4; i <= 8; ++i) {\n    for (int j = 2; j <= i; ++j) {\n        if (i % j == 0) {\n            printf(\"%d\", j);\n            break;\n        }\n    }\n}",
+    "answer": "25272",
+    "hint": "在一行找到满足条件的 `j` 后，想清楚下一次开始的是哪一层循环。",
+    "why": "4、5、6、7、8 从 2 开始找到的第一个约数分别为 2、5、2、7、2。每次 `break` 只退出内层，外层继续处理下一个数，数字紧挨着打印。",
+    "mistakes": {
+      "2": "第一次 `break` 结束的是查找 4 的约数的内层循环。",
+      "222": "质数也要查到它自己，5 和 7 都能触发打印。",
+      "45678": "每一行从 2 开始找，合数会先遇到更小的约数。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "内层遇到第一个约数就停，打印移到内层结束之后。现在输出什么？",
+      "code": "for (int i = 5; i <= 9; ++i) {\n    int tries = 0;\n    for (int j = 2; j < i; ++j) {\n        ++tries;\n        if (i % j == 0) break;\n    }\n    printf(\"%d\", tries);\n}",
+      "options": [
+        "31412",
+        "41512",
+        "31512",
+        "31511"
+      ],
+      "answer": "C",
+      "hint": "按行单独记录尝试次数。注意最后一次被 `break` 打断时，计数语句已经执行到哪里。",
+      "why": "5 试 2、3、4，共 3 次。6 只试 2。7 试 2 到 6，共 5 次。8 只试 2。9 先试 2 再试 3，共 2 次。因此依次打印 3、1、5、1、2。",
+      "mistakes": {
+        "A": "当 `i` 为 7 时从 2 试到 6，含首尾共 5 次。",
+        "B": "内层要求 `j < i`，5 不用试除以自己。",
+        "D": "`i` 为 9 时，2 失败后还要试一次 3，这次也会执行 `++tries`。"
+      }
+    }
+  },
+  {
+    "id": "more-flow-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "flow",
+    "level": 3,
+    "trap": true,
+    "topic": "辗转相除与循环状态",
+    "kind": "choice",
+    "prompt": "程序用辗转相除法求最大公约数，同时统计取余次数。运行结果是什么？",
+    "code": "int a = 48, b = 18, steps = 0;\nwhile (b != 0) {\n    int r = a % b;\n    a = b;\n    b = r;\n    ++steps;\n}\nprintf(\"%d/%d\", a, steps);",
+    "options": [
+      "6/2",
+      "0/3",
+      "12/2",
+      "6/3"
+    ],
+    "answer": "D",
+    "hint": "一行写一轮，用旧的 `a`、`b` 算出余数后再更新二者。",
+    "why": "每轮结束后的数对依次为 (18,12)、(12,6)、(6,0)。第三次得到 0 的取余也执行了计数语句，退出时 `a` 为 6。",
+    "mistakes": {
+      "A": "第三次取余使 `b` 变成 0，这次也计入 `steps`。",
+      "B": "退出条件要求 `b` 为 0，打印的第一项却是 `a`。",
+      "C": "第二轮结束时 `b` 为 6，循环还要再执行一次。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "把初始的较小数放在前面。写出最大公约数和取余次数，保留中间的斜杠。",
+      "code": "int a = 14, b = 35, steps = 0;\nwhile (b != 0) {\n    int r = a % b;\n    a = b;\n    b = r;\n    ++steps;\n}\nprintf(\"%d/%d\", a, steps);",
+      "answer": "7/3",
+      "hint": "第一轮的被除数小于除数，先单算这一轮的余数。",
+      "why": "`14 % 35` 等于 14，所以第一轮后变成 (35,14)。之后依次得到 (14,7) 和 (7,0)，共取余 3 次，结果是 7。",
+      "mistakes": {
+        "7/2": "程序没有预先把两个数排好序，第一轮交换位置也用了一次取余。",
+        "14/1": "14 除以 35 的商为 0，余数仍为 14。",
+        "0/3": "最后变成 0 的变量是 `b`，打印的第一项是 `a`。"
+      }
+    }
+  },
+  {
+    "id": "more-file-01",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "file",
+    "level": 1,
+    "trap": false,
+    "topic": "文件流的顺序读取与复位",
+    "kind": "choice",
+    "prompt": "`fp` 从头读取只含 `WXYZ` 的二进制文件。读操作正常，下面会输出什么？",
+    "code": "int a = fgetc(fp);\nint b = fgetc(fp);\nprintf(\"%c%c\", b, a);",
+    "options": [
+      "XW",
+      "WX",
+      "WW",
+      "YX"
+    ],
+    "answer": "A",
+    "hint": "先写下两个变量接收的值，最后再看打印时的实参顺序。",
+    "why": "第一次调用取走 W，第二次从下一位置取到 X。输出时先打印 `b`，再打印 `a`，所以得到 `XW`。",
+    "mistakes": {
+      "B": "WX 是读取顺序，最后一行把两个变量交换了位置。",
+      "C": "第一次读取后文件位置前进，不会连续两次都读到 W。",
+      "D": "开始时位于第一个字节，第一次调用直接取得 W。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "`fp` 从头读取只含 `ABCD` 的二进制文件。所有操作正常。写出两次打印连起来的两个字符。",
+      "code": "fgetc(fp);\nprintf(\"%c\", fgetc(fp));\nrewind(fp);\nprintf(\"%c\", fgetc(fp));",
+      "answer": "BA",
+      "hint": "丢弃一次读取的返回值，也要记录文件位置的变化。",
+      "why": "第一行读走 A，第二行取到并打印 B。`rewind` 让文件位置回到开头，最后一次读取又得到 A。",
+      "mistakes": {
+        "BC": "执行 `rewind` 后，读取从文件开头重新开始。",
+        "AA": "第一行虽然没保存返回值，但已经取走了 A。",
+        "AB": "复位发生在两次打印之间，只有第二次打印从文件开头读取。"
+      }
+    }
+  },
+  {
+    "id": "more-file-02",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "file",
+    "level": 1,
+    "trap": false,
+    "topic": "fgets 对换行符的处理",
+    "kind": "fill",
+    "prompt": "`fp` 指向文本文件开头。第一行是 `cat`，第二行是 `dog`，每行末尾都有一个换行符。读取正常，最后打印什么？",
+    "code": "char line[12];\nfgets(line, sizeof line, fp);\nint next = fgetc(fp);\nprintf(\"%zu/%c\", strlen(line), next);",
+    "answer": "4/d",
+    "hint": "同时考虑换行符是否进入数组，以及文件位置是否跨过它。",
+    "why": "数组足够大，`fgets` 把 c、a、t 和换行符存入数组，再补 `\\0`。`strlen` 在 `\\0` 处停止，前面的 4 个字符都被计入。下一次读到第二行的 d。",
+    "mistakes": {
+      "3/d": "`fgets` 取走换行符时也会把它存进数组，`strlen` 会计入它。",
+      "5/d": "字符串结尾的 `\\0` 不计入 `strlen`。",
+      "4/c": "读取完第一行后文件位置已移到第二行的开头。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "`fp` 从头读取文本文件，首行含 `cat` 和行末换行符，下一行以 d 开头。读取正常，改用较小的数组后会输出什么？",
+      "code": "char line[4];\nfgets(line, sizeof line, fp);\nint ch = fgetc(fp);\nprintf(\"%zu/%d\", strlen(line), ch == '\\n');",
+      "options": [
+        "4/0",
+        "3/1",
+        "3/0",
+        "4/1"
+      ],
+      "answer": "B",
+      "hint": "看看读完三个字母时，数组里还剩几个位置，最后一个位置要放什么。",
+      "why": "数组长度为 4，读完 cat 后只剩放 `\\0` 的位置，换行符仍留在输入流。`strlen` 得到 3，`fgetc` 读出换行符，比较结果为 1。",
+      "mistakes": {
+        "A": "若要连换行符一起存入数组，还要有第 5 个位置存结束符。",
+        "C": "`fgets` 在达到容量限制时停止，没有额外吞掉换行符。",
+        "D": "若已经把换行符算入字符串，下一次读取就不能再取到同一个换行符。"
+      }
+    }
+  },
+  {
+    "id": "more-file-03",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "file",
+    "level": 2,
+    "trap": true,
+    "topic": "读到末字节与遇到文件末尾",
+    "kind": "choice",
+    "prompt": "`fp` 指向恰好含一个字节 `K` 的二进制文件开头，初始标志均清零，全程无读取错误。输出是什么？",
+    "code": "fgetc(fp);\nint first = feof(fp) != 0;\nint c = fgetc(fp);\nprintf(\"%d/%d/%d\", first, c == EOF, feof(fp) != 0);",
+    "options": [
+      "1/1/1",
+      "0/0/1",
+      "0/1/0",
+      "0/1/1"
+    ],
+    "answer": "D",
+    "hint": "把“读到最后一个字节”和“尝试再读一个字节”分开记录。",
+    "why": "第一次读取成功取得 K，文件结束标志仍为 0。第二次尝试读时已无数据，返回 `EOF` 并设置结束标志，两个比较都得到 1。",
+    "mistakes": {
+      "A": "成功取到 K 的那次读取还没遇到取不到数据的情况。",
+      "B": "第二次无数据可读，且没有读取错误，返回值就是 `EOF`。",
+      "C": "第二次读取已经遇到文件末尾，此时 `feof` 为非零。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "`fp` 指向空的二进制输入文件，读取无错误。连续观察三次文件结束标志，按原格式写出结果。",
+      "code": "fgetc(fp);\nint a = feof(fp) != 0;\nclearerr(fp);\nint b = feof(fp) != 0;\nfgetc(fp);\nprintf(\"%d/%d/%d\", a, b, feof(fp) != 0);",
+      "answer": "1/0/1",
+      "hint": "在每次检查标志之前，标出上一次操作究竟改变了文件内容还是流的状态。",
+      "why": "第一次读空文件会设置结束标志，`a` 为 1。`clearerr` 清除该标志，`b` 为 0。文件依旧为空，再读时重新设置结束标志，最后一次比较得到 1。",
+      "mistakes": {
+        "1/1/1": "`clearerr` 同时清除错误标志和文件结束标志。",
+        "0/0/1": "文件一开始就是空的，第一次就已经读不到字节了。",
+        "1/0/0": "再次读取时仍处于文件末尾，会重新设置结束标志。"
+      }
+    }
+  },
+  {
+    "id": "more-file-04",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "file",
+    "level": 2,
+    "trap": true,
+    "topic": "ungetc 回退与重新定位",
+    "kind": "fill",
+    "prompt": "`fp` 从头读取恰好包含 `ABC` 的二进制文件，以下调用全部成功。写出输出的两个字符。",
+    "code": "fgetc(fp);\nungetc('X', fp);\nint a = fgetc(fp);\nint b = fgetc(fp);\nprintf(\"%c%c\", a, b);",
+    "answer": "XB",
+    "hint": "把回退的字符和文件中尚未读取的字符分别写下来。",
+    "why": "第一次读取消耗 A。`ungetc` 把 X 放在下一次输入的最前面，所以 `a` 取得 X。回退字符取完后，原来的后续输入从 B 继续，故打印 XB。",
+    "mistakes": {
+      "AB": "`ungetc` 的实参是 X，回退的字节可以与刚刚读出的 A 不同。",
+      "XA": "原来的 A 已被消耗。读完回退字符后，后续输入从 B 开始。",
+      "BC": "回退操作成功时，下一次读取优先取得 X。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "`fp` 从头读取只含 `ABC` 的二进制文件，所有操作成功。回退字符后立即复位，最后输出什么？",
+      "code": "fgetc(fp);\nungetc('X', fp);\nrewind(fp);\nint a = fgetc(fp);\nint b = fgetc(fp);\nprintf(\"%c%c\", a, b);",
+      "options": [
+        "XB",
+        "XA",
+        "AB",
+        "BC"
+      ],
+      "answer": "C",
+      "hint": "判断回退字符有没有真的写入文件，再考虑复位会保留哪些输入状态。",
+      "why": "`ungetc` 只改变接下来可读的内容，没有改写原文件。`rewind` 回到文件开头并丢弃回退的字符，接着依次读到 A、B。",
+      "mistakes": {
+        "A": "如果没有复位，下一次读取才会优先取回 X。",
+        "B": "重新定位会丢弃尚未取回的字符，X 不会排在原文件前面。",
+        "D": "复位之前已经读过 A，但复位后读取重新从 A 开始。"
+      }
+    }
+  },
+  {
+    "id": "more-file-05",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "file",
+    "level": 3,
+    "trap": true,
+    "topic": "fscanf 循环的停止位置",
+    "kind": "choice",
+    "prompt": "文本文件依次包含 `2 5 X 9` 和一个换行符，`fp` 在文件开头且读取无错误。程序如何输出？",
+    "code": "int n, sum = 0;\nwhile (fscanf(fp, \"%d\", &n) == 1)\n    sum += n;\nint next = fgetc(fp);\nprintf(\"%d/%c/%d\", sum, next, feof(fp) != 0);",
+    "options": [
+      "16/X/0",
+      "7/X/0",
+      "7/9/0",
+      "7/X/1"
+    ],
+    "answer": "B",
+    "hint": "区分整数转换失败和读到文件末尾，特别注意失败的那个字符去了哪里。",
+    "why": "前两次读到 2 和 5，和为 7。第三次 `%d` 跳过空格后遇到 X，匹配失败，X 留在流里。`fgetc` 取出它，文件中还有后续内容，结束标志为 0。",
+    "mistakes": {
+      "A": "遇到 X 时循环条件已经失败，程序不会继续累加 9。",
+      "C": "`%d` 无法用 X 开始一个整数，这个字符仍留给下一次读取。",
+      "D": "匹配失败没有触及文件末尾，后面还有空格和 9。"
+    },
+    "variant": {
+      "kind": "fill",
+      "prompt": "文本文件含 `2,5,8;9` 和行末换行符。`fp` 从头正常读取。按原格式写出两项输出。",
+      "code": "int n, sum = 0;\nwhile (fscanf(fp, \"%d,\", &n) == 1)\n    sum += n;\nint next = fgetc(fp);\nprintf(\"%d/%c\", sum, next);",
+      "answer": "15/;",
+      "hint": "第三个整数和后面的分隔符要分别判断。返回值统计的是哪一步完成的工作？",
+      "why": "前两轮读完 2 和 5 及其逗号。第三次先把 8 赋给 `n`，再发现分号不匹配，已成功赋值一次，仍返回 1，和变成 15。下一次 `%d` 在分号处失败，`fgetc` 取得这个分号。",
+      "mistakes": {
+        "7/;": "匹配逗号失败时，8 已经成功写入变量，这次返回值仍为 1。",
+        "15/9": "格式中的逗号匹配失败时不会取走分号。",
+        "24/;": "遇到分号后，下一轮连整数都无法读到，9 不会加进去。"
+      }
+    }
+  },
+  {
+    "id": "more-file-06",
+    "book": "专题练习",
+    "chapter": 0,
+    "group": "file",
+    "level": 3,
+    "trap": true,
+    "topic": "更新流的读写切换与覆盖",
+    "kind": "fill",
+    "prompt": "临时二进制文件创建成功，所有定位和读写均成功。写出最后打印的四个字符。",
+    "code": "FILE *fp = tmpfile();\nfputs(\"ABCD\", fp);\nrewind(fp);\nfgetc(fp);\nfseek(fp, 0L, SEEK_CUR);\nfputc('X', fp);\nrewind(fp);\nchar s[5] = {0};\nfread(s, 1, 4, fp);\nprintf(\"%s\", s);\nfclose(fp);",
+    "answer": "AXCD",
+    "hint": "画出四个字节的位置，把文件位置标在下一次将要读写的字节上。",
+    "why": "第一次复位后读走 A，位置指向 B。相对当前位置偏移 0 的 `fseek` 保持位置，并允许更新流从读切换到写。X 覆盖 B，重新从头读取四个字节即得 AXCD。",
+    "mistakes": {
+      "XBCD": "`SEEK_CUR` 的零偏移保持当前位置，读完 A 后已经离开文件开头。",
+      "AXBC": "普通更新流写入会覆盖原位置的字节，不会把后面的内容向后挪。",
+      "ABCD": "这次写入发生在文件中间，重新定位后会读到改动。"
+    },
+    "variant": {
+      "kind": "choice",
+      "prompt": "临时文件创建成功，所有定位和读写均成功。写完两次后从头读取四个字节，输出是什么？",
+      "code": "FILE *fp = tmpfile();\nfputs(\"PQRS\", fp);\nrewind(fp);\nchar pair[2];\nfread(pair, 1, 2, fp);\nfseek(fp, -1L, SEEK_CUR);\nfwrite(pair, 1, 2, fp);\nrewind(fp);\nchar s[5] = {0};\nfread(s, 1, 4, fp);\nprintf(\"%s\", s);\nfclose(fp);",
+      "options": [
+        "PPQS",
+        "PQPQ",
+        "PQRS",
+        "PPQR"
+      ],
+      "answer": "A",
+      "hint": "先记下两字节缓冲区保存的内容，再从读完后的位置向前退一个字节。",
+      "why": "`pair` 保存 P 和 Q。读取后位于偏移 2，向前退 1 字节到偏移 1。两字节写入依次覆盖原来的 Q、R，首尾 P、S 保持原样，得到 PPQS。",
+      "mistakes": {
+        "B": "要得到 PQPQ，写入需要从偏移 2 开始。程序先向前退了 1 字节。",
+        "C": "向前退 1 字节后从原来的 Q 开始写，新写入的 P 会覆盖它。",
+        "D": "写入会覆盖两个字节，原来的 R 被 Q 覆盖，最后的 S 留在原位。"
+      }
+    }
+  },
+  {
+    "id": "ptr-focus-03",
+    "group": "pointer",
+    "level": 2,
+    "trap": true,
+    "topic": "按行取矩阵元素",
+    "program": "fn-row-totals",
+    "kind": "multi",
+    "prompt": "以下哪些表达式的值为 12？",
+    "code": "int a[3][2] = {{3, 6}, {9, 12}, {15, 18}};\nint (*r)[2] = a + 1;",
+    "options": [
+      "r[0][1]",
+      "*(*r + 1)",
+      "**(r + 1)",
+      "r[-1][1]"
+    ],
+    "answer": "AB",
+    "hint": "把 r 看成以第二行为起点的行指针。",
+    "why": "r[0] 对应第二行，元素 1 为 12。*r 也是第二行，偏移一个整数后解引用得到 12。另两项分别取到 15 和 6。",
+    "variant": {
+      "kind": "multi",
+      "prompt": "下列哪些表达式能读到最末行首元素 7？",
+      "code": "int b[3][3] = {{1,2,3}, {4,5,6}, {7,8,9}};\nint (*p)[3] = b + 1;",
+      "options": [
+        "p[0][2]",
+        "**(p + 1)",
+        "p[1][0]",
+        "*p[1]"
+      ],
+      "answer": "BCD",
+      "hint": "区分行偏移和行内偏移。",
+      "why": "p + 1 指向末行，p[1] 在这里转换成末行首元素地址。三种解引用都得到 7。p[0][2] 仍在中间一行，得到 6。"
+    },
+    "book": "专题练习",
+    "chapter": 0
+  },
+  {
+    "id": "list-focus-08",
+    "group": "list",
+    "level": 2,
+    "trap": true,
+    "topic": "插入结点时保留后继",
+    "program": "list-code-06",
+    "kind": "multi",
+    "prompt": "结点值各不相同，初始链为 5 → 14 → 26，p 指向 14，s 是值为 19 的独立结点。执行后哪些描述正确？",
+    "code": "s->next = p->next;\np->next = s;",
+    "options": [
+      "p 仍指向 14",
+      "s 的后继是 26",
+      "p 的后继是 26",
+      "链长增加 1"
+    ],
+    "answer": "ABD",
+    "hint": "区分改变 p 和改变 p 指向的结点。",
+    "why": "先让 19 接上 26，再将 14 接到 19。p 本身没变，14 的直接后继已经换成 19。",
+    "variant": {
+      "kind": "multi",
+      "prompt": "初始链为 3 → 8，p 指向 3，s 是值为 6 的独立结点。交换两条语句的顺序，执行后哪些描述正确？",
+      "code": "p->next = s;\ns->next = p->next;",
+      "options": [
+        "p 的后继是 6",
+        "s 的后继是 8",
+        "s 的后继是自身",
+        "从 p 出发仍能遍历到 8"
+      ],
+      "answer": "AC",
+      "hint": "第二条语句使用的是更新后的 p->next。",
+      "why": "第一条已经把 p->next 改成 s，第二条等价于 s->next = s。由 3 出发会重复访问 6。"
+    },
+    "book": "专题练习",
+    "chapter": 0
+  },
+  {
+    "id": "list-focus-07",
+    "group": "list",
+    "level": 1,
+    "trap": true,
+    "topic": "跨过指定结点",
+    "program": "list-code-05",
+    "kind": "judge",
+    "prompt": "初始链为 4 → 8 → 16 → 32，p 指向 4。执行后从 4 出发，依次能访问到 4、16、32。",
+    "code": "p->next = p->next->next;",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": "A",
+    "hint": "先计算右侧的两个后继。",
+    "why": "第一个后继是 8，第二个是 16。赋值使 4 直接连接到 16，余下的链不变。",
+    "variant": {
+      "kind": "judge",
+      "prompt": "初始链为 1 → 3 → 5 → 7，p 指向 1。执行后从原表头出发将跳过 3。",
+      "code": "p = p->next;\np->next = p->next->next;",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "B",
+      "hint": "第一行只移动 p。",
+      "why": "p 先移到 3，再把 3 的后继改为 7，跳过的是 5。"
+    },
+    "book": "专题练习",
+    "chapter": 0
+  },
+  {
+    "id": "list-focus-03",
+    "group": "list",
+    "level": 2,
+    "trap": true,
+    "topic": "让头指针前移",
+    "program": "list-code-04",
+    "kind": "judge",
+    "prompt": "初始链为 2 → 4 → 6，调用 advance(head) 后，调用者的 head 已经指向 4。",
+    "code": "void advance(Node *h) {\n    h = h->next;\n}",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": "B",
+    "hint": "形参 h 只拿到原地址的副本。",
+    "why": "对局部变量 h 赋值不会写入调用者的 head，也没有改动任何结点。",
+    "variant": {
+      "kind": "judge",
+      "prompt": "初始链为 10 → 20 → 30，调用 advance(&head) 后，调用者的 head 指向 20。",
+      "code": "void advance(Node **link) {\n    *link = (*link)->next;\n}",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "A",
+      "hint": "找出 *link 代表的变量。",
+      "why": "link 指向调用者的 head，给 *link 赋值就是把 head 改到下一个结点。"
+    },
+    "book": "专题练习",
+    "chapter": 0
+  }
+]

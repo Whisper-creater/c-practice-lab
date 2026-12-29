@@ -1,0 +1,19 @@
+C Practice Lab / C 练习室
+Copyright 2026 Whisper-creater and contributors
+
+This project includes selected files from HKUDS/DeepTutor, licensed under
+the Apache License, Version 2.0.
+Copyright 2025 Data Intelligence Lab, The University of Hong Kong
+https://github.com/HKUDS/DeepTutor/tree/37d9d984683e014a17c01751baf391dbe2933eec
+
+The original web/lib and deeptutor files are under 03_代码/DeepTutor,
+alongside the upstream license. The offline scheduler in
+03_代码/网页/src/study.ts adapts scheduler.py for three review ratings.
+
+The Windows distribution bundles the Python embeddable runtime, Requests
+and its dependencies. Their license files are under runtime/. The web
+application includes React, CodeMirror, Lucide, Inter, JetBrains Mono and
+other libraries. See 03_代码/网页/第三方许可.txt in the distribution.
+The Clang WebAssembly worker includes notices for the compiler, linker,
+system headers and runtime libraries. See clang-THIRD-PARTY-NOTICES.md
+and the license block at the start of 运行环境/clang.js.

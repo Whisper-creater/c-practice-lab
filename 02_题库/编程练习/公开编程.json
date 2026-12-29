@@ -1,0 +1,2260 @@
+[
+  {
+    "id": "ptr-code-05",
+    "title": "用二级指针删除所有指定值结点",
+    "category": "指针专项",
+    "level": 3,
+    "keywords": [
+      "二级指针",
+      "双重指针",
+      "单链表",
+      "无哨兵",
+      "头指针",
+      "连续删除",
+      "按值删除",
+      "删除所有匹配结点",
+      "Node **",
+      "DeleteAll",
+      "link",
+      "next",
+      "free",
+      "linked list"
+    ],
+    "task": "补全 void DeleteAll(Node **head, int x)。主函数已按输入顺序建好无哨兵单链表，并用 DeleteAll(&head, x) 调用。用二级指针一次遍历，删除并释放所有 data 等于 x 的结点，保持其余结点的相对顺序。",
+    "input": "依次读入 n（0 ≤ n ≤ 100）、n 个结点值和待删值 x。结点值及 x 的绝对值均不超过 10000。",
+    "output": "按原顺序输出余下各值，数之间用一个空格分隔。若链表为空，输出 EMPTY。",
+    "en": "Complete void DeleteAll(Node **head, int x). The given main reads n (0 to 100), n values and x. All values and x are in [-10000, 10000]. It builds a singly linked list without a dummy node and calls DeleteAll(&head, x). Use a pointer to a pointer in one pass to unlink and free every node whose data equals x. Preserve the remaining order. The driver prints the remaining values separated by spaces, or EMPTY if none remain.",
+    "idea": "link 指向存放当前结点地址的指针变量。开始时它指向主函数的 head，保留结点 p 后改为指向 p 的 next 成员。删除 p 时，先将 p->next 写入 *link，再释放 p，留在原位置检查新接上的结点。",
+    "trap": "连续删除时不要移动 link。先改链再释放，释放后不能再读取 p->next。空表的停止条件是 *link == NULL。",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    int data;\n    struct Node *next;\n} Node;\n\nvoid DeleteList(Node *head) {\n    while (head != NULL) {\n        Node *old = head;\n        head = head->next;\n        free(old);\n    }\n}\n\nNode *ReadList(int n) {\n    Node *head = NULL, *tail = NULL;\n    for (int i = 0; i < n; ++i) {\n        Node *newp = malloc(sizeof *newp);\n        if (newp == NULL) {\n            DeleteList(head);\n            exit(EXIT_FAILURE);\n        }\n        scanf(\"%d\", &newp->data);\n        newp->next = NULL;\n        if (head == NULL)\n            head = newp;\n        else\n            tail->next = newp;\n        tail = newp;\n    }\n    return head;\n}\n\nvoid DeleteAll(Node **head, int x) {\n    Node **link = head;\n    while (*link != NULL) {\n        Node *p = *link;\n        if (p->data == x) {\n            *link = p->next;\n            free(p);\n        } else {\n            link = &p->next;\n        }\n    }\n}\n\nvoid Output(const Node *head) {\n    if (head == NULL) {\n        puts(\"EMPTY\");\n        return;\n    }\n    for (const Node *p = head; p != NULL; p = p->next) {\n        if (p != head) putchar(' ');\n        printf(\"%d\", p->data);\n    }\n    putchar('\\n');\n}\n\nint main(void) {\n    int n, x;\n    scanf(\"%d\", &n);\n    Node *head = ReadList(n);\n    scanf(\"%d\", &x);\n    DeleteAll(&head, x);\n    Output(head);\n    DeleteList(head);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "7\n2 4 4 1 4 5 4\n4\n",
+        "output": "2 1 5\n",
+        "tip": "删掉第一个 4 后，仍要检查接到 2 后面的另一个 4，表尾的 4 也要删除。"
+      },
+      {
+        "input": "1\n-8\n-8\n",
+        "output": "EMPTY\n",
+        "tip": "删除唯一结点后，主函数里的 head 应变成 NULL。"
+      },
+      {
+        "input": "6\n0 0 3 2 0 0\n0\n",
+        "output": "3 2\n",
+        "tip": "开头和结尾都有连续匹配项。开头通过头指针改链，结尾将最后保留结点的 next 置空。"
+      },
+      {
+        "input": "4\n7 7 7 7\n7\n",
+        "output": "EMPTY\n",
+        "tip": "每个结点都要释放，link 一直指向主函数的头指针。"
+      },
+      {
+        "input": "0\n3\n",
+        "output": "EMPTY\n",
+        "tip": "空表中 head 的地址有效，却没有首结点。先判断 *link 再访问 data。"
+      },
+      {
+        "input": "3\n-10000 0 10000\n9\n",
+        "output": "-10000 0 10000\n",
+        "tip": "没有匹配项时，只移动 link，保留全部结点及原顺序。"
+      },
+      {
+        "input": "5\n4 3 -1 8 6\n-1\n",
+        "output": "4 3 8 6\n",
+        "tip": "只删中间的一个结点时，3 的 next 应直接指向 8。"
+      },
+      {
+        "input": "1\n5\n0\n",
+        "output": "5\n",
+        "tip": "唯一结点未命中时，检查完它的 next 就应结束。"
+      }
+    ],
+    "focus": "DeleteAll",
+    "group": "pointer"
+  },
+  {
+    "id": "list-code-03",
+    "title": "修改首个匹配结点",
+    "category": "单链表",
+    "level": 2,
+    "keywords": [
+      "单链表",
+      "链表",
+      "linked list",
+      "查找",
+      "Search",
+      "修改",
+      "替换",
+      "data",
+      "结点指针",
+      "首个匹配"
+    ],
+    "task": "按输入顺序动态建立无哨兵单链表。在 Update 函数中用 Search 找到首个 data 等于 x 的结点，通过返回的指针把它的 data 改为 y。找不到就保持原表，所有 next 均保持不变。输出整表后释放所有结点。",
+    "input": "依次读入 n（0 ≤ n ≤ 100）、n 个结点值和两个整数 x、y。结点值、x、y 的绝对值均不超过 10000。",
+    "output": "按链表顺序输出修改后的全部数据，数之间用一个空格分隔。空表输出 EMPTY。",
+    "en": "Read n (0 to 100), n values, then x and y. All values, x and y are in [-10000, 10000]. Dynamically build a singly linked list in input order without a dummy node. Use Search to obtain the first node whose data equals x. Update only its data to y through the returned pointer. Leave the list unchanged if absent. Print the whole list on one line with spaces, or EMPTY if empty. Free all nodes.",
+    "idea": "Search 返回原结点的地址。确认返回值非空后，执行 p->data = y 即可。重新从 head 遍历，这样匹配位置之前的数据也会输出。",
+    "trap": "修改局部整数副本不会改变结点。在整个循环里遇到 x 就改会把后面的重复值也改掉，第一次命中后就应停止查找。",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    int data;\n    struct Node *next;\n} Node;\n\nvoid DeleteList(Node *head) {\n    while (head != NULL) {\n        Node *old = head;\n        head = head->next;\n        free(old);\n    }\n}\n\nNode *ReadList(int n) {\n    Node *head = NULL, *tail = NULL;\n    for (int i = 0; i < n; ++i) {\n        Node *newp = malloc(sizeof *newp);\n        if (newp == NULL) {\n            DeleteList(head);\n            exit(EXIT_FAILURE);\n        }\n        scanf(\"%d\", &newp->data);\n        newp->next = NULL;\n        if (head == NULL)\n            head = newp;\n        else\n            tail->next = newp;\n        tail = newp;\n    }\n    return head;\n}\n\nNode *Search(Node *p, int x) {\n    while (p != NULL && p->data != x)\n        p = p->next;\n    return p;\n}\n\nvoid Update(Node *head, int x, int y) {\n    Node *p = Search(head, x);\n    if (p != NULL)\n        p->data = y;\n}\n\nvoid Output(const Node *head) {\n    if (head == NULL) {\n        puts(\"EMPTY\");\n        return;\n    }\n    for (const Node *p = head; p != NULL; p = p->next) {\n        if (p != head) putchar(' ');\n        printf(\"%d\", p->data);\n    }\n    putchar('\\n');\n}\n\nint main(void) {\n    int n, x, y;\n    scanf(\"%d\", &n);\n    Node *head = ReadList(n);\n    scanf(\"%d%d\", &x, &y);\n    Update(head, x, y);\n    Output(head);\n    DeleteList(head);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "4\n1 5 2 5\n5 9\n",
+        "output": "1 9 2 5\n",
+        "tip": "只改第一个 5，输出从 1 开始，保留末尾的 5。"
+      },
+      {
+        "input": "0\n3 4\n",
+        "output": "EMPTY\n",
+        "tip": "空表查找返回 NULL，不能通过它写入 data。"
+      },
+      {
+        "input": "3\n7 7 8\n7 0\n",
+        "output": "0 7 8\n",
+        "tip": "第一个匹配就在表头。改值后头指针仍然指向这个结点。"
+      },
+      {
+        "input": "3\n0 -4 2\n2 -6\n",
+        "output": "0 -4 -6\n",
+        "tip": "搜索必须包含尾结点。"
+      },
+      {
+        "input": "3\n1 2 3\n4 8\n",
+        "output": "1 2 3\n",
+        "tip": "找不到 x 时不应创建新结点。"
+      },
+      {
+        "input": "1\n-5\n-5 12\n",
+        "output": "12\n",
+        "tip": "单结点表中，唯一结点既是首结点也是尾结点。"
+      }
+    ],
+    "focus": "Update",
+    "group": "list"
+  },
+  {
+    "id": "num-integer-root",
+    "title": "迭代求整数平方根",
+    "en": "Read a positive integer n no greater than 1000000000. Use integer iteration without a square-root function to compute the largest integer r such that r times r is at most n. Print r.",
+    "task": "给定整数 1 ≤ n ≤ 1 000 000 000，不调用开平方函数，用整数迭代求最大的整数 r，使 r² ≤ n。",
+    "input": "输入一个正整数 n。",
+    "output": "输出 n 的平方根向下取整后的结果。",
+    "category": "循环与数论",
+    "level": 3,
+    "keywords": [
+      "迭代",
+      "牛顿法",
+      "整数平方根",
+      "终止条件",
+      "integer square root"
+    ],
+    "idea": "从 x = n 开始，计算新估计值 (x + n / x) / 2，两次除法都取整数商。估计值变小时继续迭代，第一次不再变小时，当前的 x 就是答案。",
+    "trap": "当 n 比某个完全平方数小 1 时，两个相邻整数可能交替出现，不能只等到新旧值相等。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    long long n;\n    scanf(\"%lld\", &n);\n\n    long long x = n;\n    while (1) {\n        long long next = (x + n / x) / 2;\n        if (next >= x)\n            break;\n        x = next;\n    }\n    printf(\"%lld\\n\", x);\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "24\n",
+        "output": "4\n",
+        "tip": "4 的平方是 16，5 的平方已经大于 24。估计值回升时要保留较小的当前值。"
+      },
+      {
+        "input": "1\n",
+        "output": "1\n",
+        "tip": "初始估计值已经正确，应当能立即停止。"
+      },
+      {
+        "input": "2\n",
+        "output": "1\n",
+        "tip": "整数平方根取下界，不能向上取整。"
+      },
+      {
+        "input": "15\n",
+        "output": "3\n",
+        "tip": "3 和 4 可能来回交替，用不再下降作为终止条件。"
+      },
+      {
+        "input": "144\n",
+        "output": "12\n",
+        "tip": "完全平方数的平方根要原样保留，检查是否多减了 1。"
+      },
+      {
+        "input": "1000000000\n",
+        "output": "31622\n",
+        "tip": "31622 的平方不超过输入，31623 的平方已超过。检查整数范围和停止条件。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-factor-list",
+    "title": "质因数分解",
+    "en": "Read one integer n with 2 <= n <= 1000000000. Print all prime factors of n in nondecreasing order, repeating a factor for every occurrence. Separate neighboring factors with one space.",
+    "task": "把 2 ≤ n ≤ 1 000 000 000 的整数分解成质因数的乘积。相同的质因数出现几次就输出几次。",
+    "input": "输入一个整数 n。",
+    "output": "将所有质因数从小到大输出在一行，相邻数字之间用一个空格分隔。",
+    "category": "循环与数论",
+    "level": 2,
+    "keywords": [
+      "质因数分解",
+      "试除法",
+      "重复因子",
+      "prime factorization"
+    ],
+    "idea": "从 2 开始试除，能整除就输出这个因子并继续除，直到它除不尽。候选因子超过剩余数的平方根时，如果剩余数仍大于 1，它就是最后一个质因数。",
+    "trap": "同一因子要用 while 反复除尽，循环结束后也别漏掉最后一个大质因数。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    long long n;\n    scanf(\"%lld\", &n);\n\n    for (long long d = 2; d <= n / d; ++d) {\n        while (n % d == 0) {\n            printf(\"%lld\", d);\n            n /= d;\n            if (n > 1)\n                putchar(' ');\n        }\n    }\n    if (n > 1)\n        printf(\"%lld\", n);\n    putchar('\\n');\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "84\n",
+        "output": "2 2 3 7\n",
+        "tip": "84 连续除以 2 两次后得到 21，再分解成 3 和 7。"
+      },
+      {
+        "input": "2\n",
+        "output": "2\n",
+        "tip": "最小的质数本身就是唯一的质因数。"
+      },
+      {
+        "input": "49\n",
+        "output": "7 7\n",
+        "tip": "试除的上界包含平方根，两个 7 都要输出。"
+      },
+      {
+        "input": "64\n",
+        "output": "2 2 2 2 2 2\n",
+        "tip": "一次整除后继续尝试同一个因子。"
+      },
+      {
+        "input": "202\n",
+        "output": "2 101\n",
+        "tip": "除去 2 后剩下的大质数 101 还应输出。"
+      },
+      {
+        "input": "1000000000\n",
+        "output": "2 2 2 2 2 2 2 2 2 5 5 5 5 5 5 5 5 5\n",
+        "tip": "十的九次方需要九个 2 和九个 5，不能把重复因子合并成幂。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-gcd-lcm",
+    "title": "最大公约数与最小公倍数",
+    "en": "Read two nonnegative integers a and b, at most 1000000000 each and not both zero. Print their greatest common divisor and least common multiple, separated by a space. If one input is zero, the least common multiple is defined to be zero.",
+    "task": "计算两个非负整数 a、b 的最大公约数和最小公倍数。0 ≤ a,b ≤ 1 000 000 000，且不同时为 0。当其中一个数为 0 时，约定最小公倍数为 0。",
+    "input": "输入一行两个整数 a 和 b。",
+    "output": "输出最大公约数和最小公倍数，用一个空格分隔。",
+    "category": "循环与数论",
+    "level": 2,
+    "keywords": [
+      "公约数",
+      "最大公约数",
+      "最小公倍数",
+      "辗转相除法",
+      "GCD",
+      "LCM"
+    ],
+    "idea": "复制两个输入值，反复把 (x, y) 替换为 (y, x % y)，直到 y 为 0，此时 x 就是最大公约数。再用原来的 a 除以最大公约数后乘 b。",
+    "trap": "取余前先检查除数是否为 0，最小公倍数的计算和输出都要用 long long。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    long long a, b;\n    scanf(\"%lld%lld\", &a, &b);\n\n    long long x = a, y = b;\n    while (y != 0) {\n        long long r = x % y;\n        x = y;\n        y = r;\n    }\n    long long lcm = a / x * b;\n    printf(\"%lld %lld\\n\", x, lcm);\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "18 24\n",
+        "output": "6 72\n",
+        "tip": "18 和 24 的最大公约数为 6，最小公倍数是 18 ÷ 6 × 24。"
+      },
+      {
+        "input": "0 15\n",
+        "output": "15 0\n",
+        "tip": "第一个数是 0 时，先做一次 0 对 15 取余，得到最大公约数 15。"
+      },
+      {
+        "input": "42 0\n",
+        "output": "42 0\n",
+        "tip": "第二个数已经是 0，不能再对它取余。"
+      },
+      {
+        "input": "13 13\n",
+        "output": "13 13\n",
+        "tip": "两个数相等时，两个结果都应等于原数。"
+      },
+      {
+        "input": "14 25\n",
+        "output": "1 350\n",
+        "tip": "互质的两个数最大公约数是 1，最小公倍数是它们的乘积。"
+      },
+      {
+        "input": "1000000000 999999999\n",
+        "output": "1 999999999000000000\n",
+        "tip": "相邻整数互质，乘积超过 32 位整数可表示的上限。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-reverse-digits",
+    "title": "十进制反序数",
+    "en": "Read an integer n from 0 through 1999999999. Reverse its decimal digits and print the result as an integer without leading zeros. The reverse of zero is zero. The result may exceed the range of a signed 32-bit integer.",
+    "task": "把非负整数 n 的十进制数字倒过来，输出得到的整数。0 ≤ n ≤ 1 999 999 999，反序后的前导零全部去掉，0 的反序数仍是 0。结果可能超过 32 位有符号整数的上限。",
+    "input": "输入一个非负整数 n。",
+    "output": "输出一个十进制整数，不保留前导零。",
+    "category": "循环与数论",
+    "level": 1,
+    "keywords": [
+      "反序数",
+      "逆序",
+      "拆位",
+      "取余",
+      "reverse digits"
+    ],
+    "idea": "每轮先把结果乘 10，为新的个位腾出位置，再加上 n 的个位。将 n 除以 10，移除已处理的数字。",
+    "trap": "只去掉反序结果开头的零，中间的零要保留，结果变量需要足够大。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    long long n, reversed = 0;\n    scanf(\"%lld\", &n);\n\n    while (n > 0) {\n        reversed = reversed * 10 + n % 10;\n        n /= 10;\n    }\n    printf(\"%lld\\n\", reversed);\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "12030\n",
+        "output": "3021\n",
+        "tip": "右端第一个 0 成为前导零，但 3 和 2 之间的零必须保留。"
+      },
+      {
+        "input": "0\n",
+        "output": "0\n",
+        "tip": "循环一次也不执行时，初值和最后输出仍然应是 0。"
+      },
+      {
+        "input": "8\n",
+        "output": "8\n",
+        "tip": "单个数字倒过来保持原值。"
+      },
+      {
+        "input": "9000\n",
+        "output": "9\n",
+        "tip": "末尾连续三个 0 反过来都在最前面，不单独打印。"
+      },
+      {
+        "input": "10002\n",
+        "output": "20001\n",
+        "tip": "每处理一个 0，反序结果仍要乘一次 10。"
+      },
+      {
+        "input": "1999999999\n",
+        "output": "9999999991\n",
+        "tip": "反序后是十位数，存储和输出时使用 long long。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-palindrome-range",
+    "title": "区间回文数统计",
+    "en": "Read integers L and R with 0 <= L <= R <= 100000. Count the integers in the inclusive interval whose usual decimal notation reads the same forward and backward. Do not pad with zeros. Zero and all other single-digit numbers count. Print the count.",
+    "task": "统计闭区间 [L,R] 内有多少个回文数，0 ≤ L ≤ R ≤ 100 000。十进制表示从左到右和从右到左相同的整数就是回文数，不补前导零。0 和其他一位数都算回文数。",
+    "input": "一行两个整数 L 和 R，分别是区间左右端点。",
+    "output": "输出符合条件的整数个数。",
+    "category": "循环与数论",
+    "level": 2,
+    "keywords": [
+      "回文数",
+      "反序数",
+      "闭区间",
+      "嵌套循环",
+      "palindrome"
+    ],
+    "idea": "逐个枚举区间内的数，复制一份用来拆位，得到反序数后与原数比较。每处理一个新数都重新把反序结果置为 0。",
+    "trap": "不要直接对外层循环的计数变量做除法，否则会破坏下一轮的枚举顺序。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    int left, right, count = 0;\n    scanf(\"%d%d\", &left, &right);\n\n    for (int n = left; n <= right; ++n) {\n        int x = n, reversed = 0;\n        while (x > 0) {\n            reversed = reversed * 10 + x % 10;\n            x /= 10;\n        }\n        if (n == reversed)\n            ++count;\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "95 121\n",
+        "output": "4\n",
+        "tip": "区间里依次有 99、101、111、121，别漏掉右端点。"
+      },
+      {
+        "input": "0 0\n",
+        "output": "1\n",
+        "tip": "0 的十进制表示只有一个字符，也满足回文条件。"
+      },
+      {
+        "input": "1 9\n",
+        "output": "9\n",
+        "tip": "所有正的一位数都满足条件。"
+      },
+      {
+        "input": "10 10\n",
+        "output": "0\n",
+        "tip": "10 倒过来得到 1，不能按补零后的文本判断。"
+      },
+      {
+        "input": "1001 1001\n",
+        "output": "1\n",
+        "tip": "两端相等时也要检查唯一的候选数，内部的 0 不能删掉。"
+      },
+      {
+        "input": "0 100000\n",
+        "output": "1099\n",
+        "tip": "按位数分组，1 到 5 位分别有 10、9、90、90、900 个，100000 本身不是回文数。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-narcissistic-range",
+    "title": "水仙花数筛选",
+    "en": "Read two integers L and R with 100 <= L <= R <= 999. Print in ascending order all integers in the inclusive interval that equal the sum of the cubes of their three decimal digits. Separate numbers with one space. Print NONE if there are no matches.",
+    "task": "在闭区间 [L,R] 内寻找所有三位水仙花数，100 ≤ L ≤ R ≤ 999。若一个三位正整数等于它各位数字的立方和，就称它为水仙花数。",
+    "input": "输入两个三位整数 L 和 R，空格分隔。",
+    "output": "按从小到大的顺序输出所有符合条件的数，相邻数字间用一个空格分隔。若没有，输出 NONE。",
+    "category": "循环与数论",
+    "level": 2,
+    "keywords": [
+      "水仙花数",
+      "三位数",
+      "穷举",
+      "立方和",
+      "Armstrong number"
+    ],
+    "idea": "将当前数拆成百、十、个位，分别连乘三次，检查立方和。用一个变量记住是否已经找到过符合条件的数。",
+    "trap": "C 中的 ^ 是按位异或运算符，求一个数字的立方应把它连乘三次。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    int left, right, found = 0;\n    scanf(\"%d%d\", &left, &right);\n\n    for (int n = left; n <= right; ++n) {\n        int a = n / 100;\n        int b = n / 10 % 10;\n        int c = n % 10;\n        if (a * a * a + b * b * b + c * c * c == n) {\n            if (found)\n                putchar(' ');\n            printf(\"%d\", n);\n            found = 1;\n        }\n    }\n    if (!found)\n        printf(\"NONE\");\n    putchar('\\n');\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "150 380\n",
+        "output": "153 370 371\n",
+        "tip": "153、370 和 371 要全部输出，不能找到第一个解就终止循环。"
+      },
+      {
+        "input": "100 152\n",
+        "output": "NONE\n",
+        "tip": "整个区间都没有答案时只打印一次 NONE。"
+      },
+      {
+        "input": "153 153\n",
+        "output": "153\n",
+        "tip": "两个端点相等时也应检查这个数，1³ + 5³ + 3³ = 153。"
+      },
+      {
+        "input": "370 371\n",
+        "output": "370 371\n",
+        "tip": "相邻的两个数都成立，数字 0 的立方贡献为 0。"
+      },
+      {
+        "input": "407 999\n",
+        "output": "407\n",
+        "tip": "407 的十位是 0，提取十位时要在整除 10 后再对 10 取余。"
+      },
+      {
+        "input": "100 999\n",
+        "output": "153 370 371 407\n",
+        "tip": "整个三位数范围内恰好有四个解，检查百、十、个位的提取方式。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-automorphic-test",
+    "title": "同构数判定",
+    "en": "Read an integer n with 0 <= n <= 1000000000. Let d be the number of digits in its decimal representation, with zero having one digit. Print YES if the last d decimal digits of n squared give n, and NO otherwise.",
+    "task": "若一个非负整数 n 的平方以 n 自身的十进制数字结尾，则称它为同构数。判断给定的 n 是否为同构数，0 ≤ n ≤ 1 000 000 000。规定 0 是一位数。",
+    "input": "输入一个非负整数 n。",
+    "output": "同构数输出 YES，其他情况输出 NO。",
+    "category": "循环与数论",
+    "level": 2,
+    "keywords": [
+      "同构数",
+      "平方尾数",
+      "十进制位数",
+      "取模",
+      "automorphic number"
+    ],
+    "idea": "从 10 开始反复乘 10，找到严格大于 n 的最小的 10 的整数次幂。用平方值对它取余，就能取出与 n 位数相同的末尾部分。",
+    "trap": "n 的平方可能超过 32 位整数范围，在执行乘法之前就要把 n 存成 long long。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    long long n;\n    scanf(\"%lld\", &n);\n\n    long long mod = 10;\n    while (mod <= n)\n        mod *= 10;\n\n    if (n * n % mod == n)\n        puts(\"YES\");\n    else\n        puts(\"NO\");\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "76\n",
+        "output": "YES\n",
+        "tip": "76 的平方为 5776，应保留末尾两位。"
+      },
+      {
+        "input": "0\n",
+        "output": "YES\n",
+        "tip": "0 的平方为 0，按一位数处理时模数取 10。"
+      },
+      {
+        "input": "10\n",
+        "output": "NO\n",
+        "tip": "10 是两位数，需要检查平方末尾的两位，100 的末两位为 00。"
+      },
+      {
+        "input": "16\n",
+        "output": "NO\n",
+        "tip": "256 的个位与 16 相同，但它的末两位是 56。"
+      },
+      {
+        "input": "90625\n",
+        "output": "YES\n",
+        "tip": "90625 的平方超出有符号 32 位范围，要在乘法前把变量声明成 long long。"
+      },
+      {
+        "input": "1000000000\n",
+        "output": "NO\n",
+        "tip": "这里的模数要达到 10 的十次方，模数变量也需要足够大的范围。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-extrema-count",
+    "title": "最大最小值及出现次数",
+    "en": "Read an integer n with 1 <= n <= 1000, followed by n integers between -1000000 and 1000000 inclusive. In one pass, find the smallest and largest values and their frequencies. Print the minimum, its count, the maximum and its count, in that order, separated by spaces.",
+    "task": "依次读取 n 个整数，在一次遍历中统计最小值、最大值及各自的出现次数。1 ≤ n ≤ 1000，每个数的取值范围为 −1 000 000 到 1 000 000。若所有值相等，两项出现次数都为 n。",
+    "input": "第一行输入整数 n，第二行输入 n 个用空格隔开的整数。",
+    "output": "依次输出最小值、最小值出现次数、最大值、最大值出现次数，用一个空格分隔。",
+    "category": "循环与数论",
+    "level": 2,
+    "keywords": [
+      "统计最值",
+      "最大值",
+      "最小值",
+      "出现次数",
+      "单次遍历",
+      "frequency"
+    ],
+    "idea": "用第一个输入值初始化两个最值，次数都设为 1。其后每读入一个数，分别处理两个最值，刷新纪录时重置次数，与纪录相等时增加次数。",
+    "trap": "最小值和最大值的更新要独立判断，所有数相等时两边都要计数。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    int n, x;\n    scanf(\"%d%d\", &n, &x);\n    int low = x, high = x;\n    int low_count = 1, high_count = 1;\n\n    for (int i = 1; i < n; ++i) {\n        scanf(\"%d\", &x);\n        if (x < low) {\n            low = x;\n            low_count = 1;\n        } else if (x == low) {\n            ++low_count;\n        }\n        if (x > high) {\n            high = x;\n            high_count = 1;\n        } else if (x == high) {\n            ++high_count;\n        }\n    }\n    printf(\"%d %d %d %d\\n\", low, low_count, high, high_count);\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "7\n3 -2 8 8 1 -2 8\n",
+        "output": "-2 2 8 3\n",
+        "tip": "最小值 −2 出现两次，最大值 8 出现三次，注意输出顺序。"
+      },
+      {
+        "input": "1\n-7\n",
+        "output": "-7 1 -7 1\n",
+        "tip": "唯一的数同时是最小值和最大值，各出现一次。"
+      },
+      {
+        "input": "4\n5 5 5 5\n",
+        "output": "5 4 5 4\n",
+        "tip": "若使用一整条互斥分支链，可能只增加其中一个最值的次数。"
+      },
+      {
+        "input": "4\n-5 -3 -9 -3\n",
+        "output": "-9 1 -3 2\n",
+        "tip": "全为负数时不要把初始最大值设为 0。"
+      },
+      {
+        "input": "6\n1 1 4 4 -2 9\n",
+        "output": "-2 1 9 1\n",
+        "tip": "遇到新的极值时原来的次数要重置为 1。"
+      },
+      {
+        "input": "4\n1000000 -1000000 0 -1000000\n",
+        "output": "-1000000 2 1000000 1\n",
+        "tip": "输入的第一个数也要参与统计，边界值是合法数据。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-triangle-type",
+    "title": "三角形的角型分类",
+    "en": "Read three integer lengths from 1 through 1000000000 in any order. Print INVALID if they cannot form a nondegenerate triangle. Otherwise print RIGHT, ACUTE or OBTUSE according to its largest angle.",
+    "task": "给出顺序任意的三个正整数边长，每条边都在 1 到 1 000 000 000 之间。先判断能否组成非退化三角形。若可以，按最大角判断它是直角、锐角还是钝角三角形。",
+    "input": "一行输入三个整数边长，用空格隔开。",
+    "output": "不能构成三角形输出 INVALID。直角、锐角、钝角三角形分别输出 RIGHT、ACUTE、OBTUSE。",
+    "category": "循环与数论",
+    "level": 2,
+    "keywords": [
+      "三角形",
+      "分支判断",
+      "最大边",
+      "勾股定理",
+      "triangle"
+    ],
+    "idea": "把最长边换到 c，先检查另外两边的和是否严格大于 c。成立时比较 a² + b² 和 c²，分别按相等、大于、小于判断直角、锐角、钝角。",
+    "trap": "两短边之和恰好等于最长边时图形已经退化，应先排除再比较平方和。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    long long a, b, c;\n    scanf(\"%lld%lld%lld\", &a, &b, &c);\n\n    if (a > c) {\n        long long t = a;\n        a = c;\n        c = t;\n    }\n    if (b > c) {\n        long long t = b;\n        b = c;\n        c = t;\n    }\n\n    if (a + b <= c) {\n        puts(\"INVALID\");\n        return 0;\n    }\n\n    long long sum = a * a + b * b;\n    if (sum == c * c)\n        puts(\"RIGHT\");\n    else if (sum > c * c)\n        puts(\"ACUTE\");\n    else\n        puts(\"OBTUSE\");\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "5 3 4\n",
+        "output": "RIGHT\n",
+        "tip": "最长边可能是第一个数，3² + 4² = 5²。"
+      },
+      {
+        "input": "1 2 3\n",
+        "output": "INVALID\n",
+        "tip": "两短边之和等于最长边，不能组成非退化三角形。"
+      },
+      {
+        "input": "2 9 4\n",
+        "output": "INVALID\n",
+        "tip": "最长边在中间，先检查剩余两边之和是否够大。"
+      },
+      {
+        "input": "3 3 3\n",
+        "output": "ACUTE\n",
+        "tip": "等边三角形的最大角也是锐角，平方和大于最长边的平方。"
+      },
+      {
+        "input": "3 5 3\n",
+        "output": "OBTUSE\n",
+        "tip": "3 + 3 大于 5，但 3² + 3² 小于 5²。"
+      },
+      {
+        "input": "1000000000 800000000 600000000\n",
+        "output": "RIGHT\n",
+        "tip": "这是按比例放大的 3、4、5 三角形，平方运算要用 long long。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-day-of-year",
+    "title": "日期转年内序号",
+    "en": "Read a valid Gregorian date in YYYY-MM-DD format with 1583 <= YYYY <= 9999. January 1 is day 1. Print its day number within the year. Leap years are divisible by 400 or divisible by 4 but not by 100.",
+    "task": "给定公历中的一个合法日期，年份在 1583 到 9999 之间。求它是这一年的第几天，1 月 1 日为第 1 天。能被 400 整除，或能被 4 整除但不能被 100 整除的年份为闰年。",
+    "input": "一行输入 YYYY-MM-DD 格式的日期，月份和日期均为两位数字。",
+    "output": "输出该日期在当年从 1 开始的天数序号。",
+    "category": "循环与数论",
+    "level": 2,
+    "keywords": [
+      "日期",
+      "闰年",
+      "大月小月",
+      "循环累加",
+      "day of year"
+    ],
+    "idea": "从当月已经过的天数开始，依次加上之前每一个完整月份的天数。二月按闰年规则单独处理，四、六、九、十一月各有 30 天。",
+    "trap": "整百年要检查能否被 400 整除，循环只处理当前月份之前的完整月份。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    int year, month, day;\n    scanf(\"%d-%d-%d\", &year, &month, &day);\n    int leap = year % 400 == 0 ||\n               (year % 4 == 0 && year % 100 != 0);\n\n    int total = day;\n    for (int m = 1; m < month; ++m) {\n        if (m == 2)\n            total += 28 + leap;\n        else if (m == 4 || m == 6 || m == 9 || m == 11)\n            total += 30;\n        else\n            total += 31;\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "2024-03-01\n",
+        "output": "61\n",
+        "tip": "2024 年 2 月有 29 天，结果为 31 + 29 + 1。"
+      },
+      {
+        "input": "2025-01-01\n",
+        "output": "1\n",
+        "tip": "一月之前没有整月，当天就是第 1 天。"
+      },
+      {
+        "input": "1900-03-01\n",
+        "output": "60\n",
+        "tip": "1900 能被 100 整除，却不能被 400 整除，二月有 28 天。"
+      },
+      {
+        "input": "2000-02-29\n",
+        "output": "60\n",
+        "tip": "二月的 29 天已在输入的日期中给出，不要再加完整的二月。"
+      },
+      {
+        "input": "2000-12-31\n",
+        "output": "366\n",
+        "tip": "2000 能被 400 整除，全年共有 366 天。"
+      },
+      {
+        "input": "2023-12-31\n",
+        "output": "365\n",
+        "tip": "平年共有 365 天，检查四、六、九、十一月的天数。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-sine-series",
+    "title": "正弦级数求和",
+    "en": "Read x in radians from 0.0 through 1.0 with one decimal place, then an integer n from 1 through 10. Sum exactly the first n terms of x - x^3/3! + x^5/5! - x^7/7! + ... without calling sin. Print the sum with exactly six digits after the decimal point.",
+    "task": "给定弧度值 x 和项数 n，计算正弦展开式 x − x³/3! + x⁵/5! − x⁷/7! + … 的前 n 项和，不调用 sin。x 为一位小数，0.0 ≤ x ≤ 1.0，1 ≤ n ≤ 10。",
+    "input": "一行输入实数 x 和整数 n，以空格分隔。",
+    "output": "输出前 n 项的和，固定保留六位小数。",
+    "category": "循环与数论",
+    "level": 3,
+    "keywords": [
+      "级数",
+      "泰勒展开",
+      "正弦",
+      "递推",
+      "交错符号",
+      "sin"
+    ],
+    "idea": "第一项为 x，用它初始化当前项和总和。从 k = 1 开始，将上一项乘以 −x² / ((2k)(2k+1)) 得到下一项，直到累计 n 项。",
+    "trap": "初值已经包含第一项，后面只更新 n−1 次，每次乘上的负号会自动改变符号。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    double x;\n    int n;\n    scanf(\"%lf%d\", &x, &n);\n\n    double term = x, sum = x;\n    for (int k = 1; k < n; ++k) {\n        int denominator = (2 * k) * (2 * k + 1);\n        term *= -x * x / denominator;\n        sum += term;\n    }\n    printf(\"%.6f\\n\", sum);\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "0.5 3\n",
+        "output": "0.479427\n",
+        "tip": "依次累加 x、−x³/6、x⁵/120，第三项为正。"
+      },
+      {
+        "input": "0.0 10\n",
+        "output": "0.000000\n",
+        "tip": "当 x 为 0 时，每一项都为 0，也要打印六位小数。"
+      },
+      {
+        "input": "1.0 1\n",
+        "output": "1.000000\n",
+        "tip": "只取一项就只保留 x，不能直接调用 sin。"
+      },
+      {
+        "input": "1.0 2\n",
+        "output": "0.833333\n",
+        "tip": "第二项的分母为 2 × 3，符号为负。"
+      },
+      {
+        "input": "0.3 2\n",
+        "output": "0.295500\n",
+        "tip": "第一个修正项是 −0.3³/6，所有乘除运算都要保留浮点精度。"
+      },
+      {
+        "input": "1.0 10\n",
+        "output": "0.841471\n",
+        "tip": "从第一项开始恰好累加十项，检查相邻项分母中两个因子的下标。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "num-pascal-rows",
+    "title": "逐行输出杨辉三角",
+    "en": "Read an integer n from 1 through 20. Print the first n rows of Pascal’s triangle, starting with a single 1. Each row starts and ends with 1. Each interior number is the sum of the two numbers directly above it. Use one space between numbers, one row per line, and no indentation.",
+    "task": "输入 1 ≤ n ≤ 20，输出杨辉三角的前 n 行。第一行只有 1，以后每行两端都是 1，中间的数等于上一行相邻的两个数之和。每行从行首开始，不加缩进。",
+    "input": "输入一个整数 n。",
+    "output": "依次输出 n 行，第 i 行有 i 个数，相邻数字之间用一个空格分隔。",
+    "category": "循环与数论",
+    "level": 3,
+    "keywords": [
+      "杨辉三角",
+      "二项式系数",
+      "双重循环",
+      "组合数",
+      "Pascal"
+    ],
+    "idea": "把行和列从 0 开始编号，每一行的第一项都是 1。已知第 r 行第 k 项时，先乘 r−k 再除以 k+1，便能得到右边的一项。",
+    "trap": "递推时先乘后除，若先把系数做整数除法，会在分子尚未凑齐时损失精度。",
+    "code": "#include <stdio.h>\n\nint main(void)\n{\n    int n;\n    scanf(\"%d\", &n);\n\n    for (int row = 0; row < n; ++row) {\n        long long value = 1;\n        for (int col = 0; col <= row; ++col) {\n            if (col > 0)\n                putchar(' ');\n            printf(\"%lld\", value);\n            if (col < row)\n                value = value * (row - col) / (col + 1);\n        }\n        putchar('\\n');\n    }\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "5\n",
+        "output": "1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1\n",
+        "tip": "第 5 行的行号是 4，其中间一项为 4 × 3 ÷ 2 = 6。"
+      },
+      {
+        "input": "1\n",
+        "output": "1\n",
+        "tip": "第一行也需要输出一个数，内层循环要包含列号 0。"
+      },
+      {
+        "input": "2\n",
+        "output": "1\n1 1\n",
+        "tip": "新的一行从 1 重新开始，第 2 行两端都是 1。"
+      },
+      {
+        "input": "4\n",
+        "output": "1\n1 1\n1 2 1\n1 3 3 1\n",
+        "tip": "第 4 行有两个相邻的 3，检查计算下一个系数时的分母。"
+      },
+      {
+        "input": "7\n",
+        "output": "1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1\n1 5 10 10 5 1\n1 6 15 20 15 6 1\n",
+        "tip": "计算第 7 行时先乘再除，直接把 4 ÷ 3 截成 1 会算错中间的 20。"
+      }
+    ],
+    "group": "flow"
+  },
+  {
+    "id": "fn-saddle-point",
+    "title": "寻找矩阵鞍点",
+    "en": "Read r and c (1 ≤ r, c ≤ 10), then an r by c matrix of integers from -99 to 99. A saddle point is a row maximum and a column minimum. Ties count. Use a pointer to a row to scan rows from top to bottom and columns from left to right. For the first such point, print its 1-based row, 1-based column and value, separated by spaces. Print NONE if there is no such point.",
+    "task": "矩阵有 1 至 10 行、1 至 10 列，元素范围是 −99 到 99。鞍点同时是所在行的最大值和所在列的最小值，允许并列。用数组指针按从上到下、每行从左到右的顺序找出第一个鞍点。",
+    "input": "第一行输入 r 和 c，接下来 r 行，每行 c 个整数。",
+    "output": "有鞍点时依次输出行号、列号和值，行列号从 1 开始，用空格分隔。没有鞍点则输出 NONE。",
+    "category": "指针与字符串",
+    "level": 3,
+    "keywords": [
+      "二维数组",
+      "数组指针",
+      "鞍点",
+      "并列极值"
+    ],
+    "idea": "先求出每行的最大值，再从左到右验证这一行中所有等于最大值的位置。只要同一列出现更小的数，就换下一个候选位置。",
+    "trap": "一行中可能有多个并列最大值，第一个不符合列条件时还要检查余下的候选点。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int r, c, a[10][10];\n    scanf(\"%d%d\", &r, &c);\n    int (*row)[10] = a;\n    for (int i = 0; i < r; ++i)\n        for (int j = 0; j < c; ++j)\n            scanf(\"%d\", &row[i][j]);\n\n    for (int i = 0; i < r; ++i) {\n        int high = row[i][0];\n        for (int j = 1; j < c; ++j)\n            if (row[i][j] > high)\n                high = row[i][j];\n\n        for (int j = 0; j < c; ++j) {\n            if (row[i][j] != high)\n                continue;\n            int k = 0;\n            while (k < r && row[k][j] >= high)\n                ++k;\n            if (k == r) {\n                printf(\"%d %d %d\\n\", i + 1, j + 1, high);\n                return 0;\n            }\n        }\n    }\n    puts(\"NONE\");\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "3 3\n4 8 6\n2 5 3\n7 9 1\n",
+        "output": "2 2 5\n",
+        "tip": "5 是第二行最大值，且不大于同列的 8 和 9。"
+      },
+      {
+        "input": "2 2\n1 3\n3 1\n",
+        "output": "NONE\n",
+        "tip": "两行的最大值都是 3，但它们的列里都有更小的数。"
+      },
+      {
+        "input": "2 2\n5 5\n3 7\n",
+        "output": "1 2 5\n",
+        "tip": "第一行两个 5 都是候选点，左边的列中有 3，右边的仍需检查。"
+      },
+      {
+        "input": "2 3\n-4 -4 -4\n-4 -4 -4\n",
+        "output": "1 1 -4\n",
+        "tip": "相等也符合极值条件，要在最先符合时停止。"
+      },
+      {
+        "input": "3 1\n4\n-9\n3\n",
+        "output": "2 1 -9\n",
+        "tip": "单列中每个数都是所在行最大值，还要用列最小值筛选。"
+      }
+    ],
+    "group": "pointer"
+  },
+  {
+    "id": "fn-compare-digits",
+    "title": "比较超长非负整数",
+    "en": "Read two nonnegative decimal integers as strings, each containing 1 to 100 digits. Leading zeros are allowed. Write a function taking two character pointers to compare their numeric values without converting the whole strings to numbers. Print -1 if the first is smaller, 0 if equal, or 1 if greater.",
+    "task": "输入两个由 1 至 100 位十进制数字组成的非负整数，允许前导零。编写以两个字符指针为参数的函数比较数值大小，不把整个字符串转换为数值类型。",
+    "input": "一行输入两个数字串，用一个空格分隔。",
+    "output": "第一个数较小输出 -1，相等输出 0，较大输出 1。",
+    "category": "指针与字符串",
+    "level": 2,
+    "keywords": [
+      "字符串比较",
+      "跳过前导零",
+      "字符指针",
+      "大整数"
+    ],
+    "idea": "先跳过每个数字串开头多余的零，再比较剩余位数。位数相同时，从高位开始查找第一对不同的数字。",
+    "trap": "全零串保留最后一个 0，比较结果只输出规定的三个整数之一。",
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint compare(const char *p, const char *q) {\n    while (*p == '0' && p[1] != '\\0')\n        ++p;\n    while (*q == '0' && q[1] != '\\0')\n        ++q;\n\n    size_t n = strlen(p), m = strlen(q);\n    if (n != m)\n        return n < m ? -1 : 1;\n    while (*p != '\\0' && *p == *q) {\n        ++p;\n        ++q;\n    }\n    return (*p > *q) - (*p < *q);\n}\n\nint main(void) {\n    char a[101], b[101];\n    scanf(\"%100s%100s\", a, b);\n    printf(\"%d\\n\", compare(a, b));\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "00091 87\n",
+        "output": "1\n",
+        "tip": "去掉前导零后都是两位数，第一位 9 大于 8。"
+      },
+      {
+        "input": "0000 0\n",
+        "output": "0\n",
+        "tip": "两个全零串无论长度如何都表示 0。"
+      },
+      {
+        "input": "99 100\n",
+        "output": "-1\n",
+        "tip": "有效位数不同，先比位数再考虑逐字符比较。"
+      },
+      {
+        "input": "000123 123\n",
+        "output": "0\n",
+        "tip": "两个输入只有多余的前导零不同，比较到末尾仍应相等。"
+      },
+      {
+        "input": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999990 9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999\n",
+        "output": "-1\n",
+        "tip": "两串都达到 100 位，直到最后一位才不同，不要用整数类型装下整个数。"
+      }
+    ],
+    "focus": "compare",
+    "group": "string"
+  },
+  {
+    "id": "fn-hanoi",
+    "title": "汉诺塔移动路线",
+    "en": "Read n (1 ≤ n ≤ 5). Use recursion to move n disks from peg A to peg C using peg B. Initially all disks are on A, smallest on top. Move one top disk at a time and never place a larger disk on a smaller one. Print the shortest sequence of moves, one per line, as the source letter, a space and the destination letter. Do not print a move count.",
+    "task": "输入盘数 n（1 至 5）。用递归输出将 n 个盘从 A 移到 C 的最短移动序列，B 为辅助柱。盘子初始按上小下大叠在 A 上，每次只能移动一个顶端盘子，大盘不能放在小盘上。",
+    "input": "一行输入盘子个数 n。",
+    "output": "每次移动输出一行，依次为起点字母和终点字母，用一个空格分隔。只输出移动路线，不输出总步数。",
+    "category": "函数与递归",
+    "level": 3,
+    "keywords": [
+      "递归分解",
+      "函数参数",
+      "参数顺序",
+      "汉诺塔"
+    ],
+    "idea": "先把上面 n−1 个盘子从起点移到辅助柱，再把最大的盘子移到终点。最后把辅助柱上的 n−1 个盘子移到终点，此时原起点变成辅助柱。",
+    "trap": "每次递归的起点、辅助柱和终点都会变化，打印时应使用本层参数。",
+    "code": "#include <stdio.h>\n\nvoid move_disks(int n, char from, char via, char to) {\n    if (n == 0)\n        return;\n    move_disks(n - 1, from, to, via);\n    printf(\"%c %c\\n\", from, to);\n    move_disks(n - 1, via, from, to);\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    move_disks(n, 'A', 'B', 'C');\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "2\n",
+        "output": "A B\nA C\nB C\n",
+        "tip": "先把小盘移到 B，才能让大盘从 A 直接移到 C。"
+      },
+      {
+        "input": "1\n",
+        "output": "A C\n",
+        "tip": "只有一个盘子时直接从 A 移到 C，无需经过 B。"
+      },
+      {
+        "input": "3\n",
+        "output": "A C\nA B\nC B\nA C\nB A\nB C\nA C\n",
+        "tip": "先把两个小盘从 A 移到 B，第四步才是最大盘从 A 移到 C。"
+      },
+      {
+        "input": "4\n",
+        "output": "A B\nA C\nB C\nA B\nC A\nC B\nA B\nA C\nB C\nB A\nC A\nB C\nA B\nA C\nB C\n",
+        "tip": "四个盘子的最短路线有 15 步，注意两次递归调用时辅助柱的变化。"
+      },
+      {
+        "input": "5\n",
+        "output": "A C\nA B\nC B\nA C\nB A\nB C\nA C\nA B\nC B\nC A\nB A\nC B\nA C\nA B\nC B\nA C\nB A\nB C\nA C\nB A\nC B\nC A\nB A\nB C\nA C\nA B\nC B\nA C\nB A\nB C\nA C\n",
+        "tip": "最短路线共 31 步，第 16 步移动最大盘，之后小盘的起点已变成 B。"
+      }
+    ],
+    "focus": "move_disks",
+    "group": "function"
+  },
+  {
+    "id": "ptr-code-06",
+    "title": "只交换地址的指针数组排序",
+    "category": "指针专项",
+    "level": 2,
+    "keywords": [
+      "指针数组",
+      "数组指针",
+      "int *p[3]",
+      "int (*p)[3]",
+      "SortPointers",
+      "地址交换",
+      "稳定排序",
+      "冒泡排序",
+      "原下标",
+      "指针相减"
+    ],
+    "task": "补全 void SortPointers(int *p[3])。主函数让 p 的三个元素依次指向 a[0]、a[1]、a[2]。只交换 p 中的地址，使所指整数从小到大排列。相等时保留原次序，不改动 a。",
+    "input": "一行输入三个整数，取值范围为 −10000 至 10000。",
+    "output": "主函数输出三行，依次为排序后的值、对应的原数组下标（从 0 开始）、未改动的原数组。每行三个整数，用空格分隔。",
+    "en": "Complete void SortPointers(int *p[3]). The driver reads three integers in [-10000, 10000] into a and points p[i] at a[i]. Sort by increasing *p[i] by swapping addresses only. Keep ties in their original order and leave a unchanged. The driver prints the sorted values, their original zero-based indices, and the original array on three separate lines, with spaces between integers.",
+    "idea": "主函数的 int *p[3] 定义了三个整数指针，形参接收指向首个指针的地址。int (*p)[3] 则是指向一整行三个整数的指针。做两趟相邻比较，仅当左边所指的数大于右边所指的数时交换 p 中的两个地址。",
+    "trap": "临时变量用 int * 保存地址。交换 *p[i] 会改写原数组，比较时用大于等于会打乱相等项的顺序。",
+    "code": "#include <stdio.h>\n\nvoid SortPointers(int *p[3]) {\n    for (int end = 2; end > 0; --end) {\n        for (int i = 0; i < end; ++i) {\n            if (*p[i] > *p[i + 1]) {\n                int *temp = p[i];\n                p[i] = p[i + 1];\n                p[i + 1] = temp;\n            }\n        }\n    }\n}\n\nint main(void) {\n    int a[3];\n    scanf(\"%d%d%d\", &a[0], &a[1], &a[2]);\n    int *p[3] = {&a[0], &a[1], &a[2]};\n    SortPointers(p);\n\n    printf(\"%d %d %d\\n\", *p[0], *p[1], *p[2]);\n    printf(\"%td %td %td\\n\", p[0] - a, p[1] - a, p[2] - a);\n    printf(\"%d %d %d\\n\", a[0], a[1], a[2]);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "7 -2 4\n",
+        "output": "-2 4 7\n1 2 0\n7 -2 4\n",
+        "tip": "最小值原下标是 1。第一行按指针顺序读，第三行仍按 a 的初始顺序读。"
+      },
+      {
+        "input": "3 2 1\n",
+        "output": "1 2 3\n2 1 0\n3 2 1\n",
+        "tip": "逆序时只向右比较一趟还不够，最小值需要向左移动两次。"
+      },
+      {
+        "input": "5 5 1\n",
+        "output": "1 5 5\n2 0 1\n5 5 1\n",
+        "tip": "直接把最小值与首项交换会让两个 5 颠倒。用相邻交换，让原下标 0 仍排在 1 前面。"
+      },
+      {
+        "input": "4 -2 4\n",
+        "output": "-2 4 4\n1 0 2\n4 -2 4\n",
+        "tip": "最初分开的两个 4 排到一起后，仍应先输出原下标 0，再输出 2。"
+      },
+      {
+        "input": "0 0 0\n",
+        "output": "0 0 0\n0 1 2\n0 0 0\n",
+        "tip": "三个数相等时不需要交换任何地址，检查比较条件是否过宽。"
+      },
+      {
+        "input": "-10000 0 10000\n",
+        "output": "-10000 0 10000\n0 1 2\n-10000 0 10000\n",
+        "tip": "原数组已经有序，所有指针都应保持原始指向。"
+      },
+      {
+        "input": "0 -4 -4\n",
+        "output": "-4 -4 0\n1 2 0\n0 -4 -4\n",
+        "tip": "两个最小值并列，原下标 1 应排在 2 前面，0 的原下标是 0。"
+      }
+    ],
+    "focus": "SortPointers",
+    "group": "pointer"
+  },
+  {
+    "id": "arr-select",
+    "title": "选择排序",
+    "en": "Read n (1 to 100), then n integers between -10000 and 10000. Print all numbers in nondecreasing order, separated by spaces. Use selection sort with at most one swap per pass.",
+    "task": "用直接选择排序按升序排列整数。每趟先找出最小值的位置，至多交换一次。",
+    "input": "第一行是 n（1 ≤ n ≤ 100），第二行是 n 个整数，绝对值不超过 10000。",
+    "output": "在一行输出处理后的各个元素，以空格分隔。",
+    "category": "排序算法",
+    "level": 1,
+    "keywords": [
+      "selection",
+      "sort",
+      "最小值",
+      "下标",
+      "升序",
+      "交换",
+      "xuanze"
+    ],
+    "idea": "把数组分为已排和未排两部分。第 i 趟在下标 i 到 n−1 中找到最小值，放到 i 的位置。",
+    "trap": "保存的是最小值的下标。等到内层循环完全结束后再交换，否则这一趟的目标值可能还没找到。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, a[101];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    for (int i = 0; i < n - 1; i++) {\n        int min = i;\n        for (int j = i + 1; j < n; j++) {\n            if (a[j] < a[min]) min = j;\n        }\n        if (min != i) {\n            int t = a[i];\n            a[i] = a[min];\n            a[min] = t;\n        }\n    }\n\n    for (int i = 0; i < n; i++) {\n        if (i > 0) putchar(' ');\n        printf(\"%d\", a[i]);\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "6\n5 2 7 2 1 4\n",
+        "output": "1 2 2 4 5 7\n",
+        "tip": "重复的 2 要保留两次。每趟只处理还没排好的一段。"
+      },
+      {
+        "input": "1\n42\n",
+        "output": "42\n",
+        "tip": "只有一个元素时不必比较，但仍要输出。"
+      },
+      {
+        "input": "5\n5 4 3 2 1\n",
+        "output": "1 2 3 4 5\n",
+        "tip": "逆序输入时最小值要能移到下标 0。"
+      },
+      {
+        "input": "5\n-10 -10 0 2 9\n",
+        "output": "-10 -10 0 2 9\n",
+        "tip": "原本有序的元素不能丢，负数也要照常处理。"
+      },
+      {
+        "input": "6\n0 -1 6 4 -4 20\n",
+        "output": "-4 -1 0 4 6 20\n",
+        "tip": "检查末尾元素和负数的比较，排序应为非降序。"
+      }
+    ],
+    "group": "sort"
+  },
+  {
+    "id": "arr-insert-sort",
+    "title": "插入排序",
+    "en": "Read n (1 to 100), then n integers between -10000 and 10000. Print all numbers in nondecreasing order, separated by spaces. Use insertion sort, inserting one number into the sorted prefix at each step.",
+    "task": "用直接插入排序按升序排列整数。每次把一个新元素插入前方已经排好序的部分。",
+    "input": "第一行是 n（1 ≤ n ≤ 100），第二行是 n 个整数，绝对值不超过 10000。",
+    "output": "在一行输出处理后的各个元素，以空格分隔。",
+    "category": "排序算法",
+    "level": 2,
+    "keywords": [
+      "insertion",
+      "sort",
+      "扑克牌",
+      "有序前缀",
+      "插入",
+      "移动",
+      "稳定",
+      "charu"
+    ],
+    "idea": "先保存待插入值 key。从有序段末尾往前看，把比 key 大的值依次右移，空出来的位置留给 key。",
+    "trap": "先检查 `j >= 0` 再读 `a[j]`。循环结束后 j 位于插入点左边，应该写回 `a[j + 1]`。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, a[101];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    for (int i = 1; i < n; i++) {\n        int key = a[i];\n        int j = i - 1;\n        while (j >= 0 && a[j] > key) {\n            a[j + 1] = a[j];\n            j--;\n        }\n        a[j + 1] = key;\n    }\n\n    for (int i = 0; i < n; i++) {\n        if (i > 0) putchar(' ');\n        printf(\"%d\", a[i]);\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "6\n5 2 7 2 1 4\n",
+        "output": "1 2 2 4 5 7\n",
+        "tip": "重复的 2 要保留两次。每趟只处理还没排好的一段。"
+      },
+      {
+        "input": "1\n42\n",
+        "output": "42\n",
+        "tip": "只有一个元素时不必比较，但仍要输出。"
+      },
+      {
+        "input": "5\n5 4 3 2 1\n",
+        "output": "1 2 3 4 5\n",
+        "tip": "逆序输入时最小值要能移到下标 0。"
+      },
+      {
+        "input": "5\n-10 -10 0 2 9\n",
+        "output": "-10 -10 0 2 9\n",
+        "tip": "原本有序的元素不能丢，负数也要照常处理。"
+      },
+      {
+        "input": "6\n0 -1 6 4 -4 20\n",
+        "output": "-4 -1 0 4 6 20\n",
+        "tip": "检查末尾元素和负数的比较，排序应为非降序。"
+      }
+    ],
+    "group": "sort"
+  },
+  {
+    "id": "arr-swaps",
+    "title": "冒泡排序的交换次数",
+    "en": "Read n (1 to 100), then n integers between -10000 and 10000. Use bubble sort in ascending order. Print the total number of adjacent swaps.",
+    "task": "按升序执行冒泡排序，只输出整个排序过程中实际发生的相邻交换次数。",
+    "input": "第一行是 n（1 ≤ n ≤ 100），第二行是 n 个整数，绝对值不超过 10000。",
+    "output": "输出一个整数，表示交换总数。",
+    "category": "排序算法",
+    "level": 2,
+    "keywords": [
+      "交换次数",
+      "逆序对",
+      "相邻",
+      "降序",
+      "bubble",
+      "swap",
+      "count"
+    ],
+    "idea": "每交换一对逆序的相邻元素就计一次。相等的值不会形成逆序对。",
+    "trap": "计数器在两层循环外初始化。`if` 条件用严格大于，相等时不要增加次数。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, a[101];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    int count = 0;\n    for (int end = n - 1; end > 0; end--) {\n        for (int j = 0; j < end; j++) {\n            if (a[j] > a[j + 1]) {\n                int t = a[j];\n                a[j] = a[j + 1];\n                a[j + 1] = t;\n                count++;\n            }\n        }\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "5\n3 1 2 2 0\n",
+        "output": "7\n",
+        "tip": "3 产生 4 对逆序，1 和两个 2 与 0 再产生 3 对。"
+      },
+      {
+        "input": "1\n5\n",
+        "output": "0\n",
+        "tip": "单元素无需交换。"
+      },
+      {
+        "input": "4\n2 2 2 2\n",
+        "output": "0\n",
+        "tip": "相等时不交换。"
+      },
+      {
+        "input": "5\n5 4 3 2 1\n",
+        "output": "10\n",
+        "tip": "完全逆序时一共交换 4+3+2+1 次。"
+      },
+      {
+        "input": "4\n-1 -3 2 0\n",
+        "output": "2\n",
+        "tip": "先交换 -1 和 -3，后交换 2 和 0。"
+      }
+    ],
+    "group": "sort"
+  },
+  {
+    "id": "arr-reverse",
+    "title": "数组原地逆序",
+    "en": "Read n (1 to 100), then n integers between -10000 and 10000. Reverse the array in place. Print the result separated by spaces.",
+    "task": "将数组中元素的先后顺序完全颠倒，直接在原数组上完成。",
+    "input": "第一行是 n（1 ≤ n ≤ 100），第二行是 n 个整数，绝对值不超过 10000。",
+    "output": "在一行输出处理后的各个元素，以空格分隔。",
+    "category": "数组操作",
+    "level": 1,
+    "keywords": [
+      "逆置",
+      "reverse",
+      "反转",
+      "对称",
+      "双指针",
+      "交换"
+    ],
+    "idea": "第一个和最后一个交换，第二个和倒数第二个交换。两端同时向中间靠近。",
+    "trap": "末元素下标是 `n - 1`。如果遍历了整个数组，每一对都会交换两次，最终又回到原状。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, a[101];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    for (int i = 0; i < n / 2; i++) {\n        int j = n - 1 - i;\n        int t = a[i];\n        a[i] = a[j];\n        a[j] = t;\n    }\n\n    for (int i = 0; i < n; i++) {\n        if (i > 0) putchar(' ');\n        printf(\"%d\", a[i]);\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "5\n4 9 2 7 3\n",
+        "output": "3 7 2 9 4\n",
+        "tip": "奇数长度时中间元素保持原样。"
+      },
+      {
+        "input": "1\n-4\n",
+        "output": "-4\n",
+        "tip": "单元素不动。"
+      },
+      {
+        "input": "2\n10 0\n",
+        "output": "0 10\n",
+        "tip": "长度为 2 时要交换一次。"
+      },
+      {
+        "input": "4\n0 -4 -4 2\n",
+        "output": "2 -4 -4 0\n",
+        "tip": "重复元素也要保留。"
+      },
+      {
+        "input": "6\n0 1 2 3 4 5\n",
+        "output": "5 4 3 2 1 0\n",
+        "tip": "偶数长度必须交换最中间一对。"
+      }
+    ],
+    "group": "array"
+  },
+  {
+    "id": "arr-replace",
+    "title": "批量替换指定值",
+    "en": "Read n (1 to 100), then n integers between -10000 and 10000. Read two integers x and y. Replace all occurrences of x with y. Print the resulting array.",
+    "task": "将数组中每个值为 x 的元素替换为 y，其他元素的位置和值不变。",
+    "input": "第一行是 n（1 ≤ n ≤ 100），第二行是 n 个整数，绝对值不超过 10000。第三行是整数 x 和 y，绝对值都不超过 10000。",
+    "output": "在一行输出处理后的各个元素，以空格分隔。",
+    "category": "数组操作",
+    "level": 1,
+    "keywords": [
+      "数组增删改查",
+      "update",
+      "修改",
+      "replace"
+    ],
+    "idea": "从下标 0 遍历到 n−1，检查每个值，满足条件就写入新值。",
+    "trap": "用 `==` 判断相等，用 `=` 修改元素。找到一个目标后还要继续向后遍历。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, a[101];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    int x, y;\n    scanf(\"%d%d\", &x, &y);\n    for (int i = 0; i < n; i++) {\n        if (a[i] == x) a[i] = y;\n    }\n\n    for (int i = 0; i < n; i++) {\n        if (i > 0) putchar(' ');\n        printf(\"%d\", a[i]);\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "5\n3 2 2 4 2\n2 7\n",
+        "output": "3 7 7 4 7\n",
+        "tip": "数组里有 3 个 2，都要替换。"
+      },
+      {
+        "input": "1\n2\n2 0\n",
+        "output": "0\n",
+        "tip": "新值可以为 0。"
+      },
+      {
+        "input": "3\n1 2 3\n0 5\n",
+        "output": "1 2 3\n",
+        "tip": "目标不存在时打印原数组。"
+      },
+      {
+        "input": "2\n-2 -2\n-2 -2\n",
+        "output": "-2 -2\n",
+        "tip": "新旧值相同时数组不变。"
+      }
+    ],
+    "group": "array"
+  },
+  {
+    "id": "arr-linear",
+    "title": "顺序查找首次出现位置",
+    "en": "Read n (1 to 100), then n integers between -10000 and 10000. Read x. Print its first zero-based index, or -1 if x is absent.",
+    "task": "查找整数 x 在无序数组中第一次出现的下标，下标从 0 开始。",
+    "input": "第一行是 n（1 ≤ n ≤ 100），第二行是 n 个整数，绝对值不超过 10000。第三行是要查找的整数 x，|x| ≤ 10000。",
+    "output": "输出第一个匹配下标，找不到时输出 -1。",
+    "category": "数组操作",
+    "level": 1,
+    "keywords": [
+      "数组增删改查",
+      "查找",
+      "遍历",
+      "搜索",
+      "下标",
+      "linear",
+      "search",
+      "首次"
+    ],
+    "idea": "从左到右扫描，找到 x 就保存下标并立即停止。",
+    "trap": "先把结果设为 -1。下标 0 对应第一个元素，所以不能用 0 表示没有找到。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, a[101];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    int x, ans = -1;\n    scanf(\"%d\", &x);\n    for (int i = 0; i < n; i++) {\n        if (a[i] == x) {\n            ans = i;\n            break;\n        }\n    }\n    printf(\"%d\\n\", ans);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "5\n6 8 2 8 4\n8\n",
+        "output": "1\n",
+        "tip": "要第一次出现的位置，找到后就停。"
+      },
+      {
+        "input": "1\n-4\n-4\n",
+        "output": "0\n",
+        "tip": "下标从 0 起。"
+      },
+      {
+        "input": "3\n1 2 3\n0\n",
+        "output": "-1\n",
+        "tip": "遍历结束仍未找到时保留 -1。"
+      },
+      {
+        "input": "4\n0 0 0 1\n1\n",
+        "output": "3\n",
+        "tip": "检查循环是否包含最后一个元素。"
+      }
+    ],
+    "group": "sort"
+  },
+  {
+    "id": "arr-dedup",
+    "title": "有序数组原地去重",
+    "en": "Read n (1 to 100), then n integers between -10000 and 10000. The array is nondecreasing. Remove duplicates in place. Print each distinct value once in ascending order.",
+    "task": "给定非降序数组，将重复值压缩成一个，原地完成并依次输出。",
+    "input": "第一行是 n（1 ≤ n ≤ 100），第二行是 n 个整数，绝对值不超过 10000。数组已按升序排列，允许相同元素。",
+    "output": "在一行输出处理后的各个元素，以空格分隔。",
+    "category": "数组操作",
+    "level": 2,
+    "keywords": [
+      "快慢指针",
+      "压缩",
+      "数组",
+      "unique",
+      "去重"
+    ],
+    "idea": "用一个下标遍历原数组，一个变量表示保留下来的元素个数。每次只和最后一个保留值比较。",
+    "trap": "保留的值有 k 个，最后一个保留值的下标就是 `k - 1`。最后只输出前 k 个。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, a[101];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    int k = 1;\n    for (int i = 1; i < n; i++) {\n        if (a[i] != a[k - 1]) {\n            a[k] = a[i];\n            k++;\n        }\n    }\n    n = k;\n    for (int i = 0; i < n; i++) {\n        if (i > 0) putchar(' ');\n        printf(\"%d\", a[i]);\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "6\n1 1 2 2 2 4\n",
+        "output": "1 2 4\n",
+        "tip": "连续多个重复值只保留第一个。"
+      },
+      {
+        "input": "1\n-2\n",
+        "output": "-2\n",
+        "tip": "第一个数可以直接保留。"
+      },
+      {
+        "input": "5\n7 7 7 7 7\n",
+        "output": "7\n",
+        "tip": "全重复时最终只剩一个元素。"
+      },
+      {
+        "input": "4\n-2 -1 0 1\n",
+        "output": "-2 -1 0 1\n",
+        "tip": "全不重复时结果长度等于原长。"
+      },
+      {
+        "input": "6\n-3 -3 0 1 1 1\n",
+        "output": "-3 0 1\n",
+        "tip": "末尾也可能有重复值。"
+      }
+    ],
+    "group": "array"
+  },
+  {
+    "id": "arr-rotate",
+    "title": "数组循环右移",
+    "en": "Read n (1 to 100), then n integers between -10000 and 10000. Read an integer k (0 to 100000). Rotate the array to the right by k places and print the result.",
+    "task": "数组整体循环右移 k 位。右端挤出的元素依次回到左端。",
+    "input": "第一行是 n（1 ≤ n ≤ 100），第二行是 n 个整数，绝对值不超过 10000。第三行是 k，0 ≤ k ≤ 100000。",
+    "output": "在一行输出处理后的各个元素，以空格分隔。",
+    "category": "数组操作",
+    "level": 2,
+    "keywords": [
+      "环形",
+      "循环移位",
+      "取模",
+      "rotate",
+      "right",
+      "shift"
+    ],
+    "idea": "第 i 个元素移动后的位置为 `(i + k) % n`。写入另一个数组，所有元素都移动完成后再输出。",
+    "trap": "循环右移整整 n 位时数组不会改变。原地逐个覆盖会丢失还没读到的数据。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, a[101];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n\n    int k, b[100];\n    scanf(\"%d\", &k);\n    for (int i = 0; i < n; i++) {\n        b[(i + k) % n] = a[i];\n    }\n    for (int i = 0; i < n; i++) {\n        if (i > 0) putchar(' ');\n        printf(\"%d\", b[i]);\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "5\n1 2 3 4 5\n2\n",
+        "output": "4 5 1 2 3\n",
+        "tip": "右移两位时，4 和 5 移到最前面。"
+      },
+      {
+        "input": "3\n1 2 3\n4\n",
+        "output": "3 1 2\n",
+        "tip": "右移 4 位相当于右移 1 位。"
+      },
+      {
+        "input": "3\n-3 0 5\n0\n",
+        "output": "-3 0 5\n",
+        "tip": "右移 0 位时保留原数组。"
+      },
+      {
+        "input": "1\n8\n100000\n",
+        "output": "8\n",
+        "tip": "长度为 1 时无论移动多少位都不变。"
+      },
+      {
+        "input": "4\n1 2 3 4\n4\n",
+        "output": "1 2 3 4\n",
+        "tip": "右移一整圈相当于不移动。"
+      }
+    ],
+    "group": "array"
+  },
+  {
+    "id": "arr-transpose",
+    "title": "矩阵转置",
+    "en": "Read r, c (1 to 10) and an r by c matrix of integers between -100 and 100. Print its transpose, with c rows and r space-separated numbers per row.",
+    "task": "把矩阵的行与列互换，输出转置后的矩阵。",
+    "input": "首行是行数 r、列数 c（均为 1 至 10），随后 r 行，每行 c 个整数，绝对值不超过 100。",
+    "output": "输出 c 行，每行 r 个整数，行内以空格分隔。",
+    "category": "二维数组",
+    "level": 1,
+    "keywords": [
+      "矩阵",
+      "行列互换",
+      "transpose",
+      "二维"
+    ],
+    "idea": "不必另建数组。固定原矩阵的某一列，从上到下读取，正好就是新矩阵的一行。",
+    "trap": "原矩阵可以不是方阵。输出时外层循环次数是列数，内层才是行数。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int r, c, a[10][10];\n    scanf(\"%d%d\", &r, &c);\n    for (int i = 0; i < r; i++) {\n        for (int j = 0; j < c; j++) {\n            scanf(\"%d\", &a[i][j]);\n        }\n    }\n\n    for (int j = 0; j < c; j++) {\n        for (int i = 0; i < r; i++) {\n            if (i > 0) putchar(' ');\n            printf(\"%d\", a[i][j]);\n        }\n        putchar('\\n');\n    }\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "2 3\n1 2 3\n4 5 6\n",
+        "output": "1 4\n2 5\n3 6\n",
+        "tip": "2 行 3 列转置后为 3 行 2 列。"
+      },
+      {
+        "input": "1 3\n-1 0 2\n",
+        "output": "-1\n0\n2\n",
+        "tip": "行向量转置后成为列向量。"
+      },
+      {
+        "input": "3 1\n1\n4\n7\n",
+        "output": "1 4 7\n",
+        "tip": "列向量转置后成为行向量。"
+      },
+      {
+        "input": "1 1\n8\n",
+        "output": "8\n",
+        "tip": "1 行 1 列无需交换。"
+      },
+      {
+        "input": "2 2\n1 2\n3 4\n",
+        "output": "1 3\n2 4\n",
+        "tip": "只互换非主对角线上对称的值。"
+      }
+    ],
+    "group": "array"
+  },
+  {
+    "id": "arr-diagonal",
+    "title": "两条对角线求和",
+    "en": "Read n (1 to 10) and an n by n matrix of integers in [-100,100]. Print the sum of both diagonals, counting any shared cell only once.",
+    "task": "求一个方阵主、副两条对角线上所有元素的总和。两条对角线的交点只能算一次。",
+    "input": "第一行是 n（1 至 10），随后 n 行，每行 n 个整数，绝对值不超过 100。",
+    "output": "输出一个整数，表示去除重复交点后的和。",
+    "category": "二维数组",
+    "level": 2,
+    "keywords": [
+      "方阵",
+      "主对角线",
+      "副对角线",
+      "矩阵",
+      "diagonal"
+    ],
+    "idea": "第 i 行的两个目标列号分别是 i 和 n−1−i。如果二者相等，该行只加一次。",
+    "trap": "副对角线两个下标之和应为 `n - 1`，奇数阶矩阵有公共中心。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, sum = 0;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            int x;\n            scanf(\"%d\", &x);\n            if (i == j || i + j == n - 1) sum += x;\n        }\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "3\n1 2 3\n4 5 6\n7 8 9\n",
+        "output": "25\n",
+        "tip": "1、3、5、7、9 各加一次。"
+      },
+      {
+        "input": "1\n-3\n",
+        "output": "-3\n",
+        "tip": "唯一的数是公共中心。"
+      },
+      {
+        "input": "2\n1 2\n3 4\n",
+        "output": "10\n",
+        "tip": "二阶方阵全部元素都在对角线上。"
+      },
+      {
+        "input": "3\n1 0 1\n0 -3 0\n1 0 1\n",
+        "output": "1\n",
+        "tip": "中心的负数只加一次。"
+      },
+      {
+        "input": "4\n1 1 1 1\n1 1 1 1\n1 1 1 1\n1 1 1 1\n",
+        "output": "8\n",
+        "tip": "偶数阶没有公共中心。"
+      }
+    ],
+    "group": "array"
+  },
+  {
+    "id": "arr-matrix-product",
+    "title": "矩阵乘法",
+    "en": "Read r, k, c (1 to 10), an r by k matrix A and a k by c matrix B. Entries are integers in [-100,100]. Print the product A times B, one row per line.",
+    "task": "给出两个可相乘的矩阵 A 和 B，计算并输出 A × B。",
+    "input": "第一行是 r、k、c（均为 1 至 10），接下来是 A 的 r 行 k 列数据，再输入 B 的 k 行 c 列数据。元素为绝对值不超过 100 的整数。",
+    "output": "输出 r 行 c 列整数，行内以空格分隔。",
+    "category": "二维数组",
+    "level": 3,
+    "keywords": [
+      "矩阵相乘",
+      "三重循环",
+      "点积",
+      "matrix",
+      "product",
+      "multiply"
+    ],
+    "idea": "乘积第 i 行第 j 列等于 A 第 i 行和 B 第 j 列对应元素乘积的总和，累加次数为 k。",
+    "trap": "每计算一个结果元素都要重新把 sum 清零。第二个矩阵访问顺序是 `b[t][j]`。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int r, k, c, a[10][10], b[10][10];\n    scanf(\"%d%d%d\", &r, &k, &c);\n    for (int i = 0; i < r; i++)\n        for (int t = 0; t < k; t++)\n            scanf(\"%d\", &a[i][t]);\n    for (int t = 0; t < k; t++)\n        for (int j = 0; j < c; j++)\n            scanf(\"%d\", &b[t][j]);\n\n    for (int i = 0; i < r; i++) {\n        for (int j = 0; j < c; j++) {\n            int sum = 0;\n            for (int t = 0; t < k; t++) {\n                sum += a[i][t] * b[t][j];\n            }\n            if (j > 0) putchar(' ');\n            printf(\"%d\", sum);\n        }\n        putchar('\\n');\n    }\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "2 3 2\n1 2 3\n4 5 6\n1 2\n3 4\n5 6\n",
+        "output": "22 28\n49 64\n",
+        "tip": "左上角为 1×1 + 2×3 + 3×5。"
+      },
+      {
+        "input": "1 1 1\n-2\n8\n",
+        "output": "-16\n",
+        "tip": "一阶时直接相乘。"
+      },
+      {
+        "input": "2 2 2\n1 0\n0 1\n7 8\n9 10\n",
+        "output": "7 8\n9 10\n",
+        "tip": "单位矩阵左乘 B 得到 B。"
+      },
+      {
+        "input": "1 3 1\n1 3 -2\n1\n1\n2\n",
+        "output": "0\n",
+        "tip": "这个行向量和列向量的点积应为 0。"
+      },
+      {
+        "input": "2 1 3\n2\n-1\n1 0 4\n",
+        "output": "2 0 8\n-1 0 -4\n",
+        "tip": "结果形状为 2 行 3 列，每个值只需要一次乘法。"
+      }
+    ],
+    "group": "array"
+  },
+  {
+    "id": "lab-hello",
+    "category": "语言基础",
+    "title": "完整程序与换行",
+    "level": 1,
+    "keywords": [
+      "main",
+      "Hello",
+      "输出",
+      "注释",
+      "换行"
+    ],
+    "en": "Read one English name (1 to 20 letters). Print Hello, followed by a space and the name, then print Welcome to C! on the next line. Include the comma after Hello.",
+    "task": "从零写一个完整程序，读入英文名。第一行输出 Hello, 和姓名，第二行输出 Welcome to C!。",
+    "input": "一个由 1 至 20 个英文字母组成的名字。",
+    "output": "按示例输出问候语，注意逗号后有一个空格。",
+    "idea": "标准输入输出使用 stdio.h。用 main 作为入口，最后返回 0。",
+    "trap": "存放 20 个字母的字符数组还要给结束符留一个位置。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    char name[21];\n    scanf(\"%20s\", name);\n    printf(\"Hello, %s\\n\", name);\n    puts(\"Welcome to C!\");\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "Lee\n",
+        "output": "Hello, Lee\nWelcome to C!\n",
+        "tip": "核对姓名大小写、逗号和第二行的感叹号。"
+      },
+      {
+        "input": "A\n",
+        "output": "Hello, A\nWelcome to C!\n",
+        "tip": "核对姓名大小写、逗号和第二行的感叹号。"
+      },
+      {
+        "input": "Catherine\n",
+        "output": "Hello, Catherine\nWelcome to C!\n",
+        "tip": "核对姓名大小写、逗号和第二行的感叹号。"
+      },
+      {
+        "input": "abcdefghijklmnopqrst\n",
+        "output": "Hello, abcdefghijklmnopqrst\nWelcome to C!\n",
+        "tip": "核对姓名大小写、逗号和第二行的感叹号。"
+      }
+    ],
+    "group": "intro"
+  },
+  {
+    "id": "lab-file-text",
+    "category": "文件读写",
+    "title": "文本文件写入与回读",
+    "level": 2,
+    "keywords": [
+      "fopen",
+      "fclose",
+      "fprintf",
+      "fscanf",
+      "rewind",
+      "w+",
+      "文件求和",
+      "读写切换"
+    ],
+    "en": "Read n (1 to 100) and n integers in [-1000,1000]. Store them in scores.txt, rewind the stream, read the numbers back and print their sum.",
+    "task": "把整数写入文本文件 scores.txt，将文件位置移回开头，重新读出这些整数并求和。",
+    "input": "第一行是 n（1 至 100），第二行是 n 个绝对值不超过 1000 的整数。",
+    "output": "打印从文件中读出的整数之和。",
+    "idea": "用 `w+` 建立可读写文件。`rewind` 将文件移到开头，完成从写到读的切换。循环条件直接检查 `fscanf` 的成功项数。",
+    "trap": "`while (!feof(fp))` 容易多处理一次旧值。网页中使用虚拟文件。下载后在空目录运行，x 模式会拒绝覆盖已有的同名文件。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *fp = fopen(\"scores.txt\", \"w+x\");\n    if (fp == NULL) return 1;\n    int n, x, sum = 0;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &x);\n        fprintf(fp, \"%d\\n\", x);\n    }\n    rewind(fp);\n    while (fscanf(fp, \"%d\", &x) == 1) sum += x;\n    fclose(fp);\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "4\n3 7 2 6\n",
+        "output": "18\n",
+        "tip": "如果结果为 0，检查读取前是否已回到文件开头。"
+      },
+      {
+        "input": "1\n8\n",
+        "output": "8\n",
+        "tip": "结果为 16 通常表示处理了两次最后一个数。"
+      },
+      {
+        "input": "3\n-5 2 3\n",
+        "output": "0\n",
+        "tip": "和可以为零。"
+      },
+      {
+        "input": "3\n-5 -3 -2\n",
+        "output": "-10\n",
+        "tip": "保留负数的符号。"
+      },
+      {
+        "input": "4\n1000 -1000 0 16\n",
+        "output": "16\n",
+        "tip": "写入时要用空白把数字分开。"
+      }
+    ],
+    "group": "file"
+  },
+  {
+    "id": "lab-file-seek",
+    "category": "文件读写",
+    "title": "二进制记录随机定位",
+    "level": 3,
+    "keywords": [
+      "fseek",
+      "fread",
+      "fwrite",
+      "sizeof",
+      "wb+",
+      "随机定位",
+      "文件偏移"
+    ],
+    "en": "Read n and k (1 <= k <= n <= 100) and n integers in [-1000,1000]. Write them to records.bin in binary form. Use fseek and fread to read and print the k-th value.",
+    "task": "将 n 个整数以二进制形式写入 records.bin。用 fseek 定位到第 k 个整数，再用 fread 读出并打印。",
+    "input": "第一行输入 n 和 k，1 ≤ k ≤ n ≤ 100。第二行输入 n 个绝对值不超过 1000 的整数。",
+    "output": "输出第 k 个记录的值，编号从 1 开始。",
+    "idea": "`fwrite` 按整型对象写入。每个对象占 `sizeof(int)` 字节，第 k 条前面只有 k−1 条记录。",
+    "trap": "文件偏移量的单位是字节。记录编号从 1 开始，文件地址从 0 开始。网页中使用虚拟文件。下载后在空目录运行，x 模式会拒绝覆盖已有的同名文件。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, k, a[100], x;\n    scanf(\"%d%d\", &n, &k);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    FILE *fp = fopen(\"records.bin\", \"wb+x\");\n    if (fp == NULL) return 1;\n    fwrite(a, sizeof(int), n, fp);\n    long pos = (long)(k - 1) * (long)sizeof(int);\n    fseek(fp, pos, SEEK_SET);\n    if (fread(&x, sizeof(int), 1, fp) == 1)\n        printf(\"%d\\n\", x);\n    fclose(fp);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "4 3\n8 5 2 9\n",
+        "output": "2\n",
+        "tip": "第三个整数前有两个完整记录。"
+      },
+      {
+        "input": "1 1\n-6\n",
+        "output": "-6\n",
+        "tip": "第一个记录的字节偏移量是 0。"
+      },
+      {
+        "input": "3 3\n-1 -2 -3\n",
+        "output": "-3\n",
+        "tip": "不要定位到文件末尾之后。"
+      },
+      {
+        "input": "3 2\n4 0 9\n",
+        "output": "0\n",
+        "tip": "fread 返回成功读入的元素个数，和记录值无关。"
+      }
+    ],
+    "group": "file"
+  },
+  {
+    "id": "lab-square",
+    "category": "编译预处理",
+    "title": "带参数的平方宏",
+    "level": 1,
+    "keywords": [
+      "define",
+      "宏展开",
+      "带参宏",
+      "表达式",
+      "优先级",
+      "square"
+    ],
+    "en": "Read a and b, two integers in [-100,100]. Define a macro SQR(x) and use SQR(a+b) to print the square of their sum.",
+    "task": "定义带参数的宏 SQR(x)，传入表达式 a+b，输出两数之和的平方。",
+    "input": "两个绝对值不超过 100 的整数 a、b。",
+    "output": "输出一个整数。",
+    "idea": "先在纸上把宏调用展开。`((x) * (x))` 把实参及整个计算结果都保护起来。",
+    "trap": "宏是文本替换。不要给会重复展开实参的宏传递 `i++` 这类带副作用的表达式。",
+    "code": "#include <stdio.h>\n#define SQR(x) ((x) * (x))\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", SQR(a + b));\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "2 3\n",
+        "output": "25\n",
+        "tip": "检查宏展开后是否先进行加法。"
+      },
+      {
+        "input": "-8 8\n",
+        "output": "0\n",
+        "tip": "两个数互为相反数时结果是 0。"
+      },
+      {
+        "input": "-4 -6\n",
+        "output": "100\n",
+        "tip": "负数的平方仍为正。"
+      },
+      {
+        "input": "0 1\n",
+        "output": "1\n",
+        "tip": "把 0 代入公式手算一次。"
+      }
+    ],
+    "group": "macro"
+  },
+  {
+    "id": "lab-rank",
+    "category": "综合题",
+    "title": "成绩排行与同分处理",
+    "level": 3,
+    "keywords": [
+      "结构体",
+      "排序",
+      "选择",
+      "成绩",
+      "学号",
+      "二级关键字",
+      "ranking"
+    ],
+    "en": "Read n (1 to 100), followed by n pairs of distinct student IDs (1 to 9999) and integer scores (0 to 100). Print one pair per line by descending score, then ascending ID.",
+    "task": "将学生记录按分数从高到低排序。同分时按学号从小到大排列，输出排序后的全部记录。",
+    "input": "第一行是 n（1 至 100）。随后每行一个互不相同的学号（1 至 9999）和对应分数（0 至 100）。",
+    "output": "每行输出一对学号和分数，中间用空格隔开。",
+    "idea": "使用结构体绑定学号和成绩。在一趟选择中，若分数相同，就让学号更小的记录排在前面。",
+    "trap": "交换整个结构体，避免分数和学号错配。先比较分数，再在分数相同的条件下比较学号。",
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    int id, score;\n} Student;\n\nint main(void) {\n    int n;\n    Student a[100];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        scanf(\"%d%d\", &a[i].id, &a[i].score);\n    for (int i = 0; i < n; i++) {\n        int best = i;\n        for (int j = i + 1; j < n; j++) {\n            if (a[j].score > a[best].score ||\n                (a[j].score == a[best].score &&\n                 a[j].id < a[best].id)) best = j;\n        }\n        Student t = a[i];\n        a[i] = a[best];\n        a[best] = t;\n        printf(\"%d %d\\n\", a[i].id, a[i].score);\n    }\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "3\n6 70\n4 90\n2 90\n",
+        "output": "2 90\n4 90\n6 70\n",
+        "tip": "同分 90 时，学号 2 比 4 靠前。"
+      },
+      {
+        "input": "1\n8 0\n",
+        "output": "8 0\n",
+        "tip": "只有一条也要输出。"
+      },
+      {
+        "input": "3\n4 1\n2 1\n1 1\n",
+        "output": "1 1\n2 1\n4 1\n",
+        "tip": "全同分时相当于按学号升序排列。"
+      },
+      {
+        "input": "3\n2 1\n5 5\n1 6\n",
+        "output": "1 6\n5 5\n2 1\n",
+        "tip": "分数各不相同，只看分数排序。"
+      }
+    ],
+    "group": "mixed"
+  },
+  {
+    "id": "lab-word",
+    "category": "综合题",
+    "title": "一行文字的单词数",
+    "level": 2,
+    "keywords": [
+      "字符串",
+      "状态机",
+      "指针",
+      "单词",
+      "空格",
+      "统计",
+      "fgets",
+      "words"
+    ],
+    "en": "Read one line of at most 100 English letters and spaces. Count the words. Each word is a maximal run of letters. A blank line has zero words.",
+    "task": "读入一行只含英文字母和空格的文字，统计有多少个单词。连续的字母构成一个单词。",
+    "input": "输入一行，最多 100 个字符，可以是空行，也可以包含连续空格。",
+    "output": "输出单词总数。",
+    "idea": "用 inWord 记录上一个字符是否是字母。只有从空格或行首进入一个单词时才增加计数。",
+    "trap": "`scanf(\"%s\", ...)` 在空格处就停止，要读取整行。`fgets` 可能把换行符也读进来。",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    char line[102];\n    if (!fgets(line, sizeof line, stdin)) return 0;\n    int inWord = 0, count = 0;\n    for (char *p = line; *p && *p != '\\n'; p++) {\n        if (*p == ' ') {\n            inWord = 0;\n        } else if (!inWord) {\n            count++;\n            inWord = 1;\n        }\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "  Read   C code  \n",
+        "output": "3\n",
+        "tip": "多个连续空格只算一个分隔区。"
+      },
+      {
+        "input": "\n",
+        "output": "0\n",
+        "tip": "一个换行符不算单词。"
+      },
+      {
+        "input": "    \n",
+        "output": "0\n",
+        "tip": "全为空格时不能默认有一个单词。"
+      },
+      {
+        "input": "C\n",
+        "output": "1\n",
+        "tip": "第一个字符就是字母时要计数。"
+      },
+      {
+        "input": "a  b c   d\n",
+        "output": "4\n",
+        "tip": "相邻的两个字母段分别计数。"
+      }
+    ],
+    "group": "mixed"
+  },
+  {
+    "id": "student-update",
+    "title": "用指针修改成绩",
+    "category": "结构体",
+    "level": 2,
+    "keywords": [
+      "学生信息表",
+      "修改",
+      "更新",
+      "增删改查",
+      "结构体指针",
+      "Modify",
+      "箭头运算符"
+    ],
+    "task": "用结构体指针查找指定学号，只修改该生的成绩。学号不存在时保持原表不变。",
+    "input": "先读 n（0～100）和 n 行学号、姓名、成绩。最后读学号和新成绩。学号为互异的正整数（不超过 10⁹），姓名为 1～20 个英文字母，成绩在 0～100 之间，最多一位小数。",
+    "output": "先输出记录数，再逐行输出学号、姓名和成绩，成绩保留一位小数。",
+    "en": "Read n (0–100) records, an ID and a new score. Each record has a distinct positive ID up to 10^9, a name of 1–20 English letters and a score from 0 to 100 with at most one decimal place. Use a pointer to change only the matching score, if any. Print the count, then one record per line with the score to one decimal place.",
+    "idea": "令 p 从 a 走到最后一条有效记录。匹配 p->id 后，直接写入 p->score。",
+    "trap": "若先写 Student t = *p，再改 t.score，只会改变副本。不要把比较写成赋值。",
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    int id;\n    char name[21];\n    float score;\n} Student;\n\nvoid Input(Student a[], int n) {\n    for (int i = 0; i < n; i++)\n        scanf(\"%d%20s%f\", &a[i].id, a[i].name, &a[i].score);\n}\nvoid Output(const Student a[], int n) {\n    printf(\"%d\\n\", n);\n    for (int i = 0; i < n; i++)\n        printf(\"%d %s %.1f\\n\", a[i].id, a[i].name, a[i].score);\n}\n\nvoid Modify(Student *a, int n, int id, float score) {\n    for (Student *p = a; p < a + n; p++) {\n        if (p->id == id) {\n            p->score = score;\n            return;\n        }\n    }\n}\n\nint main(void) {\n    Student a[101];\n    int n;\n    scanf(\"%d\", &n);\n    Input(a, n);\n    int id;\n    float score;\n    scanf(\"%d%f\", &id, &score);\n    Modify(a, n, id, score);\n    Output(a, n);\n    return 0;\n}",
+    "starter": "#include <stdio.h>\n\ntypedef struct {\n    int id;\n    char name[21];\n    float score;\n} Student;\n\nvoid Input(Student a[], int n) {\n    for (int i = 0; i < n; i++)\n        scanf(\"%d%20s%f\", &a[i].id, a[i].name, &a[i].score);\n}\nvoid Output(const Student a[], int n) {\n    printf(\"%d\\n\", n);\n    for (int i = 0; i < n; i++)\n        printf(\"%d %s %.1f\\n\", a[i].id, a[i].name, a[i].score);\n}\n\nvoid Modify(Student *a, int n, int id, float score) {\n    /* 在这里补全函数 */\n    \n}\n\nint main(void) {\n    Student a[101];\n    int n;\n    scanf(\"%d\", &n);\n    Input(a, n);\n    int id;\n    float score;\n    scanf(\"%d%f\", &id, &score);\n    Modify(a, n, id, score);\n    Output(a, n);\n    return 0;\n}",
+    "cases": [
+      {
+        "input": "3\n101 Lin 86.5\n103 An 68.0\n105 Hu 77.5\n103 81.5\n",
+        "output": "3\n101 Lin 86.5\n103 An 81.5\n105 Hu 77.5\n",
+        "tip": "写回 p->score，避免只修改临时变量。"
+      },
+      {
+        "input": "2\n107 Bo 90.0\n103 An 68.0\n107 0\n",
+        "output": "2\n107 Bo 0.0\n103 An 68.0\n",
+        "tip": "新分数可以是 0。"
+      },
+      {
+        "input": "2\n103 An 68.0\n101 Lin 86.5\n101 100\n",
+        "output": "2\n103 An 68.0\n101 Lin 100.0\n",
+        "tip": "最后一个元素也要检查。"
+      },
+      {
+        "input": "1\n105 Hu 77.5\n106 86\n",
+        "output": "1\n105 Hu 77.5\n",
+        "tip": "没有找到时不得改写相邻元素。"
+      },
+      {
+        "input": "0\n101 98\n",
+        "output": "0\n",
+        "tip": "n 为 0 时循环不执行。"
+      }
+    ],
+    "group": "struct"
+  },
+  {
+    "id": "expr-share",
+    "group": "expr",
+    "category": "类型与运算",
+    "level": 1,
+    "title": "均分行程用时",
+    "task": "一条路线分为 n 段，跑完全程用了 s 秒，求平均每段用时。",
+    "input": "两个正整数 s 和 n，都不超过 10000。",
+    "output": "以秒为单位输出平均值，保留两位小数。测试数据避开舍入中点。",
+    "en": "Given a duration s in seconds and a count n of route segments, print the average time in seconds to two decimal places. Both integers are in [1,10000]. Halfway rounding cases are excluded.",
+    "idea": "让分子在除法之前转换为 double，格式化输出时指定两位小数。",
+    "trap": "先做整数除法再转型会丢掉小数部分。",
+    "keywords": [
+      "浮点",
+      "取整",
+      "除法",
+      "转换",
+      "平均值"
+    ],
+    "focus": "average",
+    "code": "#include <stdio.h>\n\ndouble average(int seconds, int segments) {\n    return (double)seconds / segments;\n}\n\nint main(void) {\n    int s, n;\n    scanf(\"%d%d\", &s, &n);\n    printf(\"%.2f\\n\", average(s, n));\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "43 4\n",
+        "output": "10.75\n",
+        "tip": "结果含小数，检查强制转换的位置。"
+      },
+      {
+        "input": "10 3\n",
+        "output": "3.33\n",
+        "tip": "只保留两位小数。"
+      },
+      {
+        "input": "2 3\n",
+        "output": "0.67\n",
+        "tip": "小数部分应当进位。"
+      },
+      {
+        "input": "10000 1\n",
+        "output": "10000.00\n",
+        "tip": "整数结果也要保留两位小数。"
+      }
+    ]
+  },
+  {
+    "id": "io-clock",
+    "group": "io",
+    "category": "输入与输出",
+    "level": 1,
+    "title": "读取电子钟",
+    "task": "读入一个 24 小时制时刻，计算它距离当天零点的秒数。",
+    "input": "一行时间 hh:mm:ss，时为 00 到 23，分、秒为 00 到 59。",
+    "output": "输出总秒数和完整时间，中间用一个空格分隔，时间每一项保持两位数字。",
+    "en": "Read a valid 24-hour clock time hh:mm:ss. Print seconds since midnight, one space and the original zero-padded time.",
+    "idea": "用 %d 和字面冒号匹配输入，再将小时和分钟分别换算成秒。",
+    "trap": "读取 08 和 09 时，%i 会按八进制规则解释前导零；这里应使用 %d。",
+    "keywords": [
+      "格式化",
+      "冒号",
+      "scanf",
+      "printf",
+      "补零"
+    ],
+    "focus": "clockLine",
+    "code": "#include <stdio.h>\n\nvoid clockLine(void) {\n    int h, m, s;\n    scanf(\"%d:%d:%d\", &h, &m, &s);\n    printf(\"%d %02d:%02d:%02d\\n\", 3600 * h + 60 * m + s, h, m, s);\n}\n\nint main(void) {\n    clockLine();\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "01:02:03\n",
+        "output": "3723 01:02:03\n",
+        "tip": "小时和分钟都要换算为秒。"
+      },
+      {
+        "input": "08:09:00\n",
+        "output": "29340 08:09:00\n",
+        "tip": "带前导零的输入仍为十进制。"
+      },
+      {
+        "input": "00:00:00\n",
+        "output": "0 00:00:00\n",
+        "tip": "零点的秒数为 0。"
+      },
+      {
+        "input": "23:59:59\n",
+        "output": "86399 23:59:59\n",
+        "tip": "当天最后一秒为 86400 减 1。"
+      }
+    ]
+  },
+  {
+    "id": "arr-bubble",
+    "group": "sort",
+    "category": "排序与查找",
+    "level": 2,
+    "title": "按从小到大排队",
+    "task": "用冒泡排序让一组数字按非降序排列。每趟从左至右交换相邻逆序对，整趟没有发生交换时立刻停止。",
+    "input": "第一行输入 n（1 到 64），第二行输入 n 个整数，各数绝对值不超过 10000。",
+    "output": "一行输出排序后的数字，用空格隔开。",
+    "en": "Read n (1–64) followed by n integers in [-10000,10000]. Use ascending bubble sort, stop after a pass with no swaps, and print the sorted sequence separated by spaces.",
+    "idea": "每趟把当前位置范围内最大的数放到最右边。下一趟不用再访问该位置。",
+    "trap": "只交换严格逆序的相邻项，比较的右端不得越界。",
+    "keywords": [
+      "冒泡",
+      "排序",
+      "提前结束",
+      "bubble"
+    ],
+    "focus": "bubble",
+    "code": "#include <stdio.h>\n\nvoid bubble(int *a, int n) {\n    for (int end = n - 1; end > 0; --end) {\n        int moved = 0;\n        for (int k = 0; k < end; ++k) {\n            if (a[k] <= a[k + 1]) continue;\n            int x = a[k];\n            a[k] = a[k + 1];\n            a[k + 1] = x;\n            moved = 1;\n        }\n        if (!moved) break;\n    }\n}\n\nint main(void) {\n    int a[64], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; ++i) scanf(\"%d\", &a[i]);\n    bubble(a, n);\n    for (int i = 0; i < n; ++i) printf(\"%d%c\", a[i], i+1 == n ? '\\n' : ' ');\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "6\n8 4 6 2 6 9\n",
+        "output": "2 4 6 6 8 9\n",
+        "tip": "两个 6 都应保留。"
+      },
+      {
+        "input": "1\n9\n",
+        "output": "9\n",
+        "tip": "单个数无需比较。"
+      },
+      {
+        "input": "4\n4 3 2 1\n",
+        "output": "1 2 3 4\n",
+        "tip": "最小值需要向左移动三次。"
+      },
+      {
+        "input": "5\n-2 -2 0 0 1\n",
+        "output": "-2 -2 0 0 1\n",
+        "tip": "有序输入无需交换。"
+      }
+    ]
+  },
+  {
+    "id": "arr-binary",
+    "group": "sort",
+    "category": "排序与查找",
+    "level": 2,
+    "title": "定位分数首次出现的位置",
+    "task": "按非降序存放的分数可能重复，用二分查找求指定分数首次出现的下标。",
+    "input": "第一行输入 n（1 到 64），第二行输入 n 个整数，各数绝对值不超过 10000。分数已按非降序排列。第三行输入待查分数，绝对值不超过 10000。",
+    "output": "下标从 0 开始。不存在时输出 -1。",
+    "en": "Read n (1–64), n ascending scores allowing ties, and a target, all scores in [-10000,10000]. Print the first zero-based matching index or -1 using binary search.",
+    "idea": "对左闭右开区间二分，遇到不小于目标值的数时收缩右界，最后检查是否相等。",
+    "trap": "左界可能到达 n，先检查边界再读数组。",
+    "keywords": [
+      "二分",
+      "边界",
+      "重复",
+      "查找",
+      "lower_bound"
+    ],
+    "focus": "firstScore",
+    "code": "#include <stdio.h>\n\nint firstScore(const int *a, int n, int score) {\n    int low = 0, high = n;\n    while (low < high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] < score) low = mid + 1;\n        else high = mid;\n    }\n    return low < n && a[low] == score ? low : -1;\n}\n\nint main(void) {\n    int a[64], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; ++i) scanf(\"%d\", &a[i]);\n    int score;\n    scanf(\"%d\", &score);\n    printf(\"%d\\n\", firstScore(a, n, score));\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "5\n2 5 5 5 8\n5\n",
+        "output": "1\n",
+        "tip": "第一个 5 的下标为 1。"
+      },
+      {
+        "input": "1\n-1\n-1\n",
+        "output": "0\n",
+        "tip": "唯一的分数命中。"
+      },
+      {
+        "input": "3\n1 3 8\n9\n",
+        "output": "-1\n",
+        "tip": "查找位置可能到达 n。"
+      },
+      {
+        "input": "3\n5 7 9\n6\n",
+        "output": "-1\n",
+        "tip": "找到插入位置后还要检查是否相等。"
+      }
+    ]
+  },
+  {
+    "id": "fn-reverse-segment",
+    "group": "pointer",
+    "category": "指针",
+    "level": 2,
+    "title": "局部翻转传感器记录",
+    "task": "传感器记录中的一段被反向存储。用两个指针将指定区间原地翻转。",
+    "input": "第一行输入 n（1 到 64），第二行输入 n 个整数，各数绝对值不超过 10000。第三行输入起止下标 l、r（0 ≤ l ≤ r < n），两端均包含。",
+    "output": "输出修复后的记录，相邻数字用空格分隔。",
+    "en": "Read n (1–64), n integers in [-10000,10000] and indices l,r with 0 ≤ l ≤ r < n. Reverse a[l..r] in place using pointers. Print all values separated by spaces.",
+    "idea": "两个指针从两端相向移动，只在左指针严格小于右指针时交换。",
+    "trap": "区间两端都要处理，别把右端点当成尾后位置。",
+    "keywords": [
+      "指针",
+      "翻转",
+      "双指针"
+    ],
+    "focus": "repair",
+    "code": "#include <stdio.h>\n\nvoid repair(int *left, int *right) {\n    while (left < right) {\n        int saved = *left;\n        *left++ = *right;\n        *right-- = saved;\n    }\n}\n\nint main(void) {\n    int a[64], n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; ++i) scanf(\"%d\", &a[i]);\n    int l, r;\n    scanf(\"%d%d\", &l, &r);\n    repair(a + l, a + r);\n    for (int i = 0; i < n; ++i) printf(\"%d%c\", a[i], i+1 == n ? '\\n' : ' ');\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "5\n1 3 8 4 7\n1 3\n",
+        "output": "1 4 8 3 7\n",
+        "tip": "首尾两项应保持原样。"
+      },
+      {
+        "input": "4\n1 2 3 4\n0 3\n",
+        "output": "4 3 2 1\n",
+        "tip": "全区间翻转。"
+      },
+      {
+        "input": "1\n-3\n0 0\n",
+        "output": "-3\n",
+        "tip": "单个元素无需交换。"
+      },
+      {
+        "input": "4\n0 9 4 5\n2 3\n",
+        "output": "0 9 5 4\n",
+        "tip": "只交换最后两个元素。"
+      }
+    ]
+  },
+  {
+    "id": "fn-row-totals",
+    "group": "pointer",
+    "category": "指针",
+    "level": 2,
+    "title": "三路读数逐行汇总",
+    "task": "使用指向一整行的指针，统计每一行的三路读数之和。",
+    "input": "第一行输入行数 n（1 到 32），接着 n 行，每行三个绝对值不超过 1000 的整数。",
+    "output": "每行输出对应的和。",
+    "en": "Read n (1–32) rows of three integers each in [-1000,1000]. Use a row pointer to print each row sum on its own line.",
+    "idea": "每次把行指针增加 1，正好越过一整行。",
+    "trap": "int (*row)[3] 指向一行三个整数，int *row[3] 则声明三个指针。",
+    "keywords": [
+      "数组指针",
+      "行指针",
+      "矩阵"
+    ],
+    "focus": "sumRows",
+    "code": "#include <stdio.h>\n\nvoid sumRows(int (*row)[3], int n) {\n    for (int k = 0; k < n; ++k, ++row)\n        printf(\"%d\\n\", (*row)[0] + (*row)[1] + (*row)[2]);\n}\n\nint main(void) {\n    int n, readings[32][3];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; ++i)\n        for (int j = 0; j < 3; ++j) scanf(\"%d\", &readings[i][j]);\n    sumRows(readings, n);\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "2\n3 4 5\n1 2 3\n",
+        "output": "12\n6\n",
+        "tip": "每行单独求和。"
+      },
+      {
+        "input": "1\n0 0 0\n",
+        "output": "0\n",
+        "tip": "全零行也需要输出。"
+      },
+      {
+        "input": "1\n-2 1 1\n",
+        "output": "0\n",
+        "tip": "负值参与计算。"
+      },
+      {
+        "input": "3\n2 3 5\n-2 -3 -5\n4 4 4\n",
+        "output": "10\n-10\n12\n",
+        "tip": "跨过整行后再读取下行。"
+      }
+    ]
+  },
+  {
+    "id": "ptr-code-02",
+    "group": "pointer",
+    "category": "指针",
+    "level": 2,
+    "title": "跳到下一段路径",
+    "task": "补全 nextPart，让调用者的指针跳到第一个斜杠后面。若无斜杠，移动到字符串结束符处。",
+    "input": "一行不含空白的路径，长度为 1 到 80 个 ASCII 字符。",
+    "output": "输出剩余部分，若为空则输出 EMPTY。",
+    "en": "Read a path of 1–80 ASCII characters without whitespace. Advance the caller’s pointer past the first slash or to the terminator if there is no slash. Print the remaining suffix or EMPTY.",
+    "idea": "把指针变量的地址传入函数，通过 *cursor 改写该变量。",
+    "trap": "**cursor 表示字符，移动指针时要写成 (*cursor)++。",
+    "keywords": [
+      "二级指针",
+      "字符串",
+      "分隔符"
+    ],
+    "focus": "nextPart",
+    "code": "#include <stdio.h>\n\nvoid nextPart(char **cursor) {\n    while (**cursor && **cursor != '/') (*cursor)++;\n    if (**cursor == '/') (*cursor)++;\n}\n\nint main(void) {\n    char path[81];\n    scanf(\"%80s\", path);\n    char *p = path;\n    nextPart(&p);\n    puts(*p ? p : \"EMPTY\");\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "x/y/z\n",
+        "output": "y/z\n",
+        "tip": "只跳过首段。"
+      },
+      {
+        "input": "abc\n",
+        "output": "EMPTY\n",
+        "tip": "没有斜杠。"
+      },
+      {
+        "input": "ab/\n",
+        "output": "EMPTY\n",
+        "tip": "斜杠后为空。"
+      },
+      {
+        "input": "//a\n",
+        "output": "/a\n",
+        "tip": "保留第二个斜杠。"
+      }
+    ]
+  },
+  {
+    "id": "list-code-04",
+    "group": "list",
+    "category": "单向链表",
+    "level": 1,
+    "title": "跳过开头的旧记录",
+    "task": "通过返回新表头跳过最前面的 x 条记录。记录不足时跳过全部。结点由主函数的数组提供，无需分配或释放内存。",
+    "input": "输入 n（0 到 32）和整数 x，随后输入 n 个结点值。所有输入的绝对值均不超过 1000。x 非负。",
+    "output": "按链表顺序输出各值，以空格分隔。若链表为空则输出 EMPTY。",
+    "en": "Read n (0–32), x and n node values. Absolute input values are at most 1000. Skip the first x nodes (x is nonnegative) or the entire list if shorter. Use the supplied array-backed nodes. Print the updated list separated by spaces or EMPTY.",
+    "idea": "只要表头非空且还需要跳过，就把 head 改成后继地址。",
+    "trap": "每次移动前检查表头。",
+    "keywords": [
+      "链表",
+      "头指针",
+      "skip"
+    ],
+    "focus": "skip",
+    "code": "#include <stdio.h>\n\ntypedef struct Node {\n    int key;\n    struct Node *next;\n} Node;\n\nNode *skip(Node *head, int count) {\n    while (count > 0 && head) {\n        head = head->next;\n        --count;\n    }\n    return head;\n}\n\nint main(void) {\n    int n, x;\n    Node a[33];\n    scanf(\"%d%d\", &n, &x);\n    for (int i = 0; i < n; ++i) {\n        scanf(\"%d\", &a[i].key);\n        a[i].next = i + 1 < n ? &a[i + 1] : NULL;\n    }\n    Node *head = n ? a : NULL;\n    head = skip(head, x);\n    if (!head) puts(\"EMPTY\");\n    for (Node *p = head; p; p = p->next)\n        printf(\"%d%c\", p->key, p->next ? ' ' : '\\n');\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "3 1\n8 2 4\n",
+        "output": "2 4\n",
+        "tip": "只去掉最前的 8。"
+      },
+      {
+        "input": "2 3\n6 8\n",
+        "output": "EMPTY\n",
+        "tip": "记录不足。"
+      },
+      {
+        "input": "0 1\n",
+        "output": "EMPTY\n",
+        "tip": "空表无需访问。"
+      },
+      {
+        "input": "2 0\n8 5\n",
+        "output": "8 5\n",
+        "tip": "跳过零条。"
+      }
+    ]
+  },
+  {
+    "id": "list-code-05",
+    "group": "list",
+    "category": "单向链表",
+    "level": 2,
+    "title": "移除首次出现的过期编号",
+    "task": "断开第一个编号为 x 的结点，保留其他记录。结点由主函数的数组提供，无需分配或释放内存。",
+    "input": "输入 n（0 到 32）和整数 x，随后输入 n 个结点值。所有输入的绝对值均不超过 1000。",
+    "output": "按链表顺序输出各值，以空格分隔。若链表为空则输出 EMPTY。",
+    "en": "Read n (0–32), x and n node values. Absolute input values are at most 1000. Unlink only the first node whose key equals x. Use the supplied array-backed nodes. Print the updated list separated by spaces or EMPTY.",
+    "idea": "传入头指针的地址，沿着各个 next 字段定位待修改的链接。",
+    "trap": "找到第一个匹配后停止，不能继续删除重复值。",
+    "keywords": [
+      "链表",
+      "头指针",
+      "unlinkOne"
+    ],
+    "focus": "unlinkOne",
+    "code": "#include <stdio.h>\n\ntypedef struct Node {\n    int key;\n    struct Node *next;\n} Node;\n\nvoid unlinkOne(Node **link, int key) {\n    while (*link && (*link)->key != key)\n        link = &(*link)->next;\n    if (*link) *link = (*link)->next;\n}\n\nint main(void) {\n    int n, x;\n    Node a[33];\n    scanf(\"%d%d\", &n, &x);\n    for (int i = 0; i < n; ++i) {\n        scanf(\"%d\", &a[i].key);\n        a[i].next = i + 1 < n ? &a[i + 1] : NULL;\n    }\n    Node *head = n ? a : NULL;\n    unlinkOne(&head, x);\n    if (!head) puts(\"EMPTY\");\n    for (Node *p = head; p; p = p->next)\n        printf(\"%d%c\", p->key, p->next ? ' ' : '\\n');\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "4 2\n1 2 2 3\n",
+        "output": "1 2 3\n",
+        "tip": "保留后一个 2。"
+      },
+      {
+        "input": "2 4\n4 1\n",
+        "output": "1\n",
+        "tip": "表头被替换。"
+      },
+      {
+        "input": "1 6\n6\n",
+        "output": "EMPTY\n",
+        "tip": "只有一个匹配项。"
+      },
+      {
+        "input": "2 0\n4 9\n",
+        "output": "4 9\n",
+        "tip": "没有匹配项。"
+      }
+    ]
+  },
+  {
+    "id": "list-code-06",
+    "group": "list",
+    "category": "单向链表",
+    "level": 2,
+    "title": "插入新的预约时间",
+    "task": "将时间为 x 的新结点插入非降序链表，放到所有同值结点之后。结点由主函数的数组提供，无需分配或释放内存。",
+    "input": "输入 n（0 到 32）和整数 x，随后输入 n 个结点值。所有输入的绝对值均不超过 1000。原链表按非降序给出。",
+    "output": "按链表顺序输出各值，以空格分隔。若链表为空则输出 EMPTY。",
+    "en": "Read n (0–32), x and n node values. Absolute input values are at most 1000. Insert a node for x after any equal values in the nondecreasing list. Use the supplied array-backed nodes. Print the updated list separated by spaces or EMPTY.",
+    "idea": "找到第一个大于 x 的位置，把新结点连接到它前面。",
+    "trap": "先保存原后继，再修改指向它的链接。",
+    "keywords": [
+      "链表",
+      "头指针",
+      "insertTime"
+    ],
+    "focus": "insertTime",
+    "code": "#include <stdio.h>\n\ntypedef struct Node {\n    int key;\n    struct Node *next;\n} Node;\n\nvoid insertTime(Node **link, Node *entry) {\n    while (*link && (*link)->key <= entry->key)\n        link = &(*link)->next;\n    entry->next = *link;\n    *link = entry;\n}\n\nint main(void) {\n    int n, x;\n    Node a[33];\n    scanf(\"%d%d\", &n, &x);\n    for (int i = 0; i < n; ++i) {\n        scanf(\"%d\", &a[i].key);\n        a[i].next = i + 1 < n ? &a[i + 1] : NULL;\n    }\n    Node *head = n ? a : NULL;\n    a[n].key = x;\n    insertTime(&head, &a[n]);\n    if (!head) puts(\"EMPTY\");\n    for (Node *p = head; p; p = p->next)\n        printf(\"%d%c\", p->key, p->next ? ' ' : '\\n');\n    return 0;\n}\n",
+    "cases": [
+      {
+        "input": "3 6\n1 5 7\n",
+        "output": "1 5 6 7\n",
+        "tip": "插入中间。"
+      },
+      {
+        "input": "0 4\n",
+        "output": "4\n",
+        "tip": "插入空表。"
+      },
+      {
+        "input": "2 5\n5 5\n",
+        "output": "5 5 5\n",
+        "tip": "相同时间不能合并。"
+      },
+      {
+        "input": "2 1\n3 4\n",
+        "output": "1 3 4\n",
+        "tip": "插入表头。"
+      }
+    ]
+  }
+]

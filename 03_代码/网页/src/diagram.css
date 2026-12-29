@@ -1,0 +1,88 @@
+
+/* 两个重点专题和指向关系图 */
+@media(min-width:951px){
+  .group-cards:not(.searching) { grid-template-columns:repeat(6,minmax(0,1fr)) }
+  .group-cards:not(.searching) .overview-card { grid-column:span 2 }
+  .group-cards:not(.searching) :is(.g-pointer,.g-list) { grid-column:span 3 }
+  .group-cards.searching:has(.g-list,.g-pointer) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(min-width:651px) and (max-width:950px){
+  .group-cards :is(.g-pointer,.g-list) { grid-column:span 2 }
+}
+.g-pointer { --tone:var(--accent-text); --wash:var(--active) }
+.g-list { --tone:#147b71; --wash:#e0f7f1 }
+.overview-card:is(.g-pointer,.g-list) { border-color:color-mix(in srgb,var(--tone) 21%,var(--edge)); background:linear-gradient(110deg,var(--surface) 36%,color-mix(in srgb,var(--wash) 52%,var(--surface))) }
+.focus-tag { font-size:11px; font-weight:600; display:inline-block; padding:2px 6px; border-radius:5px; color:var(--tone); background:var(--wash); margin-left:9px; vertical-align:2px }
+.hot-dot { display:block; width:5px; height:5px; border-radius:9px; background:var(--accent) }
+.home-links .open-demo,.home-links .open-demo svg { color:var(--tone); font-weight:590 }
+.home-links .open-demo:hover { color:var(--tone); background:var(--wash) }
+.dialog.trace-dialog { width:min(550px,96vw); max-width:96vw; max-height:94dvh; overflow-y:auto; padding:0; border:1px solid var(--edge); border-radius:19px; margin:auto; color:var(--text); background:var(--surface); box-shadow:0 24px 76px #0d0e242f }
+.trace-inner { padding:22px 25px 15px }
+.trace-inner .dialog-head { margin:0 0 18px; justify-content:space-between }
+.trace-inner h2 { display:flex; align-items:center; gap:9px; font-size:18px }
+.trace-inner h2 svg { color:var(--accent-text) }
+.diagram-tabs,.steps,.steps>div,.demo-foot,.diagram-code { display:flex; align-items:center }
+.diagram-tabs { background:var(--sunken); border:1px solid var(--line); padding:3px; border-radius:9px; gap:4px }
+.diagram-tabs button { flex:1; font-size:13px; color:var(--muted); border-radius:6px; padding:9px 3px; font-weight:520 }
+.diagram-tabs button[aria-pressed=true] { background:var(--surface); color:var(--accent-text); box-shadow:0 0 0 1px var(--line),0 2px 6px #0001; font-weight:610 }
+.trace-setup { font:13px/1.75 var(--mono); color:var(--muted); padding:17px 2px 10px; overflow-wrap:anywhere }
+.diagram-main { border:1px solid var(--edge); border-radius:13px; background:var(--sunken); overflow:hidden }
+.diagram-code { padding:12px 17px; background:var(--surface); justify-content:space-between; border-bottom:1px solid var(--edge) }
+.diagram-code code { color:var(--accent-text); font-size:16px; font-weight:620 }
+.diagram-code small { font-size:12px; color:var(--muted); white-space:nowrap }
+.cells { display:grid; grid-template-columns:repeat(3,1fr); max-width:370px; margin:16px auto; padding:0 14px; gap:9px }
+.cell { display:flex; flex-direction:column; align-items:center; position:relative; gap:5px }
+.cell small { font:600 12.5px/21px var(--mono); min-height:21px; color:var(--accent-text); white-space:nowrap }
+.cell strong { font:600 20px/42px var(--mono); width:100%; text-align:center; border-radius:9px; border:1px solid var(--outline); background:var(--surface); transition:background-color .15s }
+.cell.current strong { background:var(--active); border-color:var(--accent); color:var(--accent-text) }
+.cell code,.null-cell { color:var(--muted); font-size:12px }
+.cells.matrix { grid-template-columns:1fr; margin:12px auto; max-width:420px; gap:6px }
+.array-row { display:grid; grid-template-columns:1.05fr repeat(3,minmax(0,1fr)); align-items:center; gap:6px; padding:5px 7px; border:1px solid transparent; border-radius:11px; color:var(--muted) }
+.array-row small { font:540 clamp(10px,3vw,13px)/1.4 var(--mono); text-align:center; white-space:nowrap }
+.array-row.pointed { color:var(--accent-text); background:var(--active); border-color:var(--accent) }
+.array-row.pointed .cell.current strong { background:var(--accent); color:#fff }
+.matrix .cell strong { line-height:31px }
+.matrix .cell { gap:2px }
+.cells.linked { display:flex; gap:31px; align-items:center; justify-content:center; max-width:455px; margin:18px auto 28px }
+.linked .cell { width:min(74px,20%) }
+.next-edge { position:absolute; right:-26px; bottom:11px; color:var(--subtle) }
+.null-cell { padding-top:26px }
+.frame-state { text-align:center; white-space:pre; font-weight:560; font-size:14px; padding-bottom:18px; color:var(--positive) }
+.diagram-main p { min-height:85px; padding:14px 18px; background:var(--surface); border-top:1px solid var(--edge); color:var(--ink); font-size:14px; line-height:1.8 }
+.steps { margin:17px 0; justify-content:space-between }
+.steps>div button { width:16px; height:24px }
+.steps>div button:before { content:''; display:block; width:7px; height:7px; border-radius:50%; background:var(--outline) }
+.steps>div button[aria-current=step]:before { background:var(--accent) }
+.demo-foot { border-top:1px solid var(--edge); gap:24px; padding-top:13px; justify-content:flex-end }
+.demo-foot button { color:var(--accent-text); font-size:13px; gap:4px }
+@media(min-width:951px) and (max-height:815px) {
+  .home-scroll { padding:15px 0 19px }
+  .home-top h1 { font-size:23px }
+  .home-toolbar { margin:12px 0 }
+  .group-cards { gap:10px 14px }
+  .home-topic { padding-block:11px 9px }
+  .home-links { padding-block:3px }
+  .home-links button { height:28px }
+}
+@media(max-width:470px){
+  .trace-inner { padding:16px 14px 13px }
+  .cell small,.cell code,.null-cell { font-size:10px }
+  .steps .primary,.steps .sub-btn { padding-inline:9px; gap:3px }
+  .diagram-tabs button { font-size:12px }
+  .diagram-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px }
+  .diagram-tabs button { padding:7px 2px }
+  .cell small { letter-spacing:-.3px }
+  .diagram-code { padding-inline:11px; gap:8px }
+  .diagram-code code { overflow-wrap:anywhere }
+  .diagram-code code { font-size:14px }
+  .diagram-main p { min-height:101px; padding:12px; font-size:13.5px }
+  .linked .cell { width:19% }
+  .cells.linked { gap:24px; padding-inline:7px }
+  .next-edge { right:-22px; width:19px }
+  .home-links { gap:2px }
+  .g-list .home-links button svg,.g-pointer .home-links button svg { display:none }
+  .home-body .home-links button { padding-inline:1px; gap:4px }
+  .editor-bar { gap:3px; padding-inline:8px }
+  .editor-bar button { font-size:11.5px; padding-inline:4px }
+  .editor-bar>svg { display:none }
+}
