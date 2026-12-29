@@ -70,7 +70,25 @@ if(process.env.CLAB_CHECK || process.argv.includes('--check')){
   // 直接使用离线页的判分函数，避免在测试里重写一套判分逻辑。
   const test=await build({absWorkingDir:here,entryPoints:['src/study.ts'],bundle:true,write:false,platform:'node',
     format:'esm',target:'es2022',define:{__CATALOG__:JSON.stringify({questions,groups}),'location.protocol':'"file:"','location.hostname':'""'}})
-  const {grade,filterList,clearFilters,hasVariant,mistake,fitsDifficulty,readDifficulty,difficultyParams,anyDifficulty}=await import('data:text/javascript;base64,'+Buffer.from(test.outputFiles[0].contents).toString('base64'))
+  const {grade,filterList,clearFilters,hasVariant,mistake,fitsDifficulty,readDifficulty,difficultyParams,anyDifficulty,plans,quickPractice}=await import('data:text/javascript;base64,'+Buffer.from(test.outputFiles[0].contents).toString('base64'))
+  const practice={overview:anyDifficulty,records:{},generated:{},stars:[]}
+  const fresh=quickPractice(practice,plans(practice,1000)).items
+  assert.equal(fresh.length,10)
+  assert.equal(new Set(fresh.map(q=>q.group)).size,10,'短练新题应覆盖不同专题')
+  const [due,wrong,guessed,corrected]=main.map(q=>q.id)
+  const miss={at:0,ok:false},hit={at:1,ok:true}
+  practice.records={
+    [due+'-v']:{attempts:[hit],schedule:{due_at:1}},
+    [due]:{attempts:[miss],schedule:{due_at:2}},
+    [wrong]:{attempts:[miss],schedule:{due_at:2}},
+    [guessed]:{attempts:[{...hit,guessed:true}],schedule:{due_at:2}},
+    [corrected]:{attempts:[miss,hit],schedule:{due_at:2}}
+  }
+  const plan=plans(practice,1000)
+  const {items,counts}=quickPractice(practice,plan)
+  assert.deepEqual(items.slice(0,3).map(q=>q.id),[due+'-v',wrong,guessed],'短练复习顺序')
+  assert.deepEqual(counts,{到期:1,错题:1,不确定:1,新题:7})
+  assert.equal(new Set(items.map(q=>q.parent||q.id)).size,10,'主练与变式不得重复入选')
   let reasons=0
   for(const q of questions){
     assert(grade(q,q.answer),q.id+' 标准答案')
@@ -93,6 +111,8 @@ if(process.env.CLAB_CHECK || process.argv.includes('--check')){
     assert.deepEqual(selected.map(q=>q.id),main.filter(q=>(!trap||q.trap)&&(level===0||q.level===level)).map(q=>q.id))
     assert.deepEqual(codes.map(p=>p.id),programs.filter(p=>(!trap||config.易错编程.includes(p.id))&&(level===0||p.level===level)).map(p=>p.id))
     assert(selected.length&&codes.length)
+    const round=quickPractice({...practice,overview:f},plan)
+    assert(round.items.length&&round.items.every(q=>fitsDifficulty(q.level,q.trap,f)),'短练难度与易错筛选')
     console.log(['全部','基础','进阶','难题'][level],trap?'易错':'不限',selected.length,'主练',codes.length,'编程')
   }
   console.log('离线判分通过',questions.length,'题')

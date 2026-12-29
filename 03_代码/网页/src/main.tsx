@@ -10,9 +10,8 @@ import { Collection, Dialog, Sidebar, TopicFilters, type Popup, type Group } fro
 import { MorePractice, Tutor, useChat } from './Tutor'
 import { type Filters, type Mode, type Question, type RecordData, type Store, byId, topicTitle, topicItems,
   clearFilters,filterList,fitsDifficulty,hasVariant,readFollow,readDifficulty,selectAnswer,completeAnswer,blankSep,
-  keys, last, loadStore, modeNames, onServer, plans, roots, storageKey, submitReview } from './study'
+  keys, last, submitted, loadStore, modeNames, onServer, plans, roots, storageKey, submitReview } from './study'
 
-type Round={mode:Mode; items:Question[]; done:string[]}
 type Drawer='left'|'right'|null
 
 const initialParams=new URLSearchParams(location.hash.slice(1))
@@ -28,14 +27,14 @@ function App(){
     setDrawer(null)
     setLab({id:id||loadProgress().id,writing,filter,difficulty})
   }
-  function openHome(){setHome(true);setDrawer(null);history.replaceState(null,'','#topics')}
+  function openHome(){setHome(true);setDrawer(null);setCollection(null);history.replaceState(null,'','#topics')}
   function closeHome(){setHome(false);history.replaceState(null,'','#practice')}
   const [state,set]=useState<Store>(()=>{
     const stored=loadStore()
-    if(incoming)return {...stored,active:incoming.id,filters:clearFilters,allTopics:false,right:true}
+    if(incoming)return {...stored,round:undefined,active:incoming.id,filters:clearFilters,allTopics:false,right:true}
     if(startItems){
-      const first=startItems.find(x=>!last(stored.records[x.id]))||startItems[0]
-      return {...stored,active:first.id,filters:clearFilters,allTopics:false}
+      const first=startItems.find(x=>!submitted(stored.records[x.id]))||startItems[0]
+      return {...stored,round:undefined,active:first.id,filters:clearFilters,allTopics:false}
     }
     const preset=!lab&&readDifficulty(initialParams)
     return preset?{...stored,overview:preset}:stored
@@ -43,14 +42,14 @@ function App(){
   const [focus,askFocus]=useState(incoming?1:0)
   useEffect(()=>{if(incoming||startItems)history.replaceState(null,'','#practice')},[])
   const [collection,setCollection]=useState<Group|null>(null)
-  const [round,setRound]=useState<Round|null>(null)
+  const round=state.round
   const [popup,setPopup]=useState<Popup|null>(null)
   const [drawer,setDrawer]=useState<Drawer>(incoming&&innerWidth<846?'right':null)
   const [busy,setBusy]=useState(false)
   const [unsaved,setUnsaved]=useState(false)
   const [width,setWidth]=useState(innerWidth)
   const [time,setTime]=useState(Date.now)
-  const [guess,setGuess]=useState(false)
+  const [justSubmitted,setJustSubmitted]=useState('')
   const [message,setMessage]=useState('')
   const noticeTimer=useRef(0)
   const middle=useRef<HTMLElement>(null)
@@ -62,19 +61,23 @@ function App(){
   const showLeft=compactLeft?drawer==='left':state.left
   const showRight=!collection&&(compactRight?drawer==='right':state.right)
   const q=byId[state.active]||state.generated[state.active],rec=state.records[q.id]||{}
+  const guess=!!rec.draftGuess
   const base=byId[q.parent||q.id]
   const pool=state.allTopics?roots:topicItems[base.group]
-  const items=round?.items||filterList(pool,state.filters)
-  const isRoundVariant=!!q.parent && !!round?.items.some(x=>x.id===q.id)
-  const current=isRoundVariant?q.id:base.id
+  const items=round?round.ids.map(id=>byId[id]||state.generated[id]):filterList(pool,state.filters)
+  const current=round?.cursor||base.id
+  const extraPractice=q.id!==current
   const i=items.findIndex(item=>item.id===current)
-  const replay=!!round && round.items.some(x=>x.id===q.id)&&!round.done.includes(q.id)
-  const result=incoming?incoming.attempt:(rec.retry||replay?undefined:last(rec))
+  const completed=round&&new Set(round.done)
+  const answers=items.map(item=>completed&&!completed.has(item.id)?undefined:submitted(state.records[item.id]))
+  const replay=!!completed&&!extraPractice&&!completed.has(q.id)
+  const result=incoming?incoming.attempt:extraPractice?submitted(rec):answers[i]
   const answer=incoming?incoming.answer:(result?.answer||rec.draft||'')
   const plan=plans(state,time)
   const mode:Mode=collection||round?.mode||'chapter'
-  const done=round?round.done.length===items.length:items.every(x=>last(state.records[x.id]))
-  const finish=done&&i===items.length-1
+  const firstMissing=answers.findIndex(a=>!a)
+  const finish=firstMissing===-1&&!incoming&&(!!round||i===items.length-1||justSubmitted===current)
+  const wrap=i===items.length-1&&firstMissing>=0&&firstMissing<i
   const compactNavTitle=mode==='chapter'?topicTitle(q):modeNames[mode]
   const maxLeft=Math.max(212,Math.min(298,width-560-(showRight&&!compactRight?308:0)))
   const leftW=showLeft&&!compactLeft?Math.min(maxLeft,state.leftW):0
@@ -92,7 +95,7 @@ function App(){
   },[state])
   useEffect(()=>{
     middle.current?.scrollTo(0,0)
-    setGuess(false)
+    setJustSubmitted('')
   },[q.id,collection,round?.mode])
   useEffect(()=>{if(!lab)document.title='C 练习室 · '+(home?'总复习':compactNavTitle)},[lab,home,compactNavTitle])
   useEffect(()=>{
@@ -107,12 +110,15 @@ function App(){
     noticeTimer.current=window.setTimeout(()=>setMessage(''),2100)
   }
   function setQuestion(id:string){
-    receive(null);update({active:id});setDrawer(null);setCollection(null);setGuess(false);askFocus(0)
+    receive(null);setDrawer(null);setCollection(null);askFocus(0)
+    // 轮外加练保留进入时的题号，即使多道同类题共用同一主练也能准确返回。
+    set(s=>({...s,active:id,round:s.round?.ids.includes(id)?{...s.round,cursor:id}:s.round}))
   }
   function navigate(to:Mode){
-    receive(null);setDrawer(null);setRound(null);askFocus(0)
+    if(to==='quick'){openHome();return}
+    receive(null);setDrawer(null);askFocus(0)
     setCollection(to==='chapter'?null:to)
-    if(to==='chapter'&&q.parent)update({active:base.id})
+    if(to==='chapter')update({active:base.id,round:undefined})
     setTime(Date.now())
   }
   function topicClick(id:string,filters=state.filters,preferred?:string){
@@ -124,15 +130,15 @@ function App(){
       filters=clearFilters;matches=list
       notice('该专题暂无符合筛选的题，已显示全部')
     }
-    const first=matches.find(x=>x.id===preferred)||matches.find(x=>!last(state.records[x.id]))||matches[0]
-    if(preferred&&last(state.records[first.id]))patch(first.id,{retry:true,draft:'',hint:false})
-    update({allTopics,filters});setRound(null);setQuestion(first.id)
+    const first=matches.find(x=>x.id===preferred)||matches.find(x=>!submitted(state.records[x.id]))||matches[0]
+    if(preferred&&last(state.records[first.id]))patch(first.id,{retry:true,draft:'',draftGuess:false,hint:false})
+    update({allTopics,filters,round:undefined});setQuestion(first.id)
     middle.current?.scrollTo(0,0)
   }
   function changeFilters(filters:Filters){
     const matches=filterList(pool,filters)
     if(!matches.length)return
-    const next=matches.find(x=>x.id===base.id)||matches.find(x=>!last(state.records[x.id]))||matches[0]
+    const next=matches.find(x=>x.id===base.id)||matches.find(x=>!submitted(state.records[x.id]))||matches[0]
     update({filters,overview:{level:filters.level,trap:filters.trap}})
     if(next.id!==q.id)setQuestion(next.id)
     middle.current?.scrollTo(0,0)
@@ -143,25 +149,28 @@ function App(){
     askFocus(n=>n+1)
   }
   function startRound(next:Question[],index:number,nextMode=mode){
-    update({filters:clearFilters,allTopics:false})
-    setRound({mode:nextMode,items:next,done:[]})
+    if(home)closeHome()
+    update({filters:clearFilters,allTopics:false,round:{mode:nextMode,ids:next.map(x=>x.id),done:[],cursor:next[index].id}})
     setQuestion(next[index].id)
     setPopup(null)
     middle.current?.scrollTo(0,0)
   }
   function go(index:number){
-    if(index===items.length&&finish){setPopup('complete');return}
     if(index>=0 && index<items.length)setQuestion(items[index].id)
+  }
+  function advance(){
+    if(finish){setPopup('complete');return}
+    go(wrap?firstMissing:i+1)
+  }
+  function resetAnswer(id:string){
+    patch(id,{retry:true,draft:'',draftGuess:false,hint:false})
+    if(round?.done.includes(id))update({round:{...round,done:round.done.filter(x=>x!==id)}})
   }
   function goVariant(){
     if(!hasVariant(q)) return
     const id=q.id+'-v'
-    if(last(state.records[id])) patch(id,{retry:true,draft:'',hint:false})
+    if(submitted(state.records[id])&&(!round?.ids.includes(id)||completed?.has(id)))resetAnswer(id)
     setQuestion(id)
-  }
-  function back(){
-    const original=round?.items.find(item=>item.id===base.id||item.parent===base.id)
-    setQuestion(original?.id||base.id)
   }
   function addVariant(next:Question){
     set(s=>({...s,generated:{...s.generated,[next.id]:next}}))
@@ -169,9 +178,8 @@ function App(){
   }
   function retry(){
     receive(null)
-    patch(q.id,{retry:true,draft:'',hint:false})
-    setGuess(false);middle.current?.scrollTo(0,0)
-    if(round)setRound({...round,done:round.done.filter(id=>id!==q.id)})
+    resetAnswer(q.id)
+    middle.current?.scrollTo(0,0)
   }
   function star(id:string){
     const was=state.stars.includes(id)
@@ -196,9 +204,10 @@ function App(){
       const {ok,schedule}=await submitReview(q,answer.trim(),guess,rec.schedule)
       const attempt={ok,answer:answer.trim(),guessed:guess,at:Date.now()}
       receive(null)
-      patch(q.id,{attempts:[...rec.attempts||[],attempt],schedule,retry:false,draft:'',hint:false})
-      setRound(prev=>prev&&prev.items.some(x=>x.id===q.id)&&!prev.done.includes(q.id)
-        ?{...prev,done:[...prev.done,q.id]}:prev)
+      patch(q.id,{attempts:[...rec.attempts||[],attempt],schedule,retry:false,draft:'',draftGuess:false,hint:false})
+      setJustSubmitted(q.id)
+      set(s=>round&&s.round?.ids===round.ids&&round.ids.includes(q.id)&&!s.round.done.includes(q.id)
+        ?{...s,round:{...s.round,done:[...s.round.done,q.id]}}:s)
       setTime(Date.now())
     } finally { setBusy(false) }
   }
@@ -239,8 +248,8 @@ function App(){
       if(k==='S')star(q.id)
       else if(k==='T')toggleRight()
       else if(q.options&&keys.slice(0,q.options.length).includes(k)&&k.length===1)choose(selectAnswer(q,answer,k))
-      else if(e.key==='ArrowLeft')go(i-1)
-      else if(e.key==='ArrowRight')go(i+1)
+      else if(!extraPractice&&e.key==='ArrowLeft')go(i-1)
+      else if(!extraPractice&&e.key==='ArrowRight')advance()
       else if(e.key==='Enter'&&!result&&(target.tagName!=='BUTTON'||target.closest('.option'))){submit()}
       else return
       e.preventDefault()
@@ -253,6 +262,7 @@ function App(){
     exit={()=>{setLab(null);history.replaceState(null,'',home?'#topics':'#practice')}}
     drills={(id,difficulty)=>{setLab(null);history.replaceState(null,'','#practice');topicClick(id,{...clearFilters,...difficulty})}}/></>
   if(home)return <>{chat.dialog}<ReviewHome state={state} plan={plan} chat={chat} choose={overview=>update({overview})}
+    quick={list=>startRound(list,0,'quick')} endRound={()=>update({round:undefined})}
     drill={(id,preferred)=>topicClick(id,preferred?clearFilters:{...clearFilters,...state.overview},preferred)}
     openLab={openLab} resume={closeHome} view={to=>{closeHome();navigate(to)}}/></>
   const topicProgram=programs.find(p=>p.id===q.program)||programs.find(p=>p.group===q.group)
@@ -272,7 +282,7 @@ function App(){
         {!compactLeft&&<IconButton title={showLeft?'收起导航':'展开导航'} onClick={toggleLeft}><PanelLeft size={18}/></IconButton>}
       </div>
       <div className="breadcrumbs">
-        {round ? <button className="return-list" onClick={()=>navigate(mode)}><ArrowLeft size={15}/>{mode==='chapter'?'返回专题':modeNames[mode]}</button>
+        {round&&!collection ? <button className="return-list" onClick={()=>navigate(mode)}><ArrowLeft size={15}/>{mode==='chapter'?'返回专题':modeNames[mode]}</button>
          : <span>{modeNames[mode]}</span>}
         {!collection&&<><ChevronRight size={14}/><strong>{state.allTopics?'全部考点':topicTitle(q)}</strong></>}
       </div>
@@ -297,16 +307,16 @@ function App(){
           {collection?<Collection key={collection} group={collection} plan={plan} records={state.records}
             back={()=>navigate('chapter')} start={(list,n)=>startRound(list,n)} unstar={star}/>:
           <>
-            {round&&<div className="round-head"><button className="text-link" onClick={()=>navigate(mode)}><ArrowLeft size={14}/>返回{modeNames[mode]}</button>
+            {round&&<div className="round-head"><button className="text-link" onClick={()=>navigate(mode)}><ArrowLeft size={14}/>返回{mode==='quick'?'总复习':modeNames[mode]}</button>
               <span>本轮已练 {round.done.length} / {items.length}</span></div>}
             <Exercise key={q.id} q={q} n={i+1} count={items.length} rec={rec} answer={answer} result={result} starred={state.stars.includes(q.id)}
               extra={onServer&&result&&<MorePractice base={base} previous={Object.values(state.generated).filter(x=>x.parent===base.id)}
                 chat={chat} add={addVariant} open={setQuestion}/>}
-              toggleStar={()=>star(q.id)} choose={choose} next={()=>go(i+1)} prev={()=>go(i-1)} submit={submit} retry={retry}
-              variant={goVariant} back={back} inRound={isRoundVariant} busy={busy} guessed={guess} toggleGuess={()=>setGuess(!guess)}
+              toggleStar={()=>star(q.id)} choose={choose} next={advance} prev={()=>go(i-1)} submit={submit} retry={retry}
+              variant={goVariant} back={()=>setQuestion(current)} extraPractice={extraPractice} round={!!round} busy={busy} guessed={guess} toggleGuess={()=>patch(q.id,{draftGuess:!guess})}
               diagram={q.group==='list'||q.group==='pointer'?()=>showDiagram(q.group as Demo):undefined}
-              program={topicProgram?writing=>openLab(writing,topicProgram.id):undefined} programTitle={topicProgram?.title} notify={notice} explain={openTutor} tutorVisible={showRight&&!compactRight} finish={finish} carried={!!incoming}/>
-            {(!q.parent||isRoundVariant)&&<AnswerGrid items={items} current={current} records={state.records} go={go} roundDone={round?.done}/>}
+              program={topicProgram?writing=>openLab(writing,topicProgram.id):undefined} programTitle={topicProgram?.title} notify={notice} explain={openTutor} tutorVisible={showRight&&!compactRight} nextLabel={finish?'完成练习':wrap?'补答漏题':'下一题'} carried={!!incoming}/>
+            {!extraPractice&&<AnswerGrid items={items} current={current} answers={answers} go={go}/>}
           </>}
         </div>
       </main>
@@ -317,9 +327,8 @@ function App(){
     {message&&<div className="toast" role="status">{message}</div>}
     {diagram&&<MemoryDemo group={diagram} current={q.program} close={()=>showDiagram(null)} write={id=>{showDiagram(null);openLab(true,id)}}/>}
     {popup&&<Dialog type={popup} close={()=>setPopup(null)} records={state.records} items={items}
-      finish={()=>{setPopup(null);navigate(mode)}} again={()=>{
-        const missed=items.filter(x=>!last(state.records[x.id])?.ok)
-        startRound(missed.length?missed:items,0)
+      finish={()=>{setPopup(null);update({round:undefined});navigate(mode)}} again={list=>{
+        startRound(list,0)
       }}/>}
   </div>
 }

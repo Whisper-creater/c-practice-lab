@@ -94,6 +94,32 @@
 .match-count { color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums }
 .match-count b { color:var(--ink); font-weight:650 }
 .match-count .text-link,.code-difficulty .text-link { font-size:12.5px; gap:4px }
+.quick-practice { display:flex; align-items:center; gap:13px; padding:12px 16px; background:linear-gradient(105deg,#f0eeff,#fff 74%); border:1px solid var(--tinted-border); border-radius:13px; margin-bottom:15px }
+.quick-icon { display:grid; place-items:center; border-radius:10px; width:36px; height:36px; color:var(--accent-text); background:#fff; box-shadow:0 2px 6px #5945d916; flex:none }
+.quick-info { display:flex; flex-wrap:wrap; align-items:center; gap:3px 16px }
+.quick-info h2 { font-size:15px; font-weight:650 }
+.quick-info p { font-size:13px; color:#626480; font-variant-numeric:tabular-nums }
+.quick-start,.quick-reset { white-space:nowrap; font-size:13px; border-radius:8px; height:34px; flex:none }
+.quick-start { background:var(--accent); color:white; font-weight:560; padding-inline:15px }
+.quick-start:hover { background:var(--accent-hover) }
+.quick-reset { color:var(--muted); padding-inline:6px }
+.quick-reset:hover { background:var(--hover); color:var(--ink) }
+.quick-track { width:130px; height:6px; border-radius:4px; background:var(--active) }
+.quick-track i { display:block; background:var(--accent); height:100%; border-radius:inherit }
+@media(max-width:740px){
+  .quick-practice { padding:11px 12px; gap:8px; margin-bottom:11px }
+  .quick-info { flex-direction:column; align-items:flex-start }
+  .quick-info h2 { font-size:14px }
+  .quick-info p,.quick-reset,.quick-start { font-size:12px }
+  .quick-track { display:none }
+  .quick-start { padding-inline:10px; gap:5px }
+}
+@media(max-width:480px){
+  .quick-icon { display:none }
+  .quick-practice .flex-gap { display:none }
+  .quick-info { flex:1 }
+  .quick-reset { padding-inline:2px }
+}
 .review-filters { margin:12px 0; flex-wrap:wrap; gap:8px }
 .code-difficulty { margin-top:9px }
 .code-difficulty .trap-switch { padding:0 9px; font-size:12px; height:28px; gap:5px }

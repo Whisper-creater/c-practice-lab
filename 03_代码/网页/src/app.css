@@ -301,6 +301,10 @@ kbd { min-width:20px; display:inline-flex; align-items:center; justify-content:c
 .shortcut kbd { padding:3px 9px; height:25px; min-width:28px }
 .complete-content { text-align:center; padding:10px 0 }
 .complete-content h3 { font-size:18px }
+.recap { display:flex; justify-content:center; flex-wrap:wrap; gap:6px }
+.recap span { color:var(--accent-text); background:var(--active); border-radius:7px; font-size:12.5px; padding:4px 9px }
+.recap b { margin-left:4px }
+.complete-content .dialog-buttons { flex-wrap:wrap; gap:8px }
 .dialog-buttons { margin-top:18px; justify-content:center }
 .key-dialog h2,.key-dialog label,.key-dialog a,.generate-line { display:flex; align-items:center; gap:8px }
 .key-dialog h2 svg,.key-dialog a,.home-bar nav button.home-key,.home-bar .home-key svg { color:var(--accent-text) }
@@ -433,8 +437,8 @@ kbd { min-width:20px; display:inline-flex; align-items:center; justify-content:c
   .nav-group { gap:6px }
   .nav-group button span { display:none }
   .nav-group button,.retry-btn:not(.primary) { min-width:37px; padding:0 8px }
-  .nav-group button[aria-label="完成练习"] span { display:inline }
-  .nav-group button[aria-label="完成练习"] svg { display:none }
+  .nav-group button:is([aria-label="完成练习"],[aria-label="补答漏题"]) span { display:inline }
+  .nav-group button:is([aria-label="完成练习"],[aria-label="补答漏题"]) svg { display:none }
   .sub-btn,.primary { font-size:13px; height:38px; padding-inline:12px }
   .grid-card { padding:13px 17px 16px }
   .grid-head { margin-bottom:11px; gap:8px }
@@ -449,6 +453,8 @@ kbd { min-width:20px; display:inline-flex; align-items:center; justify-content:c
   .collection { padding-block:20px }
 }
 @container (max-width:330px) {
+  .question-actions { gap:5px; flex-wrap:wrap }
+  .nav-group { gap:4px }
   .question-card { --pad:13px }
   .option { font-size:12px; gap:7px; padding-inline:8px }
   .option .select-dot,.option .lucide { display:none }
@@ -551,6 +557,7 @@ kbd { min-width:20px; display:inline-flex; align-items:center; justify-content:c
 }
 @container (max-width:550px) {
   .question-head { flex-wrap:wrap; gap:5px }
+  .question-head .favorite { margin-right:0 }
   .source-row { line-height:1.6 }
   .verdict .ask-again { padding:6px 8px; font-size:12px }
   .question-head .q-total { font-size:12px }

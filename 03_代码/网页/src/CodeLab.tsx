@@ -2,14 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowDownWideNarrow, Blocks, BookMarked, Braces, Calculator, CalendarCheck2, Check, Link2, Route,
   ChevronDown, ChevronRight, CircleAlert, CircleCheck, Clock3, Code2, Copy, Download, FileCode2, Files, FolderCode,
   GitBranch, Grid2X2, Hash, Info, KeyRound, Languages, Layers, Lightbulb, ListChecks, LoaderCircle, Menu, MousePointer2, Network,
-  Play, RotateCcw, Search, Sparkles, SquarePen, Star, Square, Terminal, TextCursorInput, TriangleAlert, X } from 'lucide-react'
+  Play, RotateCcw, Search, Sparkles, SquarePen, Star, Square, Target, Terminal, TextCursorInput, TriangleAlert, X } from 'lucide-react'
 import {BrandMark} from './art'
 import {MemoryDemo,type Demo} from './MemoryDemo'
 import {Code,IconButton,Inline} from './widgets'
 import {Editor} from './Editor'
 import {Tutor,type useChat} from './Tutor'
 import { groups, topics, roots, questions, levelNames, onServer, last, localSchedule, dueText, topicItems, type Records, type Difficulty, anyDifficulty, fitsDifficulty,
-  difficultyParams,type RecordData, type Store } from './study'
+  difficultyParams,quickPractice,modeNames,type Question,type RecordData, type Store } from './study'
 import { DifficultyPicker,type Plan,type Group } from './Navigation'
 import {type Program,type OpenCode,type Progress,type Notes,type Output,programs,codePrompt,blankCode,CRunner,
   describeError,okCase,getTask,loadProgress,notebookKey} from './programs'
@@ -21,8 +21,9 @@ const due=(p:Notes)=>!!p?.schedule&&p.schedule.due_at<=Date.now()/1000
 const hasWrong=(p:Notes)=>!!p?.wrong&&!p?.passed
 type OpenLab=(writing:boolean,id?:string,filter?:string,difficulty?:Difficulty)=>void
 
-export function ReviewHome({state,plan,choose,drill,openLab,resume,view,chat}:{
+export function ReviewHome({state,plan,choose,drill,openLab,resume,view,chat,quick,endRound}:{
   chat:ReturnType<typeof useChat>
+  quick:(items:Question[])=>void;endRound:()=>void
   state:Store;plan:Plan;choose:(d:Difficulty)=>void;drill:(id:string,question?:string)=>void;openLab:OpenLab;resume:()=>void;view:(to:Group)=>void
 }){
   const [query,search]=useState('')
@@ -51,7 +52,11 @@ export function ReviewHome({state,plan,choose,drill,openLab,resume,view,chat}:{
   const scheduled=programs.filter(p=>due(progress.data[p.id]))
   const learned=programs.filter(p=>progress.data[p.id]?.passed).length
   const completed=roots.filter(q=>last(state.records[q.id])).length
-  const continued=!limited&&!state.filters.trap&&!state.filters.level&&(!!state.records[state.active]||!!completed)
+  const round=state.round
+  const continued=!round&&!limited&&!state.filters.trap&&!state.filters.level&&(!!state.records[state.active]||!!completed)
+  const {items,counts}=quickPractice(state,plan)
+  const mix=Object.entries(counts).filter(([,n])=>n).map(([label,n])=>label+' '+n+' 题')
+  const covered=new Set(items.map(q=>q.group)).size
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
       if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();input.current?.focus()}
@@ -78,7 +83,7 @@ export function ReviewHome({state,plan,choose,drill,openLab,resume,view,chat}:{
         </div>
         <div className="home-actions">
           <button className="sub-btn" onClick={()=>practice(false)}><FolderCode size={17}/>代码资料夹</button>
-          <button className="primary" onClick={()=>continued?resume():drill('all')}>{limited?'按筛选练习':continued?'继续练习':'开始练习'}<ArrowRight size={16}/></button>
+          <button className="primary" onClick={()=>continued?resume():drill('all')}>{limited?'按筛选练习':continued?'继续练习':round?'另开练习':'开始练习'}<ArrowRight size={16}/></button>
         </div>
       </div>
       <section className="home-toolbar">
@@ -104,6 +109,20 @@ export function ReviewHome({state,plan,choose,drill,openLab,resume,view,chat}:{
           {limited?<><span>已筛选 <b>{exercises.length}</b> 道主练 · <b>{library.length}</b> 道编程</span><button className="text-link" onClick={()=>choose(anyDifficulty)}><RotateCcw size={13}/>重置</button></>:<span>易错题可与难度叠加</span>}
         </div>
       </section>
+      {!typed&&(round||items.length>0)&&<section className="quick-practice" aria-label="本轮练习">
+        <span className="quick-icon"><Target size={22}/></span>
+        <div className="quick-info">
+          <h2>{round?modeNames[round.mode]:'推荐短练'}</h2>
+          {round?<p>本轮已答 {round.done.length} / {round.ids.length} 题</p>:
+            <p>{mix.join(' · ')}{mix.length===1&&covered>1&&' · 覆盖 '+covered+' 个专题'}</p>}
+        </div>
+        <div className="flex-gap"/>
+        {round&&<><div className="quick-track" aria-hidden="true"><i style={{width:round.done.length/round.ids.length*100+'%'}}/></div>
+        <button className="quick-reset" title="结束当前一轮，保留已提交的记录" onClick={endRound}>结束本轮</button></>}
+        <button className="quick-start" onClick={()=>round?resume():quick(items)}>
+          {round?round.done.length===round.ids.length?'查看本轮':'继续本轮':'练 '+items.length+' 题'}<ArrowRight size={15}/>
+        </button>
+      </section>}
       <div className={'group-cards'+(typed?' searching':'')}>
         {filteredTopics.map(g=>{
           const Icon=icons[g.icon as keyof typeof icons],{list,codes}=g

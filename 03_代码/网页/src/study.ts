@@ -62,18 +62,19 @@ export type Schedule = {
 export type Attempt = {answer:string; ok:boolean; guessed:boolean; at:number}
 export type Msg = {role:'user'|'assistant';content:string}
 export type RecordData = {
-  attempts?: Attempt[]; schedule?: Schedule; draft?: string; retry?: boolean; hint?: boolean
+  attempts?: Attempt[]; schedule?: Schedule; draft?: string; draftGuess?:boolean; retry?: boolean; hint?: boolean
   messages?: Msg[]; input?: string
 }
 export type Records = Record<string, RecordData>
 export type Store = {
   filters:Filters; allTopics:boolean
+  round?: {mode:Mode; ids:string[]; done:string[]; cursor:string}
   generated:Record<string,Question>
   active:string; records: Records; stars: string[]; overview:Difficulty
   left: boolean; right: boolean; leftW: number; rightW: number
 }
-export type Mode = 'chapter'|'review'|'wrong'|'star'
-export const modeNames: Record<Mode,string>={chapter:'专题练习', review:'今日复习', wrong:'错题本', star:'我的收藏'}
+export type Mode = 'chapter'|'review'|'wrong'|'star'|'quick'
+export const modeNames: Record<Mode,string>={chapter:'专题练习', review:'今日复习', wrong:'错题本', star:'我的收藏', quick:'推荐短练'}
 export const storageKey = 'c-lab:v1'
 const defaults: Store = {filters:clearFilters,overview:anyDifficulty,allTopics:false,active:roots[0].id, generated:{}, records:{}, stars:[], left:true, right:true, leftW:228, rightW:354}
 export function loadStore(): Store {
@@ -85,10 +86,12 @@ export function loadStore(): Store {
     const active=byId[s.active]||s.generated[s.active]
     if(!active||!byId[active.parent||active.id])s.active=defaults.active
     else if(!filterList([byId[active.parent||active.id]],s.filters).length)s.filters=clearFilters
+    if(s.round?.ids.some(id=>!byId[id]&&!s.generated[id]))delete s.round
     return s
   } catch { return defaults }
 }
 export const last = (r?:RecordData) => r?.attempts?.at(-1)
+export const submitted = (r?:RecordData) => r?.retry?undefined:last(r)
 export const wrongCount = (r?: RecordData) => r?.attempts?.filter(a=>!a.ok).length || 0
 export const dueText = (due:number) => {
   const d = new Date(due*1000)
@@ -114,6 +117,32 @@ export function plans(s:Store, time:number) {
   const today=history.filter(q=>new Date(last(s.records[q.id])!.at).toDateString()===new Date(time).toDateString())
   const star=s.stars.map(id=>byId[id]||s.generated[id]).filter(Boolean)
   return {wrong,due,upcoming,today,star}
+}
+
+// 同一主练和它的变式只选一道，另一道留给看完解析后的同类练习。
+export function quickPractice(s:Store,plan:ReturnType<typeof plans>){
+  const items:Question[]=[],families=new Set<string>()
+  const counts={到期:0,错题:0,不确定:0,新题:0}
+  function take(q:Question,reason:keyof typeof counts){
+    const family=q.parent||q.id
+    if(items.length>=10||families.has(family)||!fitsDifficulty(q.level,q.trap,s.overview))return
+    families.add(family)
+    counts[reason]++
+    items.push(q)
+  }
+  for(const q of plan.due)take(q,'到期')
+  for(const q of plan.wrong)if(!last(s.records[q.id])?.ok)take(q,'错题')
+  for(const q of plan.upcoming)if(last(s.records[q.id])?.guessed)take(q,'不确定')
+  // 按专题轮流补新题，优先练得少的专题，避免刚开始时连出十道指针题。
+  const topics=groups.map(g=>{
+    const list=topicItems[g.id].filter(q=>fitsDifficulty(q.level,q.trap,s.overview))
+    const fresh=list.filter(q=>!last(s.records[q.id])&&!families.has(q.id))
+    return {fresh,done:list.length-fresh.length}
+  }).sort((a,b)=>a.done-b.done)
+  for(let i=0;items.length<10&&topics.some(t=>t.fresh[i]);i++){
+    for(const t of topics)if(t.fresh[i])take(t.fresh[i],'新题')
+  }
+  return {items,counts}
 }
 
 export function mistake(q:Question, input:string) {

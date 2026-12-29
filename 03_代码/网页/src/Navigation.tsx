@@ -6,7 +6,7 @@ import { type Difficulty, type Filters, type Store, type Mode, type Records, typ
 import { Progress } from './art'
 import { IconButton, Inline } from './widgets'
 
-export type Group=Exclude<Mode,'chapter'>
+export type Group=Exclude<Mode,'chapter'|'quick'>
 export type Plan=ReturnType<typeof plans>
 export type Popup='keys'|'settings'|'complete'
 
@@ -185,11 +185,18 @@ const shortcuts=[['选择答案','A – H'],['提交答案','Enter'],['上一题
   ['展开或收起助教','T'],['查看快捷键','?'],['关闭弹窗或侧栏','Esc']]
 
 export function Dialog({type,close,items,records,again,finish}:{
-  type:Popup;close:()=>void;items:Question[];records:Records;again:()=>void;finish:()=>void
+  type:Popup;close:()=>void;items:Question[];records:Records;again:(list:Question[])=>void;finish:()=>void
 }){
   const ref=useRef<HTMLDialogElement>(null)
   useEffect(()=>{ref.current?.showModal()},[])
-  const correct=items.filter(q=>last(records[q.id])?.ok).length
+  const missed=items.filter(q=>!last(records[q.id])?.ok)
+  const unsure=items.filter(q=>{
+    const a=last(records[q.id])
+    return a?.ok&&a.guessed
+  })
+  const revisit=[...missed,...unsure]
+  const focus=groups.map(g=>({title:g.title,count:revisit.filter(q=>q.group===g.id).length}))
+    .filter(g=>g.count).sort((a,b)=>b.count-a.count)
   return <dialog className="dialog" ref={ref} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}>
     <div className="dialog-inner">
       <div className="dialog-head"><h2>{type==='keys'?'键盘快捷键':type==='settings'?'练习说明':'本轮练习完成'}</h2>
@@ -198,16 +205,20 @@ export function Dialog({type,close,items,records,again,finish}:{
       {type==='keys'&&<>{shortcuts.map(([name,key])=><div key={key} className="shortcut"><span>{name}</span><kbd>{key}</kbd></div>)}
         <p className="muted">输入文字时，字母键和方向键用于编辑。</p></>}
       {type==='settings'&&<>
+        <h3>推荐短练</h3><p>每轮最多 10 题，优先复习到期、答错或答对但不确定的题，再补新题。返回首页或刷新可以继续当前一轮。切换到其他练习会替换本轮，已交卷的记录仍保留。</p>
         <h3>总复习</h3><p>先选基础、进阶或难题，再选知识点。「易错题」可以单独用，也能叠加在任一难度上。想重做自己答错过的题，请打开「错题本」。</p>
         <h3>学习记录</h3><p>进度、收藏、生成题和对话保存在当前浏览器。离线 HTML 和本地网址各自保存记录。</p>
         <h3>DeepSeek 加练与追问</h3><p>「练同类题」使用内置题库。点击「DeepSeek 再出一题」会发送主练题和相关变式，追问会带上本题和近期对话。两者按用量计费。首页可填写或清除本页 Key。</p>
         <p className="muted">C 练习室 · 1.0　使用 DeepTutor 的判题、复习和追问模块。</p>
       </>}
       {type==='complete'&&<div className="complete-content">
-        <GraduationCap size={38}/><h3>答对了 {correct} / {items.length} 题</h3>
-        <p>{correct===items.length?'这一轮全部答对了。稍后可以在今日复习查看下次安排。':'答错的题已加入错题本。可以现在重练，也可以等到复习时间再来。'}</p>
+        <GraduationCap size={38}/><h3>答对了 {items.length-missed.length} / {items.length} 题</h3>
+        {revisit.length?<><p>{[missed.length?'答错 '+missed.length+' 题':'',unsure.length?'答对但不确定 '+unsure.length+' 题':''].filter(Boolean).join('，')}。</p>
+          <div className="recap" aria-label="建议重练的知识点">
+            {focus.map(g=><span key={g.title}>{g.title} <b>{g.count}</b></span>)}
+          </div></>:<p>这一轮全部答对了。可以在今日复习查看下次安排。</p>}
         <div className="dialog-buttons"><button className="sub-btn" onClick={finish}>结束本轮</button>
-         <button className="primary" onClick={again}><RotateCcw size={15}/>{correct===items.length?'再练一轮':'重练本轮错题'}</button></div>
+         <button className="primary" onClick={()=>again(revisit.length?revisit:items)}><RotateCcw size={15}/>{revisit.length?'重练这 '+revisit.length+' 题':'再练一轮'}</button></div>
       </div>}
     </div>
   </dialog>

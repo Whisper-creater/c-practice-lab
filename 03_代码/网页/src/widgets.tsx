@@ -4,8 +4,8 @@ import c from 'highlight.js/lib/languages/c'
 import { ArrowLeft, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleAlert,
   CircleCheck, CircleX, Clipboard, CornerDownLeft, FileCode2, Lightbulb, ListChecks, Pause, Play,
   RotateCcw, Route, Shuffle, Sparkles, SquarePen, Star, Timer, TriangleAlert } from 'lucide-react'
-import { type Attempt, type Question, type RecordData, type Records, provenance, dueText, keys, kindLabel,
-  last, mistake, pad, sectionLabel, blankSep, showAnswer, selectAnswer, sourceLabel, levelNames, hasVariant, followLink, onServer } from './study'
+import { type Attempt, type Question, type RecordData, provenance, dueText, keys, kindLabel,
+  mistake, pad, sectionLabel, blankSep, showAnswer, selectAnswer, sourceLabel, levelNames, hasVariant, followLink, onServer } from './study'
 
 hljs.registerLanguage('c',c)
 
@@ -76,14 +76,16 @@ export function Exercise(p:{
   q: Question; n: number; count: number; answer:string; result?: Attempt; rec:RecordData; starred:boolean
   toggleStar:()=>void; choose:(answer:string)=>void; next:()=>void; prev:()=>void; submit:()=>void; retry:()=>void
   variant:()=>void; back:()=>void; busy:boolean; guessed:boolean; toggleGuess:()=>void
-  notify:(v:string)=>void; explain:()=>void; diagram?:()=>void; program?:(writing:boolean)=>void; programTitle?:string; tutorVisible:boolean; finish:boolean; inRound:boolean; carried:boolean
+  notify:(v:string)=>void; explain:()=>void; diagram?:()=>void; program?:(writing:boolean)=>void; programTitle?:string; tutorVisible:boolean
+  nextLabel:'完成练习'|'补答漏题'|'下一题'; extraPractice:boolean; round:boolean; carried:boolean
 }){
   const {q,result,n,count,answer,starred}=p
+  const backLabel=p.round?'返回本轮':'返回主练习'
   const isChoice=!!q.options, multi=q.kind==='multi'
   return <article className="question-card card">
     <div className="question-body">
       <div className="question-head">
-        <div className="q-index">{q.parent&&!p.inRound?'同类练习':<>第 <strong>{n}</strong> 题 <span className="q-total">/ {count}</span></>}</div>
+        <div className="q-index">{p.extraPractice?'同类练习':<>第 <strong>{n}</strong> 题 <span className="q-total">/ {count}</span></>}</div>
         <span className="badge type-tag">{kindLabel(q)}</span>
         <span className={'badge level-badge level-'+q.level}>{levelNames[q.level]}</span>
         {q.trap&&<span className="badge trap-tag"><TriangleAlert size={12}/>易错</span>}
@@ -94,7 +96,7 @@ export function Exercise(p:{
         </IconButton>
       </div>
       <div className="source-row">
-        {q.parent&&!p.inRound ? <button className="text-link" onClick={p.back}><ArrowLeft size={14}/>返回主练习</button>
+        {p.extraPractice ? <button className="text-link" onClick={p.back}><ArrowLeft size={14}/>{backLabel}</button>
           : <><BookOpen size={14}/>{provenance(q)}</>}
         <span className="source-sep"/>
         <span>{q.topic}</span>{p.program&&<span className="related-code">
@@ -156,10 +158,10 @@ export function Exercise(p:{
       {p.extra}
     </div>
     <div className="question-actions">
-      {q.parent&&!p.inRound?<button className="sub-btn" onClick={p.back}><ArrowLeft size={16}/>返回主练习</button>
+      {p.extraPractice?<button className="sub-btn" onClick={p.back}><ArrowLeft size={16}/>{backLabel}</button>
        : <div className="nav-group">
         <button className="sub-btn" onClick={p.prev} disabled={n<=1} aria-label="上一题" title="上一题（←）"><ChevronLeft size={16}/><span>上一题</span></button>
-        <button className="sub-btn" onClick={p.next} disabled={n===count&&!p.finish} aria-label={p.finish?'完成练习':'下一题'} title="下一题（→）"><span>{p.finish?'完成练习':'下一题'}</span><ChevronRight size={16}/></button>
+        <button className="sub-btn" onClick={p.next} disabled={n===count&&p.nextLabel==='下一题'} aria-label={p.nextLabel} title={p.nextLabel+'（→）'}><span>{p.nextLabel}</span><ChevronRight size={16}/></button>
       </div>}
       <div className="flex-gap"/>
       {!result?<>
@@ -175,8 +177,8 @@ export function Exercise(p:{
   </article>
 }
 
-export function AnswerGrid({items,current,records,go,roundDone}:{
-  items:Question[]; current:string; records:Records; go:(i:number)=>void; roundDone?:string[]
+export function AnswerGrid({items,current,answers,go}:{
+  items:Question[]; current:string; answers:(Attempt|undefined)[]; go:(i:number)=>void
 }){
   const perPage=10
   const currentIndex=items.findIndex(q=>q.id===current)
@@ -185,8 +187,7 @@ export function AnswerGrid({items,current,records,go,roundDone}:{
   const count=Math.ceil(items.length/perPage)
   const start=Math.max(0,Math.min(page,count-1))*perPage
   const shown=items.slice(start,start+perPage)
-  const answered=(q:Question)=>!roundDone||roundDone.includes(q.id)?last(records[q.id]):undefined
-  const done=items.filter(q=>answered(q)).length
+  const done=answers.filter(Boolean).length
   return <section className="card grid-card" aria-label="答题卡">
     <div className="grid-head">
       <h2><ListChecks size={17}/>答题卡</h2>
@@ -202,7 +203,7 @@ export function AnswerGrid({items,current,records,go,roundDone}:{
     <div className="tiles">
       {shown.map((q,n)=>{
         const i=n+start
-        const a=answered(q)
+        const a=answers[i]
         return <button key={q.id} onClick={()=>go(i)}
           title={sectionLabel(q)+' · '+q.topic}
           aria-label={'第 '+(i+1)+' 题，'+(a?(a.ok?'答对':'答错'):'未答')}
